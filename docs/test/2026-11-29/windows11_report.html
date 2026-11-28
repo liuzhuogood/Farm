@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Windows 11 测试报告 · 2026-11-29</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Windows 11 测试报告</h1>
+  <p class="muted">2026-11-29 · main <code>49de693</code> · 目标机 WIN11TEST（Windows 11 企业版 LTSC 2024 · build 26100 · VMware 虚机）· Edge 158.0.4370.33</p>
+  <p><span class="badge">打包路径回归通过</span><span class="badge warn">无新包：最新 Release 仍是 beta.1</span><span class="badge fail">#5 包内仍复现（待 beta.2）</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.11.25-beta.1</strong><small>farm-windows-gui-amd64.exe · SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>替换安装</small><strong>桌面 Farm.exe</strong><small>同号包已备份，启动与接口正常</small></div>
+    <div class="metric"><small>投屏与输入</small><strong>448×1024 · 点击+拖动生效</strong><small>WS H.264 出画，镜像落到设备「显示」页</small></div>
+    <div class="metric"><small>WebRTC（包内）</small><strong>协商失败</strong><small>profile 64000a 被 Edge 拒收 → m=video 0</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包摘要核验与替换安装、交互会话启动、<code>/api/version/health</code>、<code>/api/version/status=idle</code>、PoC 路由 404（包内一致）、ADB 设备发现、亮屏与解锁、<code>am start</code> 设置页、<code>/api/automation/observe</code>（34 项界面树）、Edge 设备列表渲染、WS 小窗投屏、镜像点击与拖动下传、任务记录与设置分组渲染、页面无 JS 异常、设备设置还原复核。</td></tr>
+    <tr><th>不通过</th><td><span class="fail">#5</span> 包内 WebRTC：offer 声明 <code>profile-level-id=64000a</code>，Edge answer 视频 m-line 置 0，服务端 400 <code>codec is not supported by remote</code>，无 <code>inbound-rtp</code>。与 11-27 结论一致；修复（<code>1f6aab8</code>）只在源码，需 <code>v2026.11.25-beta.2</code> 才能覆盖打包路径。<strong>同一问题已在 #5 追评，不新开 issue。</strong></td></tr>
+    <tr><th>观察项</th><td>控制台显示器休眠导致截屏纯白（用 <code>SetThreadExecutionState(ES_DISPLAY_REQUIRED)</code> 唤醒后重拍）；OCR 三个端点均拒连，observe 退回 Accessibility 树；companion 无障碍服务未启用，observe 走 uiautomator 约 9.5 s。</td></tr>
+    <tr><th>未执行</th><td>应用内更新（虚机内更新地址不可达）、beta 通道隔离与 8081 实例（缺 beta 实例）、长时间稳定性、多设备群控、Windows Media Foundation 解码路径（无可用 WebRTC 会话）。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>安装摘要</th><td><code>installed version=2026.11.25-beta.1 sha=779C4065…7606706F6 size=44710400</code>（下载包 digest 一致）</td></tr>
+    <tr><th>服务接口</th><td><code>/api/version/health → {"version":"v2026.11.25-beta.1"}</code>、<code>status → {"state":"idle"}</code>、<code>/api/webrtc/poc → 404</code></td></tr>
+    <tr><th>ADB / 设备</th><td><code>devices → state=device, source=manual, transport_id=17, active_kind=wifi</code>；<code>screen-state</code> 由 <code>screenOn=false/locked=true</code> 变为 <code>true/false</code></td></tr>
+    <tr><th>镜像输入</th><td>点击后设备侧 <code>mResumedActivity: com.android.settings/.SubSettings</code>；拖动后画面滚到「字体设置 / 自动旋转屏幕」段落</td></tr>
+    <tr><th>WebRTC</th><td>offer <code>m=video 9 UDP/TLS/RTP/SAVPF 102</code> + <code>profile-level-id=64000a</code> → answer <code>m=video 0 UDP/TLS/RTP/SAVPF 0</code> → <code>[webrtc] 协商完成 视频编码=m=video 0 …</code> / <code>应用 answer 失败 … codec is not supported by remote</code></td></tr>
+    <tr><th>还原复核</th><td><code>settings get system screen_off_timeout → 60000</code>、<code>dumpsys power → mStayOn=false</code></td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="windows11_01-gui-boot.png"><img src="windows11_01-gui-boot.png" alt="桌面端启动"></a><figcaption>替换安装 beta.1 后交互会话启动桌面端，设备卡片显示设备已锁定。</figcaption></figure>
+    <figure class="shot"><a href="windows11_02-ui-home.png"><img src="windows11_02-ui-home.png" alt="设备列表"></a><figcaption>Edge 打开本机服务：设备卡片、遥测与操作栏渲染正常（serial 已打码）。</figcaption></figure>
+    <figure class="shot"><a href="windows11_03-ui-ws-mirror.png"><img src="windows11_03-ui-ws-mirror.png" alt="WS 投屏小窗"></a><figcaption>点开小窗后 WS H.264 实时出画，镜像显示设备设置页。</figcaption></figure>
+    <figure class="shot"><a href="windows11_04-mirror-tap.png"><img src="windows11_04-mirror-tap.png" alt="镜像点击"></a><figcaption>镜像区点击落到设备「显示」页，画面与设备状态同步。</figcaption></figure>
+    <figure class="shot"><a href="windows11_05-ui-mirror-drag.png"><img src="windows11_05-ui-mirror-drag.png" alt="镜像拖动"></a><figcaption>镜像区拖动后设备页面滚动到「字体/系统」段落，拖拽下传正常。</figcaption></figure>
+    <figure class="shot"><a href="windows11_06-ui-tasks.png"><img src="windows11_06-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页：历史条目、状态与耗时渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="windows11_07-ui-settings-group.png"><img src="windows11_07-ui-settings-group.png" alt="设置分组"></a><figcaption>侧栏设置分组展开：通用设置 / 服务 / 依赖 / 反馈 / 关于。</figcaption></figure>
+    <figure class="shot"><a href="windows11_08-webrtc-offer.png"><img src="windows11_08-webrtc-offer.png" alt="包内 WebRTC 协商"></a><figcaption>包内 WebRTC 协商所在的 Farm 页面（协商在页面上下文执行，结果为 m=video 0）。</figcaption></figure>
+    <figure class="shot"><a href="windows11_09-restored.png"><img src="windows11_09-restored.png" alt="收尾常规启动"></a><figcaption>收尾：常规启动恢复，设备仍在列表中。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>复现与处置</h2>
+  <ul>
+    <li><strong>#5 仍复现</strong>：同一台 High profile 设备（SPS <code>64000a</code>）、同一浏览器；打包路径缺 <code>1f6aab8</code>。处置：已在 <a href="https://github.com/liuzhuogood/Farm/issues/5">#5</a> 追评今日时间、版本与证据，结论「仍复现」，等待 <code>v2026.11.25-beta.2</code> 后复测打包路径。</li>
+    <li><strong>无新增缺陷</strong>：本轮没有发现新问题，不新建 issue。</li>
+    <li><strong>环境限制</strong>：应用内更新地址在虚机内不可达、缺少 beta 实例，与 11-27/28 相同，不作为本轮判定依据。</li>
+  </ul>
+  <p class="warnbox">详细步骤、命令与日志见 <a href="windows11_steps.md">windows11_steps.md</a> 与 <a href="windows11_logs.txt">windows11_logs.txt</a>。</p>
+</section>
+</main></body>
+</html>

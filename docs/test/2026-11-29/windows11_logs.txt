@@ -1,0 +1,97 @@
+=== 1. 替换安装（Windows 11 测试机，t2_install.txt） ===
+src version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+before installed version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6
+procs after stop=0
+backup=C:\Users\test\Desktop\Farm-2026.11.25-beta.1.exe.bak version=2026.11.25-beta.1
+installed version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+
+=== 2. 启动与健康检查（联动会话，t3_launch.txt；00:08 与 00:15 两次结果一致） ===
+session= user=test start=2026-11-29T00:15:53
+procs after stop=0
+health => {"version":"v2026.11.25-beta.1"}
+
+status => {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+poc => ERR 远程服务器返回错误: (404) 未找到。
+shot=True
+procs=farm:5772,Farm:5896
+exe version=2026.11.25-beta.1
+end=2026-11-29T00:16:28
+
+=== 3. ADB 与自动化接口（t3_api.txt） ===
+== start 2026-11-29T00:08:52
+version/health => [200] {"version":"v2026.11.25-beta.1"}
+devices => [200] [{"serial":"10.0.0.30:5555","state":"device","source":"manual","identifier":"Redmi","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"17","auto_reconnect":true,"brand":"Redmi","manufacturer":"Xiaomi","android_release":"12","sdk_version":31,"cpu_abi":"arm64-v8a","build_display_id":"SP1A.210812.016","battery_level":100,"battery_temp":23.2,"battery_charging":true," …（截断）
+screen-state#1 => [200] {"screenOn":false,"screenLocked":true}
+screen_off_timeout(before) => [200] {"command_id":"adb_1","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:08:53.6130107Z","started_at":"2026-11-28T16:08:53.6130107Z","ended_at":"2026-11-28T16:08:53.7801285Z","exit_code":0,"stdout":"60000\r\n","elapsed_ms":167}
+set screen_off_timeout=600000 => [200] {"command_id":"adb_2","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:08:53.88843Z","started_at":"2026-11-28T16:08:53.88843Z","ended_at":"2026-11-28T16:08:54.0148717Z","exit_code":0,"elapsed_ms":126}
+stayon => [200] {"command_id":"adb_3","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:08:54.1249065Z","started_at":"2026-11-28T16:08:54.1249065Z","ended_at":"2026-11-28T16:08:55.4715098Z","exit_code":0,"elapsed_ms":1346}
+wakeup => [200] {"command_id":"adb_4","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:08:55.5846446Z","started_at":"2026-11-28T16:08:55.5846446Z","ended_at":"2026-11-28T16:08:55.7738645Z","exit_code":0,"elapsed_ms":189}
+dismiss-keyguard => [200] {"command_id":"adb_5","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:08:58.8876207Z","started_at":"2026-11-28T16:08:58.8876207Z","ended_at":"2026-11-28T16:08:59.0145606Z","exit_code":0,"elapsed_ms":126}
+screen-state#2 => [200] {"screenOn":true,"screenLocked":false}
+start settings => [200] {"command_id":"adb_6","serial":"10.0.0.30:5555","status":"completed","queued_at":"2026-11-28T16:09:01.7455899Z","started_at":"2026-11-28T16:09:01.7455899Z","ended_at":"2026-11-28T16:09:01.8719412Z","exit_code":0,"stdout":"Starting: Intent { cmp=com.android.settings/.Settings }\r\n","elapsed_ms":126}
+observe => [200] screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none …（界面树 34 项，见下）
+
+（automation/observe 返回的界面树摘录）
+[1] button "设置" @139,263 disabled
+[2] button "搜索系统设置项" @540,406
+[3] text "搜索系统设置项" @592,400
+[4] item "" @540,1380 scrollable
+[5] button "开启小米云，安全存储所有资料" @540,550
+[6] text "开启小米云，安全存储所有资料" @348,549
+[7] button "不愧 账号、云服务、会员权益等" @540,710
+[8] text "不愧" @251,687
+[9] text "账号、云服务、会员权益等" @412,739 disabled
+[10] button "我的设备 MIUI 13.0.8" @540,867
+[11] text "我的设备" @294,867
+[12] text "MIUI 13.0.8" @872,866
+
+=== 4. Edge + CDP 界面检查 ===
+首页 document.body.innerText（节选）：
+Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | 添加设备 | 01 | Redmi | 23°C CPU 33° 100% | 系统设置 | com.android.settings | <serial>
+
+点击设备卡片后出现投屏画布：
+canvas[0] 448x1024（显示 358x818，x=451.9 y=39），video 0 个
+
+镜像区点击（显示 CSS 像素 595,738，换算设备坐标约 179,875）后设备侧：
+mResumedActivity: ActivityRecord{94512e1 u0 com.android.settings/.SubSettings t261}
+
+镜像区拖动（595,700 → 595,380，12 步 mouseMoved）后画面滚动到「字体/系统」段落，前台仍为 com.android.settings/.SubSettings。
+
+任务记录页文本（节选）：所有设备的自动化任务与 MCP 历史记录。刷新 全部 进行中 已完成 失败 已停止 cn-encoding-test Redmi·自动化·2 步 11/27 10:12:44 7 秒 已完成 …
+
+页面 JS 异常收集：window.__errs = []
+
+
+=== 5. WebRTC 打包路径（在 Farm 页面内用 CDP 执行协商脚本） ===
+offerStatus=200 id=<serial>-1795882432965633500 448x1024 codec=h264
+offer m=video: m=video 9 UDP/TLS/RTP/SAVPF 102
+offer fmtp:   a=fmtp:102 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=64000a;sprop-parameter-sets=Z2QACqwbGoHAIGmoCAgIPCIRqA==,aOpDyw==
+answer m=video: m=video 0 UDP/TLS/RTP/SAVPF 0
+POST /api/webrtc/answer => 400 应用 answer 失败: unable to start track, codec is not supported by remote
+RTCPeerConnection: iceConnectionState=new connectionState=new track muted=true; getStats 无 inbound-rtp（framesDecoded 不存在）
+
+
+服务端 desktop.log 对应片段：
+2026/11/29 00:13:52 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/11/29 00:13:52 [webrtc] SDP 使用设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/11/29 00:13:53 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 448x1024
+2026/11/29 00:13:56 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 0 UDP/TLS/RTP/SAVPF 0
+2026/11/29 00:13:56 [webrtc] 应用 answer 失败 id=10.0.0.30:5555-1795882432965633500 err=应用 answer 失败: unable to start track, codec is not supported by remote
+2026/11/29 00:13:56 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=0
+2026/11/29 00:13:56 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 发送=0 丢弃=0
+2026/11/29 00:13:56 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 state=closed
+
+=== 6. 设备设置还原与复核 ===
+restore timeout => status=completed exit_code=0 stdout='' elapsed_ms=148
+restore stayon => status=completed exit_code=0 stdout='' elapsed_ms=1282
+timeout now => status=completed exit_code=0 stdout='60000' elapsed_ms=120
+dumpsys power（摘录）=> mWakefulness=Asleep / mStayOn=false / mStayOnWhilePluggedInSetting=0
+
+开发机侧独立复核（adb，设备重新连回后）：
+$ adb -s <serial> shell settings get system screen_off_timeout
+60000
+$ adb -s <serial> shell "dumpsys power | grep -E 'mStayOn=|mWakefulness='"
+  mWakefulness=Asleep
+  mStayOn=false
+
