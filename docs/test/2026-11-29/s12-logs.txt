@@ -1,0 +1,105 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+
+### 代码与 Release（本地）
+$ git fetch --all --prune && git status -sb
+## main...origin/main
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+# main == origin/main == 655d15f；当日提交仅测试与文档（15888f2 / 122f0b9 / 655d15f）
+
+$ gh release view v2026.11.25-beta.1
+tag: v2026.11.25-beta.1   published: 2026-11-24T08:55:36Z   prerelease: true
+farm-v2026.11.25-beta.1-macos-amd64-gui.dmg  22681040  sha256:532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea
+farm-macos-amd64-cli                         28442096  sha256:b0e440d7927717fd8341fcea6fdaa85d2ac89f5b6750cb5b25c71b0fc8b27502
+$ gh api repos/liuzhuogood/Farm/releases/latest
+v2026.11.24
+
+### 资产下载与校验（S12）
+$ curl -sSL -o farm-amd64.dmg https://github.com/liuzhuogood/Farm/releases/download/v2026.11.25-beta.1/farm-v2026.11.25-beta.1-macos-amd64-gui.dmg
+-rw-r--r--  1 <user>  wheel  22681040 11 29 10:01 farm-amd64.dmg
+532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea  farm-amd64.dmg
+# 与 Release 资产 digest 一致
+
+### 替换安装
+attach rc=0
+Applications
+Farm.app
+CFBundleShortVersionString: 2026.11.25-beta.1
+CFBundleVersion: 2026.11.25-beta.1
+LSMinimumSystemVersion: 10.13
+install rc=0
+detach rc=0
+-rwxr-xr-x  1 <user>  admin  28682560 11 29 10:02 farm
+-rwxr-xr-x  1 <user>  admin  18353728 11 29 10:02 farm-gui
+/Applications/Farm.app: rejected      # adhoc 签名，已 xattr -dr com.apple.quarantine
+
+### 二进制最低系统版本
+# farm（Go 服务）
+        cmd LC_BUILD_VERSION
+ platform 1
+    minos 12.0
+# farm-gui（Tauri 外壳）
+        cmd LC_VERSION_MIN_MACOSX
+  version 10.13
+       sdk 15.5
+
+### 启动（open -a /Applications/Farm.app，10:02:17）
+open rc=0
+# 10 秒后：
+# pgrep 无 Farm 进程
+http=000                              # GET http://127.0.0.1:1989/api/desktop/health
+# lsof -iTCP:1989 LISTEN 无输出
+screencapture rc=0                    # 弹出“Farm 意外退出”对话框（见 s12-launch-crash.png）
+
+### 崩溃报告（~/Library/Logs/DiagnosticReports）
+farm-gui_2026-11-29-100222_<host>.crash
+farm_2026-11-29-100219_<host>.crash
+
+=== farm-gui 摘要
+Process:               farm-gui
+Path:                  /Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier:            com.farm.desktop
+Version:               2026.11.25-beta.1 (2026.11.25-beta.1)
+Code Type:             X86-64 (Native)
+OS Version:            macOS 11.7.6 (20G1231)
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+
+=== farm-gui 崩溃线程栈（顶部）
+Thread 0 Crashed:: main
+2   com.farm.desktop  std::sys::pal::unix::abort_internal
+3   com.farm.desktop  std::panicking::rust_panic_with_hook
+7   com.farm.desktop  core::panicking::panic_nounwind_fmt
+9   com.farm.desktop  core::panicking::panic_cannot_unwind
+10  com.farm.desktop  tao::platform_impl::platform::app_delegate::did_finish_launching
+16  com.apple.AppKit   -[NSApplication _postDidFinishNotification]
+18  com.apple.AppKit   -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:]
+
+=== farm 摘要
+Process:               farm
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+OS Version:            macOS 11.7.6 (20G1231)
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+
+Dyld Error Message:
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+### 命令行对照（包内服务）
+$ /Applications/Farm.app/Contents/MacOS/farm --no-gui
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+exit=134
+
+### 与上一轮对比
+11-27：dyld 缺符号，exit=134（仅命令行走查）
+11-28：新增 farm-gui SIGABRT（tao did_finish_launching panic）
+11-29：同资产、同摘要、同崩溃栈，第 4 次复现
