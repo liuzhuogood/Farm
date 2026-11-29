@@ -1,0 +1,159 @@
+=== 1. 变更与资产核对（开发机） ===
+
+$ git fetch origin; git rev-list --left-right --count HEAD...origin/main
+0	0
+$ git log --since="2026-11-28 20:00" --pretty=format:"%h %ad %s" --date=format:"%m-%d %H:%M"
+40a4462 11-29 10:04 docs(测试@避坑指南)：DMG 挂载点必须显式指定并在删除前核对
+090b1f1 11-29 10:04 test(s12)：复测最新包替换安装仍崩溃，同一资产第 4 次复现
+655d15f 11-29 09:16 docs(测试@macmini)：修正 Chrome 调试参数写法
+122f0b9 11-29 09:15 test(macmini)：beta.1 替换安装与投屏回归通过，补 High profile WebRTC 复测
+15888f2 11-29 00:25 test(windows11)：beta.1 替换安装与投屏输入回归通过，包内 WebRTC 仍复现 #5
+
+（11-29 00:25 之后 main 只有测试与文档提交，无功能性改动；工作区另有 11-27 的未提交改动 desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue，属其他任务，未纳入本次测试、未改动。）
+
+$ gh release list -L 3
+v2026.11.25-beta.1	Pre-release	2026-11-24T08:55:36Z
+v2026.11.24	Latest	2026-11-24T01:30:13Z
+v2026.11.24-beta.2	Pre-release	2026-11-24T01:11:10Z
+
+$ gh release view v2026.11.25-beta.1 --json assets --jq '.assets[] | select(.name|test("windows")) | "\(.name) \(.size) \(.digest)"'
+farm-windows-gui-amd64.exe 44710400 sha256:779c4065fa62a71e14eec83301112bbfe11b2f0d3a41f696564c1ed7606706f6
+
+$ curl -sL -o /tmp/farm-windows-gui-amd64-beta.1.exe https://github.com/liuzhuogood/Farm/releases/download/v2026.11.25-beta.1/farm-windows-gui-amd64.exe
+$ shasum -a 256 /tmp/farm-windows-gui-amd64-beta.1.exe
+779c4065fa62a71e14eec83301112bbfe11b2f0d3a41f696564c1ed7606706f6  /tmp/farm-windows-gui-amd64-beta.1.exe
+
+（测试机内直连 Release 失败，记录如下，改用开发机下载 + scp，测试机侧复核 digest：）
+
+start 2026-11-30T00:04:08
+curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed
+curl exit=35
+missing file
+end 2026-11-30T00:04:11
+
+$ Test-NetConnection github.com -Port 443 -InformationLevel Quiet
+True
+$ netsh winhttp show proxy
+当前的 WinHTTP 代理服务器设置:  直接访问(没有代理服务器)。
+
+$ (Get-FileHash C:\Users\test\n2-beta.1.exe -Algorithm SHA256).Hash
+779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6
+(Get-Item C:\Users\test\n2-beta.1.exe).Length
+44710400
+
+=== 2. 替换安装（测试机，d1_install.txt） ===
+
+start 2026-11-30T00:04:46
+src version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+before version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6
+procs after stop=0
+backup=C:\Users\test\Desktop\Farm-2026.11.25-beta.1-prev.exe.bak version=2026.11.25-beta.1
+installed version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+end 2026-11-30T00:04:54
+
+=== 3. 启动与健康检查（交互会话，d1_launch.txt） ===
+
+session= user=test start=2026-11-30T00:05:06
+procs after stop=0
+health => {"version":"v2026.11.25-beta.1"}
+status => {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+poc => ERR 远程服务器返回错误: (404) 未找到。
+devices => [{"serial":"10.0.0.30:5555","state":"device","source":"manual","identifier":"Redmi","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"20","auto_reconnect":true,"brand":"Redmi","manufacturer":"Xiaomi","android_release":"12","sdk_version":31,"cpu_abi":"arm64-v8a","build_display_id":"SP1A.210812.016","battery_level":97,"battery_temp":21.9,"battery_charging":true,"cpu_temp":25.001,"cpu_temp_supported":true,"foreground_pkg":"com.miui.home","screen_on":false,"screen_locked":true,"identity_source":"ro.serialno","active_kind":"wifi","connections":[{... "state":"device","online":true,"active":true ...}]}]
+shot=True
+procs=Farm:4452,farm:9640
+exe version=2026.11.25-beta.1
+end=2026-11-30T00:06:01
+
+=== 4. ADB、自动化与 observe（测试机，d1_api.txt 摘录） ===
+
+== start 2026-11-30T00:06:27
+version/health => [200] {"version":"v2026.11.25-beta.1"}
+screen-state#1 => [200] {"screenOn":false,"screenLocked":true}
+screen_off_timeout(before) => [200] {... "exit_code":0,"stdout":"60000\r\n" ...}
+set screen_off_timeout=600000 => [200] {... "exit_code":0 ...}
+stayon => [200] {... "exit_code":0 ...}
+wakeup => [200] {... "exit_code":0 ...}
+dismiss-keyguard => [200] {... "exit_code":0 ...}
+screen-state#2 => [200] {"screenOn":true,"screenLocked":false}
+start settings => [200] {... "stdout":"Starting: Intent { cmp=com.android.settings/.Settings }\r\n" ...}
+observe => [200] screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none
+[1] button "设置" @139,263 disabled
+[2] button "搜索系统设置项" @540,406
+[4] item "" @540,1380 scrollable
+[10] button "我的设备 MIUI 13.0.8" @540,867
+[16] button "WLAN ZHT" @540,1250
+[19] button "蓝牙 已关闭" @540,1384
+[27] button "息屏与锁屏" @540,1901
+[29] button "显示" @540,2035
+[31] button "声音与振动" @540,2169
+[34] text "通知与控制中心" @358,2280
+== end 2026-11-30T00:06:51
+
+=== 5. Edge（CDP）镜像点击/拖动后的设备态 ===
+
+$ POST /api/adb/commands?serial=10.0.0.30:5555 {"args":["shell","dumpsys","activity","activities"]}
+    mResumedActivity: ActivityRecord{1ec8ad6 u0 com.android.settings/.SubSettings t266}
+
+（CDP 侧：canvas 448x1024；点击映射到设备坐标 (540,2035)「显示」→ 设备进入 SubSettings；随后在 (540,1900)→(540,900) 拖动，页面滚到「字体设置 / 系统 / 自动旋转屏幕」段落。）
+
+=== 6. 包内 WebRTC 协商（#5 复现，CDP 页面上下文执行） ===
+
+{
+ "offerStatus": 200,
+ "id": "10.0.0.30:5555-1795968574927352400",
+ "codec": "h264",
+ "dims": "448x1024",
+ "offerVideoLine": "m=video 9 UDP/TLS/RTP/SAVPF 102",
+ "offerProfile": "64000a",
+ "tracks": ["video"],
+ "answerVideoLine": "m=video 0 UDP/TLS/RTP/SAVPF 0",
+ "answerStatus": 400,
+ "answerBody": "应用 answer 失败: unable to start track, codec is not supported by remote\n",
+ "pcState": "new",
+ "iceState": "new",
+ "stats": 1
+}
+
+=== 7. 服务端日志（desktop.log，[webrtc] / [scrcpy] / 错误） ===
+
+2026/11/30 00:05:27 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN）
+2026/11/30 00:05:27 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/11/30 00:06:37 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/11/30 00:06:38 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.101s skippedPush=true size=448x1024
+2026/11/30 00:06:42 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=270 xml_bytes=0 error=companion accessibility service is not enabled
+2026/11/30 00:06:42 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/11/30 00:06:45 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3106 xml_bytes=38858 error=<nil>
+2026/11/30 00:06:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: dial tcp 127.0.0.1:8032 拒绝连接; macOCR: dial tcp 10.0.0.11:8000 拒绝连接; PaddleOCR: dial tcp 127.0.0.1:8031 拒绝连接) stage=ocr_detect
+2026/11/30 00:09:34 [webrtc] SDP 使用设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/11/30 00:09:35 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 448x1024
+2026/11/30 00:09:35 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 0 UDP/TLS/RTP/SAVPF 0
+2026/11/30 00:09:35 [webrtc] 应用 answer 失败 id=10.0.0.30:5555-1795968574927352400 err=应用 answer 失败: unable to start track, codec is not supported by remote
+2026/11/30 00:09:35 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 发送=0 丢弃=0
+2026/11/30 00:09:35 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 state=closed
+
+=== 8. 桌面外壳（desktop-gui.log 尾部） ===
+
+[1795745223] [Desktop] 请求打开设备小窗: serial=10.0.0.30:5555 label=player-10_0_0_30_5555 size=Some(380.0)xSome(780.0)
+[1795745223] [Desktop] 开始创建设备小窗窗口: label=player-10_0_0_30_5555
+[1795745224] [Desktop] 已创建设备小窗: serial=10.0.0.30:5555 label=player-10_0_0_30_5555 url=http://127.0.0.1:1989/player?serial=10.0.0.30%3A5555&embedded=1 visible=true
+[1795745224] [Desktop] 设备小窗页面开始加载: label=player-10_0_0_30_5555
+[1795745224] [Desktop] 设备小窗页面加载完成: label=player-10_0_0_30_5555
+
+=== 9. 设备设置还原复核（d1_restore.txt 摘录） ===
+
+restore timeout => [200] {"command_id":"adb_10", ... "exit_code":0,"elapsed_ms":131}
+restore stayon  => [200] {"command_id":"adb_11", ... "exit_code":0,"elapsed_ms":1260}
+timeout now => stdout="60000\r\n"
+stayon now  => mStayOn=false
+devices => [200] [... "serial":"10.0.0.30:5555","state":"device","active_kind":"wifi" ...]
+shot=True
+procs=Farm:4452,farm:9640
+
+=== 10. 测试机侧脚本与计划任务 ===
+
+脚本：C:\Users\test\d1_dl.ps1（GitHub 下载，失败留证）、d1_install.ps1、d1_launch.ps1、d1_api.ps1、d1_edge.ps1、
+      d1_restore.ps1、d1_logs.ps1、d1_final.ps1、d1_run_task.ps1（Interactive 计划任务注册器）
+计划任务：D1Launch / D1Edge / D1Restore / D1Final（LogonType Interactive，Hidden 窗口在登录会话内执行）
+输出：d1_install.txt、d1_launch.txt、d1_api.txt、d1_restore.txt、d1_logs.txt、shots\d1-01-gui-boot.png、shots\d1-10-restored.png
+浏览器验证：Edge 158 `--remote-debugging-port=9222 --remote-allow-origins=* --user-data-dir=C:\Users\test\edge-ui4`；
+      开发机 `ssh -L 19222:127.0.0.1:9222`（CDP）与 `ssh -L 21989:127.0.0.1:1989`（接口）。
