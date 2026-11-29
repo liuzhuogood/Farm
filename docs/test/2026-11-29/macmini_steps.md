@@ -55,7 +55,7 @@
 
 ## 验证脚本与限制
 
-- Chrome 侧通过 `--remote-debugging-port=9223 --remote-app-origin` 独立 profile 驱动：`Input.dispatchMouseEvent` 需先 `mouseMoved` 再按下/抬起，否则点击可能按上一次坐标下发（已写入避坑指南）。
+- Chrome 侧通过 `--remote-debugging-port=9223 --remote-allow-origins=*` 独立 profile 驱动：`Input.dispatchMouseEvent` 需先 `mouseMoved` 再按下/抬起，否则点击可能按上一次坐标下发（已写入避坑指南）。
 - 页面内校验 WebRTC 出画时，`video` 未挂到 DOM 时 `requestVideoFrameCallback` 不回调、帧计数恒 0；改用 `getStats().framesDecoded` 或把 video 挂到页面后再统计（已写入避坑指南）。
 - 统计 WS 投屏帧数要按 `opcode` 判断（1=text / 2=binary），`websocket-client` 的 `recv_data` 对文本帧也返回 `bytes`，按类型统计会把 `meta`/心跳算成视频帧。
 
