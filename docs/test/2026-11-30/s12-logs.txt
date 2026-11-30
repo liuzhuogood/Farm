@@ -1,0 +1,133 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+
+### 代码与 Release（本地）
+$ git fetch --all --prune && git status -sb
+## main...origin/main
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+# main == origin/main == c84d779
+
+$ git log --since="2026-11-29 00:00" --pretty="%h %ad %s" --date=format:'%m-%d %H:%M'
+c84d779 11-30 09:13 test(macmini): beta.1 全流程回归通过，WebRTC 出画 55 帧复核一致
+5127d10 11-30 00:18 test(windows11): beta.1 全流程回归通过，包内 WebRTC 仍复现 #5
+40a4462 11-29 10:04 docs(测试@避坑指南)：DMG 挂载点必须显式指定并在删除前核对
+# 前一日至今仅有测试与文档提交，无功能代码变动
+
+$ gh release view v2026.11.25-beta.1
+tag: v2026.11.25-beta.1   published: 2026-11-24T08:55:36Z   prerelease: true
+farm-v2026.11.25-beta.1-macos-amd64-gui.dmg  22681040  sha256:532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea
+$ gh api repos/liuzhuogood/Farm/releases/latest
+v2026.11.24
+
+### 资产下载与校验（S12）
+$ curl -sSL -o farm-amd64.dmg https://github.com/liuzhuogood/Farm/releases/download/v2026.11.25-beta.1/farm-v2026.11.25-beta.1-macos-amd64-gui.dmg
+-rw-r--r--  1 <user>  wheel  22681040 11 30 10:01 farm-amd64.dmg
+532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea  farm-amd64.dmg
+# 与 Release 资产 digest 一致
+
+### 替换安装
+$ hdiutil attach -nobrowse -readonly -mountpoint /tmp/s12-test-1130/mnt farm-amd64.dmg
+/dev/disk2s1  Apple_HFS  /private/tmp/s12-test-1130/mnt
+attach_rc=0
+$ ls mnt
+Applications  Farm.app  解决打开报错指引.txt
+# 确认 mnt/Farm.app 存在后再删除旧安装
+
+$ defaults read /Applications/Farm.app/Contents/Info.plist CFBundleShortVersionString   # 删除前
+2026.11.25-beta.1
+$ rm -rf /Applications/Farm.app && cp -R /tmp/s12-test-1130/mnt/Farm.app /Applications/
+install_rc=0
+$ xattr -dr com.apple.quarantine /Applications/Farm.app
+$ hdiutil detach /tmp/s12-test-1130/mnt
+"disk2" ejected.
+detach_rc=0
+
+### 安装后 bundle
+CFBundleShortVersionString: 2026.11.25-beta.1
+LSMinimumSystemVersion:     10.13
+-rwxr-xr-x  1 <user>  admin  28682560 11 30 10:01 farm
+-rwxr-xr-x  1 <user>  admin  18353728 11 30 10:01 farm-gui
+/Applications/Farm.app: rejected      # adhoc 签名，已剥离 quarantine
+
+### 二进制最低系统版本
+# farm（Go 服务）
+        cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+      sdk 12.0
+# farm-gui（Tauri 外壳）
+        cmd LC_VERSION_MIN_MACOSX
+  cmdsize 16
+  version 10.13
+       sdk 15.5
+
+### 启动（caffeinate -u -t 3 && open -a /Applications/Farm.app，10:01:39）
+open_rc=0
+# 10 秒后：
+# pgrep -fl "Farm.app" 无输出，rc=1
+health_http=000                        # GET http://127.0.0.1:1989/api/desktop/health
+# lsof -iTCP:1989 -sTCP:LISTEN 无输出
+# 系统「Farm 意外退出」对话框本轮未弹出（CoreServicesUIAgent 无窗口）
+
+### 崩溃报告（~/Library/Logs/DiagnosticReports）
+farm_2026-11-30-100139_<host>.crash
+farm-gui_2026-11-30-100141_<host>.crash
+# 另有 10:02、10:03、10:04、10:05 各次复现与 CLI 走查产生的报告
+
+=== farm-gui 摘要
+Process:               farm-gui [25645]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier:            com.farm.desktop
+Version:               2026.11.25-beta.1 (2026.11.25-beta.1)
+Code Type:             X86-64 (Native)
+OS Version:            macOS 11.7.6 (20G1231)
+Exception Type:        EXC_CRASH (SIGABRT)
+
+=== farm-gui 崩溃线程栈（顶部）
+Thread 0 Crashed:: main
+1   libsystem_c.dylib              -[..] + 525318
+2   com.farm.desktop               std::sys::pal::unix::abort_internal
+3   com.farm.desktop               std::panicking::rust_panic_with_hook
+7   com.farm.desktop               core::panicking::panic_nounwind_fmt
+9   com.farm.desktop               core::panicking::panic_cannot_unwind
+10  com.farm.desktop               tao::platform_impl::platform::app_delegate::did_finish_launching
+16  com.apple.AppKit               -[NSApplication _postDidFinishNotification]
+18  com.apple.AppKit               -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:]
+
+=== farm 摘要
+Process:               farm [25652]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Parent Process:        farm-gui [25645]
+OS Version:            macOS 11.7.6 (20G1231)
+Termination Reason:    DYLD, [0x4] Symbol missing
+
+Dyld Error Message:
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+
+### 命令行对照（包内服务）
+$ /Applications/Farm.app/Contents/MacOS/farm --no-gui
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+exit=134
+
+### 截图方式
+$ /usr/sbin/screencapture -x /tmp/s12-test-1130/s12-launch-crash.png     # 由 Terminal 脚本调用
+# 只得到壁纸（无任何窗口），与 11-29 之前的表现不同
+$ sudo launchctl asuser 502 sudo -u <user> /usr/sbin/screencapture -x /tmp/s12-test-1130/s12-cli-crash.png
+shot_rc=0                                                              # 正常拍到窗口内容（见 s12-cli-crash.png）
+
+### 与上一轮对比
+11-27：dyld 缺符号，exit=134（仅命令行走查）
+11-28：新增 farm-gui SIGABRT（tao did_finish_launching panic）
+11-29：同资产、同摘要、同崩溃栈，第 4 次复现
+11-30：同资产、同摘要、同崩溃栈，第 5 次复现；系统崩溃对话框未再弹出，改用 asuser 截屏
