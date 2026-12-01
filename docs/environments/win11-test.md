@@ -12,6 +12,9 @@
 | --- | --- | --- |
 | 宿主 Mac | 10.0.0.12 | MacBook Pro 2013，macOS 11.7.6，VMware Fusion 13.5.2，已配置免密 `ssh liuzhuo@10.0.0.12` |
 | 测试虚机 | 10.0.0.119 | hostname `WIN11TEST`，桥接网络（与宿主同网段） |
+| 测试虚机（当前） | 192.168.244.130 | 宿主雷雳以太网缺失期间的 NAT 地址，经宿主跳板访问 |
+
+> 2026-12-02：宿主的雷雳以太网（`en7`）不在，vmnet2 桥接无出口、guest 取不到 IP，已将虚机网卡临时改为 `nat/vmnet8`，guest 为 `192.168.244.130`，开发机用 `ssh -J liuzhuo@10.0.0.12 test@192.168.244.130` 访问；原 vmx 备份在宿主 `~/win11-test-vmx-bridged-backup.vmx`，网卡接回后按备份还原即回到桥接 + `10.0.0.119`。
 
 - 虚机规格：4 vCPU / 4 GB 内存 / 60 GB 精简磁盘。
 - 系统：Windows 11 企业版 **LTSC 2024 评估版**，build 26100（90 天评估授权）。
@@ -61,4 +64,5 @@ ssh test@10.0.0.119 "C:\\farm\\farm-windows-amd64.exe"   # 默认监听 8080
 ## 变更提示
 
 - 2026-11-22：新建 Windows 11 测试环境，登记宿主 `10.0.0.12`、虚机 `10.0.0.119`、RDP/SSH 连接方式与已知限制。
+- 2026-12-02：宿主 `en7` 缺失导致桥接失效（guest 取不到 IP），虚机网卡临时改 `nat/vmnet8`（guest `192.168.244.130`），原 vmx 备份在宿主 `~/win11-test-vmx-bridged-backup.vmx`；测试仍通过 `ssh -J liuzhuo@10.0.0.12` 完成。
 - 2026-11-22：部署桌面端 `Farm.exe`（v2026.11.21，官方 `farm-windows-gui-amd64.exe`）到桌面并完成一轮界面自测，证据与报告见 `docs/verification/evidence-2026-11-22-win11/`。

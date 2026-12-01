@@ -1,0 +1,233 @@
+=== 1. 变更与资产核对（开发机） ===
+
+$ git fetch origin; git rev-list --left-right --count HEAD...origin/main
+0	0
+$ git log --since="2026-11-30 00:00" --pretty=format:"%h %ad %s" --date=format:"%m-%d %H:%M"
+44995a8 11-30 10:08 test(s12): 最新包替换安装仍崩溃，第 5 次复现 #4
+c84d779 11-30 09:13 test(macmini): beta.1 全流程回归通过，WebRTC 出画 55 帧复核一致
+5127d10 11-30 00:18 test(windows11): beta.1 全流程回归通过，包内 WebRTC 仍复现 #5
+
+（11-30 10:08 之后 main 无提交：12-01 全天无变更；工作区另有未提交改动 desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue，属其他任务，本轮不动、不纳入打包路径判定。）
+
+$ gh release list -L 3
+v2026.11.25-beta.1	Pre-release	2026-11-24T08:55:36Z
+v2026.11.24	Latest	2026-11-24T01:30:13Z
+v2026.11.24-beta.2	Pre-release	2026-11-24T01:11:10Z
+
+$ gh release view v2026.11.25-beta.1 --json assets --jq '.assets[] | select(.name|test("windows")) | "\(.name) \(.size) \(.digest)"'
+farm-windows-gui-amd64.exe 44710400 sha256:779c4065fa62a71e14eec83301112bbfe11b2f0d3a41f696564c1ed7606706f6
+
+$ curl -sL -o /tmp/farm-win-beta.1.exe https://github.com/liuzhuogood/Farm/releases/download/v2026.11.25-beta.1/farm-windows-gui-amd64.exe
+$ shasum -a 256 /tmp/farm-win-beta.1.exe
+779c4065fa62a71e14eec83301112bbfe11b2f0d3a41f696564c1ed7606706f6  /tmp/farm-win-beta.1.exe
+
+=== 2. 测试机环境（宿主 10.0.0.12 / 虚机 NAT） ===
+
+宿主：s12.lan MacBookPro11,3 / macOS 11.7.6 / Fusion 13.5.2，en0（Wi-Fi）=10.0.0.12
+虚机：WIN11TEST，Windows 11 企业版 LTSC 2024 build 26100.9974，4 vCPU / 4 GB
+浏览器：Edge 158.0.4370.45（--remote-debugging-port=9222 + --app=http://127.0.0.1:1989）
+
+本轮宿主的雷雳以太网（en7）不存在，vmnet2 桥接（add_bridge_mapping en7 2）无出口，
+虚机启动后 VMware Tools 为 running 但拿不到 IP。处置：
+  - vmx 备份 ~/win11-test-vmx-bridged-backup.vmx（宿主机）
+  - ethernet0.connectionType custom/vmnet2/bsdName=en7 → nat/vmnet8（并删除 ethernet0.bsdName）
+  - vmnet8 DHCP 租约：192.168.244.130 → WIN11TEST
+  - 开发机访问：ssh -J liuzhuo@10.0.0.12 test@192.168.244.130；端口转发 -L 21989:127.0.0.1:1989、-L 19222:127.0.0.1:9222
+
+$ ssh -J liuzhuo@10.0.0.12 test@192.168.244.130 'powershell ... (Get-FileHash C:\Users\test\n2-beta.1.exe -Algorithm SHA256).Hash'
+779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6
+44710400
+
+=== 3. 替换安装（guest w11-install.txt） ===
+
+**********************
+Windows PowerShell 脚本开始
+开始时间: 20261202004543
+用户名: WIN11TEST\test
+RunAs 用户: WIN11TEST\test
+配置名称: 
+计算机: WIN11TEST (Microsoft Windows NT 10.0.26100.0)
+主机应用程序: powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\test\install.ps1
+进程 ID: 3812
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+start 2026-12-02T00:45:43.7704151+08:00
+src version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+procs after stop=0
+backup=C:\Users\test\Desktop\Farm-2026.11.25-beta.1-prev.exe.bak version=2026.11.25-beta.1
+installed version=2026.11.25-beta.1 sha=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6 size=44710400
+end 2026-12-02T00:45:47.2499512+08:00
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261202004547
+**********************
+
+=== 4. 启动与健康检查（交互会话计划任务 W11Launch） ===
+
+session= user=test start=2026-12-02T00:46:14.4354347+08:00
+ready=True after 0s
+health => {"version":"v2026.11.25-beta.1"}
+status => {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+poc => ERR 远程服务器返回错误: (404) 未找到。
+devices => {"value":[],"Count":0}
+shot=True
+procs=farm:1452,Farm:8060
+exe version=2026.11.25-beta.1
+end=2026-12-02T00:46:26.0871883+08:00
+
+=== 5. Edge 启动与 CDP（计划任务 W11Edge） ===
+
+start=2026-12-02T00:51:40.5443612+08:00
+edge=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+cdp ready=True waited=2s
+browser => Edg/158.0.4370.45
+targets => background_page|chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html background_page|chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html background_page|chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html background_page|chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html page|http://127.0.0.1:1989/ service_worker|chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js service_worker|chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js service_worker|chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js
+shot=True
+end=2026-12-02T00:52:01.0842126+08:00
+
+=== 6. 自动化接口与镜像输入（开发机，经 SSH 隧道 21989） ===
+
+=== prep start 2026-12-02T00:50:35
+screen-state#1 => {"screenOn": false, "screenLocked": true}
+$ adb shell settings get system screen_off_timeout => [200] {"command_id": "adb_1", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:38.4824182Z", "started_at": "2026-12-01T16:50:38.4824182Z", "ended_at": "2026-12-01T16:50:38.6740137Z", "exit_code": 0, "stdout": "60000\r\n", "elapsed_ms": 191}
+$ adb shell settings put system screen_off_timeout 600000 => [200] {"command_id": "adb_2", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:38.6847311Z", "started_at": "2026-12-01T16:50:38.6847311Z", "ended_at": "2026-12-01T16:50:38.8617667Z", "exit_code": 0, "elapsed_ms": 177}
+$ adb shell svc power stayon true => [200] {"command_id": "adb_3", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:38.8746097Z", "started_at": "2026-12-01T16:50:38.8746097Z", "ended_at": "2026-12-01T16:50:40.3111722Z", "exit_code": 0, "elapsed_ms": 1436}
+$ adb shell input keyevent 224 => [200] {"command_id": "adb_4", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:40.3236302Z", "started_at": "2026-12-01T16:50:40.3236302Z", "ended_at": "2026-12-01T16:50:40.4748089Z", "exit_code": 0, "elapsed_ms": 151}
+$ adb shell wm dismiss-keyguard => [200] {"command_id": "adb_5", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:40.4842347Z", "started_at": "2026-12-01T16:50:40.4842347Z", "ended_at": "2026-12-01T16:50:40.67225Z", "exit_code": 0, "elapsed_ms": 188}
+screen-state#2 => {"screenOn": true, "screenLocked": false}
+$ adb shell am start -n com.android.settings/.Settings => [200] {"command_id": "adb_6", "serial": "10.0.0.30:5555", "status": "completed", "queued_at": "2026-12-01T16:50:44.2746079Z", "started_at": "2026-12-01T16:50:44.2746079Z", "ended_at": "2026-12-01T16:50:44.694293Z", "exit_code": 0, "stdout": "Starting: Intent { cmp=com.android.settings/.Settings }\r\n", "elapsed_ms": 419}
+observe => [200] screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none
+[1] button "设置" @139,263 disabled
+[2] button "搜索系统设置项" @540,406
+[3] text "搜索系统设置项" @592,400
+[4] item "" @540,1380 scrollable
+[5] button "开启小米云，安全存储所有资料" @540,550
+[6] text "开启小米云，安全存储所有资料" @348,549
+[7] button "不愧 账号、云服务、会员权益等" @540,710
+[8] text "不愧" @251,687
+[9] text "账号、云服务、会员权益等" @412,739 disabled
+[10] button "我的设备 MIUI 13.0.8" @540,867
+[11] text "我的设备" @294,867
+[12] text "MIUI 13.0.8" @872,866
+[13] button "" @540,991
+[14] button "双卡与移动网络" @540,1116
+[15] text "双卡与移动网络" @358,1116
+[16] button "WLAN ZHT" @540,1250
+[17] text "WLAN" @273,1250
+[18] text "ZHT" @933,1249
+[19] button "蓝牙 已关闭" @540,1384
+[20] text "蓝牙" @251,1384
+[21] text "已关闭" @913,1383
+[22] button "连接与共享" @540,1518
+[23] text "连接与共享" @315,1518
+[24] button "" @540,1642
+[25] button "壁纸与个性化" @540,1767
+[26] text "壁纸与个性化" @337,1767
+[27] button "息屏与锁屏" @540,1901
+[28] text "息屏与锁屏" @315,1901
+[29] button "显示" @540,2035
+[30] text "显示" @251,2035
+[31] button "声音与振动" @540,2169
+[32] text "声音与振动" @315,2169
+[33] button "通知与控制中心" @540,2261
+[34] text "通知与控制中心" @358,2280
+screencap keys=['command_id', 'serial', 'status', 'queued_at', 'started_at', 'ended_at', 'exit_code', 'stdout', 'elapsed_ms']
+=== mirror tap/drag 2026-12-02T00:53:13
+resumed before: mResumedActivity: ActivityRecord{94db454 u0 com.android.settings/.MainSettings t270}
+resumed after tap: mResumedActivity: ActivityRecord{c253dcd u0 com.android.settings/.SubSettings t270}
+observe after tap (head): screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none | [1] button "返回" @96,136 | [2] button "显示" @139,263 | [3] item "" @540,1313 scrollable | [4] text "外观" @540,397 | [5] button "浅色模式 深色模式" @540,734 | [6] button "浅色模式" @319,734 | [7] text "浅色模式" @319,1005 | [8] button "深色模式" @761,734 | [9] text "深色模式" @761,1005 | [10] button "定时开启深色模式 未启用" @540,1127 | [11] text "定时开启深色模式" @239,1127 | [12] text "未启用" @913,1126 | [13] text "屏幕" @540,1354 | [14] button "亮度" @540,1466 | [15] text "亮度" @110,1466 | [16] button "防闪烁模式 未启用" @540,1610 | [17] text "防闪烁模式" @174,1610 | [18] text "未启用" @913,1609 | 
+observe after drag (head): screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none
+=== ui pages 2026-12-02T00:55:34
+route after 任务记录: /tasks
+tasks text: 任务记录 |  | 所有设备的自动化任务与 MCP 历史记录。 |  | 刷新 | 全部 | 进行中 | 已完成 | 失败 | 已停止 | cn-encoding-test | Redmi · 自动化 · 2 步 | 11/27 10:12:44 | 7 秒 | 已完成 | close-usb-dialog | Redmi · 自动化 · 3 步 | 11/27 10:02:19 | 15 秒 | 失败
+route after 设置: /tasks
+settings text: Farm | 设备列表 | 任务记录 | AI 集成 | API |  | 设置 |  | 通用设置 | 服务 | 依赖 | 反馈 | 关于 | 重启 ADB 服务 | 设置 | 任务记录 |  | 所有设备的自动化任务与 MCP 历史记录。 |  | 刷新 | 全部 | 进行中 | 已完成 | 失败 | 已停止 | cn-encoding-test | Redmi · 自动化 · 2 步 | 11/27 10:12:44 | 7 秒 | 已完成 | close-usb-dialog | Redmi · 自动化 · 3 步 | 11/27 10:02:19 | 15 秒 | 失败
+=== webrtc poc 2026-12-02T00:56:16
+webrtc => "{\"offerStatus\":200,\"id\":\"10.0.0.30:5555-1796144179180296900\",\"codec\":\"h264\",\"dims\":\"448x1024\",\"offerVideoLine\":\"m=video 9 UDP/TLS/RTP/SAVPF 102\",\"offerProfile\":\"64000a\",\"tracks\":\"a=mid:0\",\"ontrack\":true,\"answerVideoLine\":\"m=video 0 UDP/TLS/RTP/SAVPF 0\",\"answerStatus\":400,\"answerBody\":\"应用 answer 失败: unable to start track, codec is not supported by remote\\n\",\"pcState\":\"new\",\"iceState\":\"new\",\"stats\":[],\"videoWidth\":0,\"videoHeight\":0,\"readyState\":4}"
+=== restore 2026-12-02T00:56:33
+$ adb shell settings put system screen_off_timeout 60000 => [200] {"status": "completed", "exit_code": 0, "stdout": null, "stderr": null}
+$ adb shell svc power stayon false => [200] {"status": "completed", "exit_code": 0, "stdout": null, "stderr": null}
+$ adb shell input keyevent 3 => [200] {"status": "completed", "exit_code": 0, "stdout": null, "stderr": null}
+$ adb shell settings get system screen_off_timeout => [200] {"status": "completed", "exit_code": 0, "stdout": "60000\r\n", "stderr": null}
+$ adb shell dumpsys power => [200] {"status": "completed", "exit_code": 0, "stdout": "POWER MANAGER (dumpsys power)\r\n\r\nPower Manager State:\r\n  Settings power_manager_constants:\r\n    no_cached_wake_locks=true\r\n  mDirty=0x0\r\n  mWakefulness=Asleep\r\n  mWakefulnessChanging=false\r\n  mIsPowered=true\r\n  mPlugType=1\r\n  mBa
+screen-state#3 => {"screenOn": false, "screenLocked": true}
+
+=== 7. 收尾（计划任务 W11Final） ===
+
+start=2026-12-02T00:57:29.8472486+08:00
+farm pid=1452
+shot=True
+desktop.log=C:\Users\test\AppData\Local\com.farm.desktop\logs\desktop.log
+end=2026-12-02T00:57:37.5076682+08:00
+
+=== 8. 服务端日志 desktop.log（%APPDATA%\com.farm.desktop\desktop.log，UTF-8） ===
+
+path=C:\Users\test\AppData\Roaming\com.farm.desktop\desktop.log size=90003
+2026/11/29 00:08:09 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/11/29 00:08:10 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.97s skippedPush=true size=448x1024
+2026/11/29 00:09:07 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=234 xml_bytes=0 error=companion accessibility service is not enabled
+2026/11/29 00:09:07 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/11/29 00:09:10 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2786 xml_bytes=38858 error=<nil>
+2026/11/29 00:09:16 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/11/29 00:13:52 [webrtc] SDP 使用设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/11/29 00:13:53 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 448x1024
+2026/11/29 00:13:56 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 0 UDP/TLS/RTP/SAVPF 0
+2026/11/29 00:13:56 [webrtc] 应用 answer 失败 id=10.0.0.30:5555-1795882432965633500 err=应用 answer 失败: unable to start track, codec is not supported by remote
+2026/11/29 00:13:56 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 发送=0 丢弃=0
+2026/11/29 00:13:56 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795882432965633500 state=closed
+2026/11/29 00:15:58 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN）
+2026/11/29 00:15:58 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/11/29 00:16:00 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/11/29 00:16:01 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.334s skippedPush=true size=448x1024
+2026/11/29 00:17:03 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/11/29 09:03:21 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=586ms skippedPush=true size=448x1024
+2026/11/29 09:14:14 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/11/29 20:35:50 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.201s skippedPush=true size=448x1024
+2026/11/29 20:39:13 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/11/30 00:05:27 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN）
+2026/11/30 00:05:27 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/11/30 00:06:37 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/11/30 00:06:38 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.101s skippedPush=true size=448x1024
+2026/11/30 00:06:42 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=270 xml_bytes=0 error=companion accessibility service is not enabled
+2026/11/30 00:06:42 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/11/30 00:06:45 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3106 xml_bytes=38858 error=<nil>
+2026/11/30 00:06:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/11/30 00:09:34 [webrtc] SDP 使用设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/11/30 00:09:35 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 448x1024
+2026/11/30 00:09:35 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 0 UDP/TLS/RTP/SAVPF 0
+2026/11/30 00:09:35 [webrtc] 应用 answer 失败 id=10.0.0.30:5555-1795968574927352400 err=应用 answer 失败: unable to start track, codec is not supported by remote
+2026/11/30 00:09:35 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 发送=0 丢弃=0
+2026/11/30 00:09:35 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1795968574927352400 state=closed
+2026/11/30 00:22:46 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/02 00:46:18 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN）
+2026/12/02 00:46:18 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/02 00:46:34 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/02 00:46:36 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.622s skippedPush=true size=448x1024
+2026/12/02 00:47:40 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/02 00:50:47 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=961ms skippedPush=true size=448x1024
+2026/12/02 00:50:48 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=336 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/02 00:50:48 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/02 00:50:51 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2995 xml_bytes=38858 error=<nil>
+2026/12/02 00:50:57 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/02 00:53:25 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=274 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/02 00:53:25 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/02 00:53:28 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2991 xml_bytes=26329 error=<nil>
+2026/12/02 00:53:34 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/02 00:54:45 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=247 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/02 00:54:45 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/02 00:54:48 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3008 xml_bytes=26329 error=<nil>
+2026/12/02 00:54:55 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/02 00:56:19 [webrtc] SDP 使用设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/02 00:56:19 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796144179180296900 448x1024
+2026/12/02 00:56:19 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 0 UDP/TLS/RTP/SAVPF 0
+2026/12/02 00:56:19 [webrtc] 应用 answer 失败 id=10.0.0.30:5555-1796144179180296900 err=应用 answer 失败: unable to start track, codec is not supported by remote
+2026/12/02 00:56:19 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796144179180296900 发送=0 丢弃=0
+2026/12/02 00:56:19 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796144179180296900 state=closed
+lines=701 selected=60
