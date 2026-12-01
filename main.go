@@ -26,6 +26,7 @@ import (
 	"farm/internal/devicestate"
 	"farm/internal/files"
 	"farm/internal/inputconfig"
+	"farm/internal/lanadb"
 	"farm/internal/matchingservice"
 	"farm/internal/mcpconfig"
 	"farm/internal/operationlog"
@@ -118,6 +119,8 @@ func main() {
 	}
 
 	dm := device.NewManager(adbPath, database)
+	lanADB := lanadb.New(database)
+	dm.SetLanADB(lanADB)
 	dm.Start()
 	defer dm.Stop()
 
@@ -150,6 +153,7 @@ func main() {
 	inputConfig := inputconfig.New(database)
 	hub.SetInputConfig(inputConfig)
 	hub.RegisterInputConfigRoutes(mux)
+	lanADB.RegisterRoutes(mux)
 
 	operationLogs := operationlog.New(database)
 	defer operationLogs.Close()

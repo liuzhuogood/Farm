@@ -1749,6 +1749,99 @@
         }
       }
     },
+    "/api/adb/lan": {
+      "get": {
+        "tags": [
+          "ADB 与按键"
+        ],
+        "summary": "读取局域网 ADB 转换设置",
+        "description": "读取“局域网 ADB 转换”开关。启用后，设备以 USB 通道在线或 ADB 设备列表变动时自动执行 adb -s <serial> tcpip 5555。",
+        "operationId": "getLanADBConfig",
+        "responses": {
+          "200": {
+            "description": "当前设置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "enabled",
+                    "port"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "开启后，USB 设备接入时自动执行 adb tcpip 5555。"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "default": 5555,
+                      "description": "固定的局域网 ADB 端口。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ADB 与按键"
+        ],
+        "summary": "保存局域网 ADB 转换设置",
+        "description": "开启后立即生效：当前在线的 USB 设备与之后新出现的设备都会执行一次 adb tcpip 5555。",
+        "operationId": "setLanADBConfig",
+        "x-side-effect": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "enabled"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "是否自动把 USB 连接的设备转换为局域网 ADB。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "保存后的设置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "enabled",
+                    "port"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "port": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sendkey": {
       "post": {
         "tags": [

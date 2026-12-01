@@ -1,0 +1,28 @@
+# Farm Docker 部署（10.0.0.5 / C92）
+#
+# 使用 host 网络：
+#   1. 复用主机上已在运行的 adb server（127.0.0.1:5037），USB 与网络 ADB 设备都能直接看到；
+#   2. WebRTC 媒体 UDP 端口（50000-50099）无需逐段映射。
+# USB 设备依赖 privileged + /dev/bus/usb 挂载。
+#
+# 启动：docker compose up -d --build
+# 数据：宿主机 /opt/farm/data → 容器 /app/data（SQLite、模板、录制等）
+# 访问：https://<主机IP>:8080（内置自签证书）
+
+name: farm
+
+services:
+  farm:
+    image: farm:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: farm
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    environment:
+      PORT: "8080"
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - ./data:/app/data

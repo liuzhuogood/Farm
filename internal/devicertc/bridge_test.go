@@ -2,8 +2,10 @@ package devicertc
 
 import (
 	"encoding/base64"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	pion "github.com/pion/webrtc/v4"
 )
@@ -37,6 +39,58 @@ func TestSDPProfileLevelID(t *testing.T) {
 		if got != c.want || fallback != c.fallback {
 			t.Errorf("%s: got (%s,%v)，want (%s,%v)", c.name, got, fallback, c.want, c.fallback)
 		}
+	}
+}
+
+// TestOfferCandidatePortWithinMediaRange 固定端口范围的实际效果：offer 里每个 host
+// 候选的 UDP 端口都必须落在 mediaPortMin-mediaPortMax 内，否则防火墙按段放行也拦不到。
+func TestOfferCandidatePortWithinMediaRange(t *testing.T) {
+	api, err := newAPI("level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f")
+	if err != nil {
+		t.Fatalf("newAPI: %v", err)
+	}
+	pc, err := api.NewPeerConnection(pion.Configuration{})
+	if err != nil {
+		t.Fatalf("pc: %v", err)
+	}
+	defer pc.Close()
+	if _, err := pc.CreateDataChannel("probe", nil); err != nil {
+		t.Fatalf("createDataChannel: %v", err)
+	}
+	offer, err := pc.CreateOffer(nil)
+	if err != nil {
+		t.Fatalf("createOffer: %v", err)
+	}
+	if err := pc.SetLocalDescription(offer); err != nil {
+		t.Fatalf("setLocalDescription: %v", err)
+	}
+	select {
+	case <-pion.GatheringCompletePromise(pc):
+	case <-time.After(5 * time.Second):
+		t.Fatal("ICE 候选收集超时")
+	}
+
+	var checked int
+	for _, line := range strings.Split(pc.LocalDescription().SDP, "\r\n") {
+		if !strings.HasPrefix(line, "a=candidate:") {
+			continue
+		}
+		fields := strings.Fields(strings.TrimPrefix(line, "a=candidate:"))
+		// foundation component transport priority address port typ ...
+		if len(fields) < 6 || !strings.EqualFold(fields[2], "udp") {
+			continue
+		}
+		port, err := strconv.Atoi(fields[5])
+		if err != nil {
+			t.Fatalf("候选端口无法解析: %s", line)
+		}
+		if port < int(mediaPortMin) || port > int(mediaPortMax) {
+			t.Fatalf("候选端口 %d 不在 %d-%d 内: %s", port, mediaPortMin, mediaPortMax, line)
+		}
+		checked++
+	}
+	if checked == 0 {
+		t.Fatal("offer 里没有 UDP host 候选，无法验证端口范围")
 	}
 }
 

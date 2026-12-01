@@ -39,6 +39,7 @@ type trackedBridge struct {
 
 // NewServer 创建 WebRTC 视频通道服务。
 // ICE 只使用 host 候选：媒体端点就是本服务本身，不需要 STUN/TURN，也不需要打洞。
+// 媒体 UDP 端口固定在 mediaPortMin-mediaPortMax，部署时需按该段放行入站 UDP。
 func NewServer(hub *ws.Hub) (*Server, error) {
 	server := &Server{
 		hub:       hub,
@@ -46,7 +47,7 @@ func NewServer(hub *ws.Hub) (*Server, error) {
 		pocEnable: os.Getenv("FARM_WEBRTC_POC") != "",
 	}
 	go server.reap()
-	log.Printf("[webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN）")
+	log.Printf("[webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP %d-%d）", mediaPortMin, mediaPortMax)
 	return server, nil
 }
 

@@ -54,6 +54,7 @@ func TestOpenAPISpecDocumentsRegisteredAPIs(t *testing.T) {
 		"/api/adb/commands",
 		"/api/adb/commands/{command_id}",
 		"/api/adb/restart",
+		"/api/adb/lan",
 		"/api/sendkey",
 		"/api/operation-logs",
 		// 文件管理

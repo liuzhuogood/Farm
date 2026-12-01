@@ -37,6 +37,14 @@ const (
 	maxPendingFrames = 240
 )
 
+// WebRTC 媒体 UDP 端口范围：每个观看端桥接占 1 个端口（RTP/RTCP 复用），
+// 100 个端口支持约 100 路并发投屏。固定范围是为了让部署方按段放行入站 UDP，
+// 不做固定范围时服务端会随机占用系统临时端口，防火墙和端口映射无从配置。
+const (
+	mediaPortMin uint16 = 50000
+	mediaPortMax uint16 = 50099
+)
+
 const (
 	// sdpLevelID 是 SDP 里统一声明的 H.264 level（3.1）。浏览器的接受判断只看
 	// profile，level 会被它改写成自己的取值，这里不跟设备走。
@@ -171,11 +179,15 @@ func newBridge(id, serial string, hub *ws.Hub) (*bridge, string, error) {
 
 // newAPI 按本次协商出的 fmtp 注册唯一视频编码。offer 里只放一个 H.264 编码，
 // 由 fmtpLine 决定声明哪个 profile；设备码流的真实参数集走 in-band SPS/PPS。
-// ICE 只用 host 候选并启用 ICE-Lite：媒体端点就是本服务，不需要 STUN/TURN。
+// ICE 只用 host 候选并启用 ICE-Lite：媒体端点就是本服务，不需要 STUN/TURN；
+// 媒体 UDP 端口限制在 mediaPortMin-mediaPortMax 内，便于防火墙按段放行。
 func newAPI(fmtp string) (*pion.API, error) {
 	settingEngine := pion.SettingEngine{}
 	settingEngine.SetLite(true)
 	settingEngine.SetICEMulticastDNSMode(ice.MulticastDNSModeQueryOnly)
+	if err := settingEngine.SetEphemeralUDPPortRange(mediaPortMin, mediaPortMax); err != nil {
+		return nil, fmt.Errorf("设置媒体 UDP 端口范围 %d-%d 失败: %w", mediaPortMin, mediaPortMax, err)
+	}
 
 	mediaEngine := &pion.MediaEngine{}
 	codec := pion.RTPCodecCapability{

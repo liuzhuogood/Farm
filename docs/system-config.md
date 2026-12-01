@@ -4,6 +4,8 @@
 
 ADB、Python 可选择应用管理的内置副本，或 PATH / 绝对路径指定的系统程序；错误路径直接报错。ADB 安装仍需接受 Android SDK 许可，来源变更需等待设备连接与操作空闲。Python 的“安装依赖”使用所选解释器安装同版本 SDK 和识图依赖。
 
+“局域网 ADB 转换”开关位于设置 → 通用设置 → 设备与电源：开启后，USB 通道在线的设备每出现一次就执行一次 `adb -s <serial> tcpip 5555`，让该机同时监听局域网 ADB。判断时机是每轮 `adb devices` 刷新（约 2 秒），同一台设备在线期间只转换一次，拔掉后重新插入会再转换；命令在独立 goroutine 中执行，不阻塞设备刷新，失败 30 秒后重试。开关保存在 `system_configs` 表（key=`lan_adb`），端口固定 5555；`GET/PUT /api/adb/lan`。
+
 当前 `dependencies/config.json` 的 schema 为 2，仅包含 `adb`、`python` 的 `source` 和 `path`。v1.25 遇到 schema 1 时直接重置选择，不迁移 Pi 或归档旧配置；新配置重启后保留。未知版本报错，不覆盖文件。全局 Pi、个人技能和用户业务脚本不参与清理。
 
 模板匹配、Indra OCR 和 PaddleOCR 本地服务在点击启动时检查依赖；缺少包或版本不满足当前应用要求时，先安装或升级，再复查版本、导入和服务就绪状态。依赖已满足时直接启动，不重复安装。模板匹配使用与应用一致的 SDK 版本，PaddleOCR 使用随应用提供的 requirements.txt 约束。

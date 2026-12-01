@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import IdleScreenSettings from '@/components/system/IdleScreenSettings.vue'
+import LanADBSettings from '@/components/system/LanADBSettings.vue'
 import PlayerSettingsContent from '@/components/system/PlayerSettingsContent.vue'
 import SettingsPage from '@/components/system/SettingsPage.vue'
 import { theme } from '@/composables/useTheme'
@@ -91,6 +92,7 @@ async function handleChannel(value: 'stable' | 'beta') {
 
       <section class="space-y-3">
         <h2 class="text-sm font-semibold">设备与电源</h2>
+        <LanADBSettings />
         <IdleScreenSettings />
       </section>
 

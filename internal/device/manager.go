@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"farm/internal/db"
+	"farm/internal/lanadb"
 )
 
 // Device 表示一台设备，融合了 adb 动态状态与持久化配置。
@@ -100,6 +101,14 @@ type Manager struct {
 	restartInFlight bool
 	lastRestartAt   time.Time
 	devicesFails    int
+
+	// 局域网 ADB 转换：lanADB 在 Start 之前注入；三张表由 lanMu 保护。
+	lanADB      *lanadb.Store
+	lanMu       sync.Mutex
+	lanDone     map[string]bool      // 已转换且在线的 USB serial
+	lanRetry    map[string]time.Time // 失败后的下次尝试时间
+	lanInFlight map[string]bool
+	runLanADB   func(context.Context, string) error // 测试注入，nil 走真实 adb
 }
 
 const (
@@ -132,6 +141,9 @@ func NewManager(adbPath string, database *db.DB) *Manager {
 		lastLogAt:       make(map[string]time.Time),
 		adbHost:         adbServerHost(),
 		adbPort:         adbServerPort(),
+		lanDone:         make(map[string]bool),
+		lanRetry:        make(map[string]time.Time),
+		lanInFlight:     make(map[string]bool),
 	}
 }
 
@@ -343,6 +355,10 @@ func (m *Manager) refreshWithReconnect(reconnectedSerial string) {
 	m.refreshChannels(combined, adbMap, reconnectedSerial, time.Now().UnixMilli())
 	m.devices = combined
 	m.mu.Unlock()
+
+	// 设备列表每次变动都检查一遍局域网 ADB 转换；命令在独立 goroutine 中
+	// 执行，不阻塞设备刷新。
+	m.syncLanADB(usbOnlineSerials(adbMap))
 }
 
 // retainMergedChannelsLocked appends offline rows for channels that vanished
