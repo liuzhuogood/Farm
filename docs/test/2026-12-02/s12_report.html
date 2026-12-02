@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-02</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#fdeceb;color:var(--fail);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}pre{background:#0f172a;color:#e6edf7;padding:14px;border-radius:12px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-02 10:02–10:04 · main <code>173c4ae</code> · 最新发布包替换安装后复测</p>
+  <p><span class="badge">S12 / 安装成功但无法启动 · 不通过（#4 第 6 次复现）</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.11.25-beta.1</strong><small>macOS amd64 DMG，SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>测试设备</small><strong>S12 · Mac Intel</strong><small>macOS 11.7.6 (20G1231) · x86_64</small></div>
+    <div class="metric"><small>包内最低系统</small><strong>macOS 12.0</strong><small><code>farm</code> 侧 minos，与 <code>Info.plist</code> 的 10.13 冲突</small></div>
+    <div class="metric"><small>启动结果</small><strong>dyld 崩溃 + GUI panic</strong><small>exit=134，健康检查 http=000</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>本轮变动</h2>
+  <ul>
+    <li>自 12-01 00:00 起 <code>main</code> 只有 3 个提交：<code>e126ce9</code>、<code>4f2e16f</code>（windows11 / macmini 测试记录）、<code>173c4ae</code>（避坑指南）；自上次 S12 测试 <code>44995a8</code> 以来 24 个文件改动全在 <code>docs/test</code> 与 <code>docs/测试避坑指南.md</code>，<strong>没有功能代码变动</strong>，无新功能面可测。</li>
+    <li>11-24 之后没有新构建：<code>gh run list</code> 最新构建仍为 11-24，Release 页最新包仍是 <code>v2026.11.25-beta.1</code>，GUI DMG 摘要与 11-27 至 11-30 测过的完全一致；<code>releases/latest</code> 仍指向更早的 <code>v2026.11.24</code>。</li>
+    <li>唯一待验证的功能修复 <code>1f6aab8</code>（SDP <code>profile-level-id</code> 归一化）仍只在 <code>main</code>，未进任何包。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <thead><tr><th>#</th><th>步骤</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>git fetch</code> + 当日变动核对</td><td>通过（无代码改动）</td></tr>
+      <tr><td>2</td><td>Release / CI 产物核对</td><td>通过（无新包）</td></tr>
+      <tr><td>3</td><td>下载 DMG 并核对摘要</td><td>通过（<code>532ca1e5…1723ea</code>）</td></tr>
+      <tr><td>4</td><td>固定挂载点挂载 + 替换安装 <code>/Applications/Farm.app</code></td><td>通过（bundle 2026.11.25-beta.1，adhoc 签名）</td></tr>
+      <tr><td>5</td><td>启动 + 健康检查</td><td><strong>不通过</strong>：无进程，<code>http=000</code>，1989 未监听</td></tr>
+      <tr><td>6</td><td>崩溃报告 / CLI 走查 / minos 复核</td><td><strong>不通过</strong>：dyld 缺 <code>_SecTrustCopyCertificateChain</code></td></tr>
+      <tr><td>7</td><td>设备发现、WS 投屏、最新帧、UI 镜像点击、自动化、任务记录、WebRTC</td><td>未验证（服务未启动）</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><code>git fetch</code> 后 <code>main</code> 与 <code>origin/main</code> 同为 <code>173c4ae</code>；工作区既有无关改动（<code>desktop/src/links.rs</code>、<code>frontend/src/components/player/FloatingPlayer.vue</code>）保持原样。</li>
+    <li>在 S12 上重新下载 DMG（22,681,040 字节）并替换安装成功，bundle 版本 <code>2026.11.25-beta.1</code>，<code>LSMinimumSystemVersion</code> 声明 <code>10.13</code>，已剥离 quarantine。</li>
+    <li>启动后主窗口不出现：无 Farm 进程残留，<code>/api/desktop/health</code> 返回 <code>http=000</code>，1989 端口无监听，未生成 <code>desktop-endpoint.json</code>。</li>
+    <li>两份新崩溃报告：<code>farm</code> 为 <code>DYLD, [0x4] Symbol missing</code>（缺 <code>_SecTrustCopyCertificateChain</code>，macOS 12 起提供）；<code>farm-gui</code> 为 <code>SIGABRT</code>，栈落在 <code>tao … did_finish_launching</code> 的 Rust panic。</li>
+    <li>命令行走查 <code>farm --no-gui</code>：同样 dyld 缺符号，<code>exit=134</code>；<code>farm</code> 为 <code>LC_BUILD_VERSION minos 12.0</code>，<code>farm-gui</code> 为 <code>LC_VERSION_MIN_MACOSX 10.13</code>。</li>
+    <li>本轮系统「Farm 意外退出」对话框未弹出（<code>CoreServicesUIAgent</code> 无窗口），普通 <code>screencapture</code> 只得壁纸；改用 <code>sudo launchctl asuser 502 sudo -u &lt;user&gt; screencapture</code> 在图形会话内截屏成功。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <div class="shot"><a href="s12-cli-crash.png"><img src="s12-cli-crash.png" alt="S12：包内服务 dyld 缺符号与崩溃报告摘要"></a><figcaption>Terminal 中复核包内服务 dyld 报错、<code>farm</code>/<code>farm-gui</code> 崩溃报告关键行、<code>minos 12.0</code> 与设备系统版本；截图由 <code>launchctl asuser</code> 在登录图形会话内完成，后台为系统「意外退出」提示。</figcaption></div>
+  <pre>Dyld Error Message:
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security</pre>
+</section>
+
+<section class="card">
+  <h2>结论与后续</h2>
+  <ul>
+    <li>结论与 11-27~11-30 一致，第 6 次复现：下载与安装路径正常，桌面包在 macOS 11.7.6 上启动即被 dyld 终止，所有功能面无法验证；本轮差异仅在崩溃时间戳、进程号与当日提交更替。</li>
+    <li>根因未变：包声明 <code>10.13</code>，随包 Go 服务要求 macOS 12；修复方向见 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a>（按 macOS 11 部署目标构建，或明确只支持 macOS 12+ 并改声明）。</li>
+    <li>已在 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 追加当日复测评论；建议在 CI 增加 <code>farm</code> 二进制 <code>minos</code> 与 <code>LSMinimumSystemVersion</code> 的一致性校验，减少同类问题的真机复现成本。</li>
+  </ul>
+</section>
+
+<p class="muted">附件：<a href="s12_steps.md">s12_steps.md</a> · <a href="s12-logs.txt">s12-logs.txt</a> · <a href="s12-cli-crash.png">s12-cli-crash.png</a></p>
+</main></body></html>

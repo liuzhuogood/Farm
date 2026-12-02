@@ -1,0 +1,142 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+MacBookPro11,3
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+$ date
+2026年12月 2日 星期三 10时02分08秒 CST
+$ ls /Applications | grep -i farm
+Farm.app        # 11-30 安装的 beta.1，本轮替换
+
+### 代码与 Release（本地开发机）
+$ git fetch --all --prune ; git status -sb
+## main...origin/main
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+# main == origin/main == 173c4ae，无可拉取提交；上述未提交改动力度与 11-30 相同，不在任何发布包内
+
+$ git log --since="2026-12-01 00:00" --pretty="%h %ad %s" --date=format:'%m-%d %H:%M'
+173c4ae 12-02 09:14 docs(测试@避坑指南)：Mac 截屏全黑先唤醒或用窗口 id
+4f2e16f 12-02 09:14 test(macmini): beta.1 全流程回归通过，WebRTC 出画 61 帧复核一致
+e126ce9 12-02 01:10 test(windows11): beta.1 回归通过，包内 WebRTC 仍复现 #5
+
+$ git log --oneline 44995a8..main        # 自上次 S12 测试（11-30）以来
+173c4ae docs(测试@避坑指南)：Mac 截屏全黑先唤醒或用窗口 id
+4f2e16f test(macmini): beta.1 全流程回归通过，WebRTC 出画 61 帧复核一致
+e126ce9 test(windows11): beta.1 回归通过，包内 WebRTC 仍复现 #5
+$ git diff --stat 44995a8..main | tail -1
+ 24 files changed, 659 insertions(+)   # 全部在 docs/test、docs/测试避坑指南.md，无代码改动
+
+$ gh release view v2026.11.25-beta.1 --json assets --jq '.assets[]|"\(.name) \(.size) \(.digest)"'
+farm-v2026.11.25-beta.1-macos-amd64-gui.dmg 22681040 sha256:532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea
+$ gh api repos/liuzhuogood/Farm/releases/latest --jq .tag_name
+v2026.11.24
+$ gh run list -L 6 --json createdAt,headBranch,conclusion --jq ...
+2026-11-24T08:38:31Z v2026.11.25-beta.1 skipped
+2026-11-24T08:38:31Z v2026.11.25-beta.1 success
+2026-11-24T08:38:19Z main success
+2026-11-24T01:13:18Z v2026.11.24 success
+2026-11-24T01:13:18Z v2026.11.24 success
+2026-11-24T00:56:34Z v2026.11.24-beta.2 success
+# 11-24 之后没有新构建，最新包仍是 beta.1
+
+### 资产下载与校验（S12）
+$ curl -sSL -o farm-amd64.dmg https://github.com/liuzhuogood/Farm/releases/download/v2026.11.25-beta.1/farm-v2026.11.25-beta.1-macos-amd64-gui.dmg
+curl_rc=0
+-rw-r--r--  1 <user>  wheel  22681040 12  2 10:02 farm-amd64.dmg
+$ shasum -a 256 farm-amd64.dmg
+532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea  farm-amd64.dmg
+# 与 Release 资产 digest 逐字节一致
+
+### 替换安装
+$ hdiutil attach -nobrowse -readonly -mountpoint /tmp/s12-test-1202/mnt farm-amd64.dmg
+/dev/disk2s1  Apple_HFS  /private/tmp/s12-test-1202/mnt
+attach_rc=0
+$ ls /tmp/s12-test-1202/mnt
+Applications  Farm.app  解决打开报错指引.txt
+# 确认 mnt/Farm.app 存在后再删除旧安装
+$ pgrep -fl Farm.app
+no_running_farm
+$ rm -rf /Applications/Farm.app ; cp -R /tmp/s12-test-1202/mnt/Farm.app /Applications/ ; echo cp_rc=$?
+cp_rc=0
+$ xattr -dr com.apple.quarantine /Applications/Farm.app
+$ hdiutil detach /tmp/s12-test-1202/mnt
+"disk2" ejected.  detach_rc=0
+$ defaults read /Applications/Farm.app/Contents/Info.plist CFBundleShortVersionString
+2026.11.25-beta.1
+$ defaults read /Applications/Farm.app/Contents/Info.plist LSMinimumSystemVersion
+10.13
+$ ls -l /Applications/Farm.app/Contents/MacOS/
+-rwxr-xr-x  1 <user>  admin  28682560 12  2 10:02 farm
+-rwxr-xr-x  1 <user>  admin  18353728 12  2 10:02 farm-gui
+$ shasum -a 256 .../MacOS/farm .../MacOS/farm-gui
+7da52b4560f7ea01d9ad49291ef6c5b27cb2c3103cce93f315312d530913b44b  farm
+74754cc1ef1fe943a74c74680185d45107eefb8e14068b533b00974466501d4a  farm-gui
+$ spctl -a -vv /Applications/Farm.app
+/Applications/Farm.app: rejected     # adhoc 签名，与既往一致
+
+### 启动检查（caffeinate -u -t 3 唤醒后 open -a）
+$ open -a /Applications/Farm.app ; sleep 12
+$ pgrep -fl farm
+no_farm_process
+$ curl -s -o health.json -w "http=%{http_code}\n" --max-time 5 http://127.0.0.1:1989/api/desktop/health
+http=000
+$ netstat -an | grep 1989
+no_1989
+$ ls -t ~/Library/Application\ Support/com.farm.desktop/
+desktop.log
+desktop-gui.log        # 无 desktop-endpoint.json / desktop-ready-<pid>.json，服务未起来
+$ find ~/Library/Logs/DiagnosticReports -name "farm*" -newermt "-20 minutes"
+farm_2026-12-02-100250_<host>.crash
+farm-gui_2026-12-02-100255_<host>.crash
+
+### 崩溃报告（farm）
+Process:               farm [22757]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Parent Process:        farm-gui [22750]
+Date/Time:             2026-12-02 10:02:47.576 +0800
+OS Version:            macOS 11.7.6 (20G1231)
+Crashed Thread:        0
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+
+### 崩溃报告（farm-gui）
+Crashed Thread:        0  main  Dispatch queue: com.apple.main-thread
+Exception Type:        EXC_CRASH (SIGABRT)
+11  com.farm.desktop  0x000000010d052701 tao::platform_impl::platform::app_delegate::did_finish_launching::h2d9225e7ab7ba70e + 401
+
+### CLI 走查包内服务
+$ /Applications/Farm.app/Contents/MacOS/farm --no-gui
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+cli_exit=134
+
+### 二进制最低系统版本
+$ otool -l .../MacOS/farm | grep -A4 LC_BUILD_VERSION
+      cmd LC_BUILD_VERSION
+ platform 1
+    minos 12.0
+      sdk 12.0
+$ otool -l .../MacOS/farm-gui | grep -A4 LC_VERSION_MIN_MACOSX
+      cmd LC_VERSION_MIN_MACOSX
+  version 10.13
+      sdk 15.5
+
+### 桌面日志尾部（重复同一 dyld 错误）
+$ tail -25 ~/Library/Application\ Support/com.farm.desktop/desktop.log
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  …（连续多条，每次 GUI 拉起子进程均同）
+$ tail -5 ~/Library/Application\ Support/com.farm.desktop/desktop-gui.log
+[1796176967] [Desktop] 桌面外壳启动 data=…   # 外壳已启动，拉起服务子进程后崩溃
+
+### 取证方式
+$ open -a Terminal /tmp/s12-test-1202/evidence.sh   # Terminal 中展示 dyld 报错与崩溃摘要
+$ sudo launchctl asuser 502 sudo -u <user> /usr/sbin/screencapture -x /tmp/s12-test-1202/s12-cli-crash.png
+-rw-r--r--@ 1 <user>  wheel  1302385 12  2 10:03 s12-cli-crash.png
