@@ -1,0 +1,143 @@
+== [2026-12-03 09:00] 变更范围核对（相对 12-02 10:04 上次 Mac mini 测试）==
+git fetch: 本地 main 与 origin/main 一致（502002f），无待拉取提交
+12-02 10:04 之后的提交：
+  502002f test(s12): beta.1 复测仍启动即崩溃，第 6 次复现 #4
+  173c4ae docs(测试@避坑指南)：Mac 截屏全黑先唤醒或用窗口 id
+  4f2e16f test(macmini): beta.1 全流程回归通过，WebRTC 出画 61 帧复核一致
+  e126ce9 test(windows11): beta.1 回归通过，包内 WebRTC 仍复现 #5
+  —— 全部是 test/docs 记录，无代码功能变更
+结论：无代码功能变更；最新 Release（含 prerelease）仍是 v2026.11.25-beta.1（2026-11-24）
+工作区遗留未提交改动（11-27 23:34 起，不在任何已发布包内，本次未改动、未覆盖）：desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue
+
+== [2026-12-03 09:01] 替换安装 v2026.11.25-beta.1（macos-arm64-gui.dmg）==
+asset: farm-v2026.11.25-beta.1-macos-arm64-gui.dmg  bytes=21132033
+sha256: a6a6871f2d9a29946afc88bf153fded37ad251cd32a8eb0272b9ed1e429c371a   （与 Release 及 11-27~12-02 记录一致）
+before: CFBundleShortVersionString=2026.11.25-beta.1
+stop:   osascript quit + pkill 后无 Farm 进程
+mount:  hdiutil attach -nobrowse -readonly -mountpoint /tmp/mnt-farm-test farm-beta1.dmg  rc=0（/dev/disk4s1）
+install: rm -rf /Applications/Farm.app && cp -R /tmp/mnt-farm-test/Farm.app /Applications/ && xattr -dr com.apple.quarantine  rc=0
+detach: hdiutil detach /tmp/mnt-farm-test  rc=0（"disk4" ejected）
+after:  CFBundleShortVersionString=2026.11.25-beta.1
+        Contents/MacOS/farm-gui sha256=7939de299e6045a6589d79139273f087d444a545d7da2a9ba526d97b94b63ac7（与 11-29~12-02 装包一致）
+        Contents/MacOS/farm bytes=27026992
+launch: open -a /Applications/Farm.app
+        pid 2694 farm-gui，pid 2698 farm --no-gui --listen 127.0.0.1:1989 --data-dir ~/Library/Application Support/com.farm.desktop
+        endpoint: {"url":"http://127.0.0.1:1989","port":1989,"pid":2698}   token 取 desktop-ready-2694.json（len=64）
+
+== [2026-12-03 09:03:09] 打包路径基础接口（1989）==
+-- /api/version/health
+{"version":"v2026.11.25-beta.1"}                                                        [200]
+-- /api/desktop/config
+{"port":1989,"effective":1989,"env_port":0,"is_overridden":false}                        [200]
+-- /api/webrtc/poc
+404（PoC 调试页默认不挂载）
+-- /api/devices
+10.0.0.30:5555  state=device  M2004J7AC（Redmi，Android 12 / sdk 31，wifi，系统桌面 com.miui.home，锁屏）
+emulator-5554   state=device  sdk_gphone64_arm64（Android 14 / sdk 34，usb，Deskclock）
+（设备探测一次通过；上一轮测试留下的 Redmi 已回到系统桌面）
+
+== [2026-12-03 09:03:27] WS 投屏与最后帧（打包路径 1989）==
+-- WS /ws?serial=emulator-5554（6 s 采样，按 opcode 统计）
+opcount={"1":4,"2":271}  meta={"type":"meta","codec":"h264","width":460,"height":1024,"serial":"emulator-5554","audio_available":true,"audio_codec":"aac"}
+-- WS /ws?serial=10.0.0.30:5555（6 s 采样）
+opcount={"1":4,"2":248}  meta={"type":"meta","codec":"h264","width":448,"height":1024,"serial":"10.0.0.30:5555","audio_available":true,"audio_codec":"aac"}
+-- latest-frame
+emulator-5554  http=200 type=image/png size=15580   png 1080x2400
+10.0.0.30:5555 http=200 type=image/png size=3523114 png 1080x2400
+
+== [2026-12-03 09:03:55 / 09:04:06] 自动化 act（emulator-5554，Deskclock，休眠导致两次失败）==
+模拟器当时 mWakefulness=Asleep、mCurrentFocus=null，check 取不到 UI 树：
+  任务 "12030903-计时钟触控回归"（09:03:55）：失败，7 秒（当次请求无响应输出）
+  任务 "1203-计时钟触控回归"（09:04:06）：失败 完成 4/8
+    第 5 行 check：失败（0/1） 错误 observation_failed: "fetch ui xml: invalid UI XML"  [http=502]
+（09:04 用 `adb shell input keyevent 224` 唤醒，确认 mWakefulness=Awake / mScreenState=ON 后重跑）
+
+== [2026-12-03 09:04:30] 自动化 act（emulator-5554，Deskclock，重跑）==
+adb shell monkey -p com.google.android.deskclock 1
+sleep 3000
+tap @107,2300
+sleep 1500
+check Alarms
+tap @539,2300
+sleep 1500
+check Timers
+任务 "1203b-计时钟触控回归"  task_344f79a90b8e11f7f471eff4  状态 已完成  完成 8/8
+  第 1 行 adb：已完成（1/1）  Events injected: 1
+  第 5 行 check：命中（1/1）目标 "Alarms" 匹配来源 tree:uiautomator
+  第 8 行 check：命中（1/1）目标 "Timers" 匹配来源 tree:uiautomator
+  [http=200 time=17.56s]
+（说明：AVD Pixel_7a 未预装 Calculator，touch 回归沿用 Deskclock 标签，等价验证 tap 下传与文字校验）
+
+== [2026-12-03 09:05] 浏览器 UI（Chrome 158.0.8127.88，headless + CDP，1440x813）==
+-- 设备列表 http://127.0.0.1:1989/（document.title=Farm - 设备列表）
+cards: ['01 | Redmi | 22°C | CPU 30° | 31% | 系统设置 | com.android.settings | 10.0.0.30:5555',
+        '02 | google | 25°C | 100% | Deskclock | com.google.android.deskclock | emulator-5554']
+-- 点击 Redmi 卡片（页面坐标 395,400）→ 内嵌浮动小窗出画
+canvases: 4 个，镜像画面 canvas 448x1024，落位 x=541 y=20 w=338 h=773
+-- 在镜像画面点「USB 用于 → 取消」（页面坐标 710,727 → 设备坐标约 224,936；先 mouseMoved 再按下抬起）
+observe 前: screen 1080x2400 · app: Settings (com.android.settings) · portrait · focus none
+observe 后: screen 1080x2400 · app: Home (com.miui.home) · portrait · focus [56]
+  可见节点 56 个（日历「12月3日 周四上午」、游戏中心/相册/音乐…、hotseat 电话/短信/浏览器/相机）
+  结论：点击下传生效，弹窗被关闭，设备回到桌面
+-- 任务记录页 /tasks（document.title=Farm - 任务记录）
+  1203b-计时钟触控回归  google·自动化·8 步  12/03 09:04:30  18 秒  已完成
+  1203-计时钟触控回归   google·自动化·8 步  12/03 09:04:06   7 秒  失败
+  12030903-计时钟触控回归 google·自动化·8 步 12/03 09:03:55   7 秒  失败
+  计时钟触控回归         google·自动化·8 步  12/02 09:04:06  17 秒  已完成（历史任务正常回显）
+-- API 页面 /api（document.title=Farm - API）
+  服务地址 http://127.0.0.1:1989、/fram.skill、/api-docs.html、/api/openapi.json、常用调用示例均渲染正常
+
+== [2026-12-03 09:07:03] 打包路径 WebRTC（Redmi，第一次复核）==
+offer: {codec:h264, width:448, height:1024}  fmtp profile-level-id=64000a（payload 102）
+ice=connected conn=connected readyState=4  videoSize=448x1024
+framesDecoded 6→30  packetsLost=0  canvas 非黑 93.4%（采样 175680 px）
+DELETE /api/webrtc/session → 204
+
+== [2026-12-03 09:08:29] 打包路径 WebRTC（Redmi，注入可见 video 取证）==
+offer: 976x2176（scrcpy 会话在 09:08:29 以 size=976x2176 重建，09:07 那次是 448x1024）
+connected / readyState=4 / framesDecoded=25 / videoSize=976x2176
+截图 macmini_07：左下角注入的 video 显示 Redmi 实时画面（时间 9:07、桌面图标与 USB 弹窗），顶部徽标
+  "WebRTC 10.0.0.30:5555 976x2176 | connected | framesDecoded=25 | readyState=4"
+
+== [2026-12-03 09:08:52] 打包路径 WebRTC（Redmi，严格复核重跑）==
+offer: {codec:h264, width:976, height:2176}  fmtp profile-level-id=64000a（payload 102）
+ice=connected conn=connected readyState=4  videoSize=976x2176
+framesDecoded 6→26  packetsLost=0  canvas 非黑 86.7%（采样 171360 px，桌面壁纸偏暗）
+DELETE /api/webrtc/session → 204
+
+== [2026-12-03 09:09] 其余对外入口 ==
+/fram.skill              [200] text/html
+/api-docs.html           [200] text/html
+/api/openapi.json        [200] application/json
+/api/automation/devices  [200] text/plain
+
+== [2026-12-03 09:09] 工作区未提交改动（不在包内）==
+desktop$ cargo test --locked links::tests
+  Compiling farm-gui v2026.11.25 (…/desktop)  Finished `test` profile in 3.92s
+  running 5 tests
+  test links::tests::screen_bounds_limit_landscape ... ok
+  test links::tests::extra_height_does_not_drift ... ok
+  test links::tests::missing_screen_still_fits_ratio ... ok
+  test links::tests::rotation_keeps_picture_area ... ok
+  test links::tests::mac_mini_player_window_rotation ... ok
+  test result: ok. 5 passed; 0 failed; 0 ignored; 13 filtered out
+（仅验证该未提交改动的单元测试与编译，不在任何已发布包内，打包路径行为未覆盖）
+
+== [2026-12-03 09:10] 收尾 ==
+Redmi: screen_off_timeout 还原 60000、svc power stayon false（dumpsys: mWakefulness=Asleep mStayOn=false，与测试前一致）
+模拟器: screen_off_timeout=2147483647、stay_on_while_plugged_in=1（未改动）
+桌面端: /Applications/Farm.app v2026.11.25-beta.1 继续运行（pid 2694/2698，端口 1989）
+Chrome 调试实例: 使用独立 --user-data-dir=/tmp/chrome-farm-test-2026-12-03，未影响用户浏览器
+
+== 服务端日志（desktop.log，本次 09:03~09:09）==
+09:03:27 [scrcpy:emulator-5554] startSession size=460x1024 / [ws] server 就绪
+09:03:34 [scrcpy:10.0.0.30:5555] startSession size=448x1024 / [ws] server 就绪
+09:05:45 [ws] server 就绪 serial=10.0.0.30:5555 448x1024
+09:05:46 [VisionFrames] 首帧上传 serial=10.0.0.30:5555 448x1024
+09:06:26 [Automation] automation.observe … app=Home elapsed_ms=3126 orientation=portrait screen=1080x2400
+09:06:26 [Automation] OCR 识别失败（降级为仅 Accessibility 感知；本机 OCR 服务 8032/8031/8000 均未启动）
+09:07:03 [rtc] 会话已打开 448x1024 → [webrtc] SDP 使用设备 SPS profile=64000a → 已生成 offer → 已开始推流 → state=connected
+09:07:03 [webrtc] 连接状态 state=connected；09:07:20 桥接结束 发送=51 丢弃=0 / state=closed
+09:08:29 [scrcpy:10.0.0.30:5555] startSession size=976x2176 → [webrtc] 已生成 offer 976x2176 → 已开始推流
+09:08:52 [rtc] 会话已打开 976x2176 → 已生成 offer 976x2176
+09:09:16 [ws] server 就绪 serial=10.0.0.30:5555 976x2176

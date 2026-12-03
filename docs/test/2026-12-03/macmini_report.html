@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-03</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-03 · main <code>502002f</code> · 目标机 Mac mini <code>10.0.0.11</code>（macOS 26.7.1 · arm64）· Chrome 158.0.8127.88</p>
+  <p><span class="badge">打包路径全流程回归通过</span><span class="badge">WebRTC 两种编码尺寸均出画</span><span class="badge warn">无代码变更 · 待 beta.2</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.11.25-beta.1</strong><small>macos-arm64-gui.dmg · SHA-256 与 Release 一致（a6a6871f…c371a）</small></div>
+    <div class="metric"><small>替换安装</small><strong>/Applications/Farm.app</strong><small>Bundle 2026.11.25-beta.1 · 端口 1989 · health 200</small></div>
+    <div class="metric"><small>WS 投屏</small><strong>Redmi 448×1024 · 模拟器 460×1024</strong><small>6 s 内 248 / 271 个二进制帧 + 文本帧 · latest-frame 均 200</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>976×2176 · 26 帧解码</strong><small>打包旧代码 <code>64000a</code> · 丢包 0 · canvas 非黑 86.7%</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>变更范围</h2>
+  <ul>
+    <li>相对 12-02 10:04 上次 Mac mini 测试，<code>main</code> 只多了 4 个 test/docs 记录提交（S12、Windows 11、Mac mini 记录与避坑指南），<strong>无代码功能变更</strong>。</li>
+    <li>最新 Release（含 prerelease）仍是 <code>v2026.11.25-beta.1</code>（2026-11-24），资产摘要与 11-27~12-02 记录完全一致，不包含 <code>1f6aab8</code> 的 SDP profile 归一化修复。</li>
+    <li>因此本次做打包路径全流程回归，并用 Chrome CDP 复核 WebRTC 出画与镜像点击下传是否稳定复现。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包摘要核验与替换安装、桌面端启动、<code>/api/version/health</code>、<code>/api/desktop/config</code>、PoC 路由默认 <code>404</code>、两台设备发现、WS H.264 投屏与心跳、<code>latest-frame</code>、UI 设备列表与浮动小窗、镜像画面点击下传（关闭设备端 USB 弹窗，Settings → 桌面）、任务记录页与 API 页面、<code>/api/automation/act</code> 的 tap + <code>check</code>、WebRTC 打包路径协商并解码出画；工作区未提交改动的 5 个单测通过。</td></tr>
+    <tr><th>不通过</th><td>无阻塞项。</td></tr>
+    <tr><th>关键结论</th><td>包内服务仍直写设备 profile <code>64000a</code>（offer fmtp 取证），macOS Chrome 158 正常解码；Redmi 的 H.264 编码尺寸在 <code>448×1024</code> 与 <code>976×2176</code> 两种会话下都能出画，与 12-02 记录一致。</td></tr>
+    <tr><th>观察项</th><td><span class="warnbox">设备休眠会让 <code>check</code> 报 <code>fetch ui xml: invalid UI XML</code></span>：模拟器 <code>mWakefulness=Asleep</code> 时本轮前两次自动化任务失败，<code>input keyevent 224</code> 唤醒后同一脚本 8/8 通过；该规则已写入避坑指南。Redmi 测试中重新弹出「USB 用于」权限框，用镜像点击「取消」关闭，属设备侧行为。</td></tr>
+    <tr><th>其他观察</th><td>OCR 服务（8032/8031/8000）未启动，<code>observe</code> 按既有降级只用 Accessibility 树；小窗在详情镜像活动时显示应用图标占位，与历史表现一致；静态画面周期性 <code>RESET_VIDEO</code>，未判定为缺陷。</td></tr>
+    <tr><th>未覆盖</th><td>应用内更新、beta 服务实例 8081 的通道隔离与切换（该实例仍未提供）、Windows Media Foundation 解码路径、长稳与多设备群控；工作区未提交的 <code>links.rs</code>/<code>FloatingPlayer.vue</code> 不在包内，仅跑单测，打包路径与真实旋转行为未验证。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>打包路径 offer</th><td><code>a=fmtp:102 …;profile-level-id=64000a</code>（旧服务直写设备 profile）；09:07 会话 <code>448×1024</code>，09:08 会话 <code>976×2176</code>（<code>[scrcpy] startSession size=976x2176</code>）</td></tr>
+    <tr><th>浏览器侧</th><td><code>ice=connected conn=connected</code>、<code>readyState=4</code>、<code>videoSize=976×2176</code>、<code>framesDecoded</code> 6→26、<code>packetsLost=0</code>、canvas 非黑 <code>86.7%</code>（<code>448×1024</code> 会话为 6→30 帧、93.4%）</td></tr>
+    <tr><th>服务端日志</th><td><code>[webrtc] SDP 使用设备 SPS profile=64000a</code> → <code>已生成 offer</code> → <code>已开始推流 首帧 pts=…us</code> → <code>state=connected</code>；关闭时 <code>[rtc] 会话已关闭 dropped=0</code>、<code>桥接结束 发送=51 丢弃=0</code></td></tr>
+    <tr><th>WS 通道</th><td><code>{"codec":"h264","width":448,"height":1024,"audio_codec":"aac"}</code> · 6 s 内 248 个二进制帧 + 4 文本帧（模拟器 460×1024 / 271 帧）</td></tr>
+    <tr><th>自动化触控</th><td><code>adb monkey</code> + <code>tap @107,2300</code> + <code>check Alarms</code> + <code>tap @539,2300</code> + <code>check Timers</code>，8/8 行完成，两个 check 均命中（<code>tree:uiautomator</code>）</td></tr>
+    <tr><th>UI 点击下传</th><td>镜像画面点设备端「USB 用于 → 取消」（页面 710,727 → 设备约 224,936）后 <code>observe</code> 从 <code>Settings</code> 变为 <code>Home (com.miui.home)</code>，可见节点 56 个（日历 / hotseat 等）</td></tr>
+    <tr><th>未提交改动</th><td><code>cargo test --locked links::tests</code> → 5 passed（<code>rotation_keeps_picture_area</code>、<code>extra_height_does_not_drift</code>、<code>screen_bounds_limit_landscape</code>、<code>missing_screen_still_fits_ratio</code>、<code>mac_mini_player_window_rotation</code>）</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="macmini_01-native-app.png"><img src="macmini_01-native-app.png" alt="Farm 原生窗口"></a><figcaption>替换安装 beta.1 后 Farm 原生窗口：Redmi 与模拟器两张设备卡片、遥测与底部操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_02-ui-home.png"><img src="macmini_02-ui-home.png" alt="浏览器设备列表"></a><figcaption>Chrome 打开本机服务：设备列表渲染正常，Redmi 与 google 均在线。</figcaption></figure>
+    <figure class="shot"><a href="macmini_03-ui-float-redmi.png"><img src="macmini_03-ui-float-redmi.png" alt="浮动小窗出画"></a><figcaption>点开 Redmi 卡片：内嵌浮动小窗出画（镜像 448×1024），画面为设备桌面与「USB 用于」权限框。</figcaption></figure>
+    <figure class="shot"><a href="macmini_04-ui-float-tap.png"><img src="macmini_04-ui-float-tap.png" alt="镜像点击后回到桌面"></a><figcaption>在镜像画面点击「取消」后：权限框关闭，设备回到 MIUI 桌面（<code>observe</code> 报 <code>Home (com.miui.home)</code>），点击下传有效。</figcaption></figure>
+    <figure class="shot"><a href="macmini_05-ui-tasks.png"><img src="macmini_05-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页：本次「1203b-计时钟触控回归」（8 步 / 18 秒 / 已完成），并如实保留模拟器休眠时的两条失败任务。</figcaption></figure>
+    <figure class="shot"><a href="macmini_06-ui-api.png"><img src="macmini_06-ui-api.png" alt="API 页面"></a><figcaption>API 页面：服务地址、接口契约与常用调用渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_07-webrtc-package-redmi.png"><img src="macmini_07-webrtc-package-redmi.png" alt="打包路径 WebRTC 出画"></a><figcaption>打包 beta.1（旧代码，<code>64000a</code>）在 Chrome 158 上出画：左下角注入的 video 为 Redmi 实时 WebRTC 画面（976×2176，解码 25 帧，徽标显示 <code>connected / readyState=4</code>）。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>版本与后续</h2>
+  <ul>
+    <li>代码：<code>main</code> <code>502002f</code>；12-02 之后无代码变更，本次为同一资产（摘要一致）的再次回归。</li>
+    <li>包内仍含旧服务：发 <code>v2026.11.25-beta.2</code> 后重跑安装包路径，beta 验收才闭环。</li>
+    <li><code>#5</code> 需要在 Windows 11 + Edge 上继续跟踪（macOS Chrome 两种 profile / 两种编码尺寸都能出画）。</li>
+  </ul>
+  <p class="muted">步骤与日志：<a href="macmini_steps.md">macmini_steps.md</a> · <a href="macmini_logs.txt">macmini_logs.txt</a></p>
+</section>
+</main></body>
+</html>
