@@ -25,4 +25,7 @@
 
 ## 发布
 
-- beta 记录见 [tasks.md](./tasks.md)。
+- beta：`v2026.11.25-beta.2`（提交 `51d5081`），14 个资产齐全、`prerelease: true`，Actions [47130128385](https://github.com/liuzhuogood/Farm/actions/runs/47130128385) 全绿（docker 按 beta 跳过），`releases/latest` 当时仍指向 `v2026.11.24`。
+- 正式：`v2026.11.25`（同一提交 `51d5081`），14 个资产齐全、非预发布，Actions [47133179724](https://github.com/liuzhuogood/Farm/actions/runs/47133179724) 全绿（含 docker），PyPI 作业 [47133179775](https://github.com/liuzhuogood/Farm/actions/runs/47133179775) 成功；`releases/latest` 已指向 `v2026.11.25`。
+- 已知未通过项：本版未按 [test.md](../../workflows/test.md) 完成全量验收即发正式版（[#4](https://github.com/liuzhuogood/Farm/issues/4) Mac Intel 启动崩溃在 beta.1 仍复现、[#5](https://github.com/liuzhuogood/Farm/issues/5) Windows Edge 打包路径未复测），用户明确要求本次同时发 beta 与正式版。
+- 部署：S5 Docker 环境已替换为正式资产 `farm-linux-amd64-cli`（sha256 `6e2c990af57a29e8e2080544fc2e722b11688b59c702ffa504a1928f71256cc2`），`/api/version/health` 返回 `v2026.11.25`；生产 `10.0.0.6` 未部署（该机当前不可达，且本次未要求）。

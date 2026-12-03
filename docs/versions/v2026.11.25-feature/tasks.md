@@ -16,6 +16,7 @@
 - [x] 启动/重启打印 adb 主机密钥指纹，身份变化告警；compose 加 `init: true` 回收 adb 孤儿进程。
 - [x] 单测：`go test ./internal/device/` 全绿（新增重试、并发已启动、密钥指纹用例）。
 - [x] S5 实测：连续三次「重启 ADB 服务」均 200，7 台设备保持 `device`，密钥指纹与 mtime 未变，`<defunct>` 为 0。
+- [x] 发布：`v2026.11.25-beta.2` 与 `v2026.11.25` 均已发布并核验 14 个资产（详见 [version.md](./version.md#发布)）；S5 已换成正式资产复测通过。
 
 ## 验证
 

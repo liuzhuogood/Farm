@@ -29,3 +29,4 @@ docker exec farm adb devices  # 设备与授权状态
 - 2026-12-03：根因定位「ADB 重启后全部设备掉授权」——容器首次自行启动 adb server 时新建了密钥。新增 `adb-home` 卷持久化密钥（沿用手机已授权的那把，无需重新授权），compose 注释与本文档登记。
 - 2026-12-03：部署含重启加固的二进制（sha256 `05ea00d8eded84dc48c267c84389a3a5caff4aa7ce28a403a1574122a9ef86e8`，版本标识仍为 `v2026.11.25`）：kill-server 后等端口释放、start-server 失败重试一次、已有可用 server 视为成功、重启与轮询互斥、启动与重启打印密钥指纹。compose 增加 `init: true`，由 `docker-init` 回收 adb 孤儿进程（原先 farm 作为 PID 1 会积累 `<defunct>`）。
 - 2026-12-03 验证：连续三次「重启 ADB 服务」均返回 HTTP 200；7 台设备（4 USB + 3 网络）保持 `device`；密钥指纹与文件 mtime 均未变化；`<defunct>` 计数为 0。
+- 2026-12-03：改跑正式发布资产 `farm-linux-amd64-cli`（`v2026.11.25`，sha256 `6e2c990af57a29e8e2080544fc2e722b11688b59c702ffa504a1928f71256cc2`），`/api/version/health` 返回 `v2026.11.25`，重启复测 200 且设备保持授权。
