@@ -2,6 +2,7 @@ package device
 
 import (
 	"context"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -174,6 +175,28 @@ func TestAliasReadFailureRetainsCurrentSnapshot(t *testing.T) {
 	}
 }
 
+// newRestartTestManager 让重启逻辑使用一个确定空闲的端口，
+// 避免测试机本机 5037 上真实运行的 adb server 影响等待逻辑。
+func newRestartTestManager(t *testing.T, adbPath string) *Manager {
+	t.Helper()
+	mgr := NewManager(adbPath, nil)
+	mgr.adbHost = "127.0.0.1"
+	mgr.adbPort = freeTestPort(t)
+	return mgr
+}
+
+// freeTestPort 取一个当前无人监听的本地端口号。
+func freeTestPort(t *testing.T) int {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("reserve port: %v", err)
+	}
+	port := listener.Addr().(*net.TCPAddr).Port
+	listener.Close()
+	return port
+}
+
 func TestRestartADBRunsKillAndStartServerInOrder(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fixture uses a POSIX shell executable")
@@ -186,7 +209,7 @@ func TestRestartADBRunsKillAndStartServerInOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mgr := NewManager(script, nil)
+	mgr := newRestartTestManager(t, script)
 	if err := mgr.RestartADB(context.Background()); err != nil {
 		t.Fatalf("RestartADB failed: %v", err)
 	}
@@ -212,7 +235,7 @@ func TestRestartADBKeepsStartingWhenKillServerFails(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mgr := NewManager(script, nil)
+	mgr := newRestartTestManager(t, script)
 	if err := mgr.RestartADB(context.Background()); err != nil {
 		t.Fatalf("RestartADB failed: %v", err)
 	}
@@ -236,9 +259,84 @@ func TestRestartADBReportsStartServerFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mgr := NewManager(script, nil)
+	mgr := newRestartTestManager(t, script)
 	err := mgr.RestartADB(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "cannot bind 5037") {
 		t.Fatalf("start-server failure not reported: %v", err)
+	}
+}
+
+func TestRestartADBRetriesStartServerAfterPortFlap(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fixture uses a POSIX shell executable")
+	}
+	dir := t.TempDir()
+	calls := filepath.Join(dir, "calls.log")
+	state := filepath.Join(dir, "started")
+	script := filepath.Join(dir, "adb")
+	// 第一次 start-server 失败（server 刚退出、端口还没放开），第二次成功。
+	body := "#!/bin/sh\nprintf '%s\\n' \"$1\" >> " + calls + "\n" +
+		"if [ \"$1\" = start-server ]; then\n" +
+		"  if [ -f " + state + " ]; then exit 0; fi\n" +
+		"  : > " + state + "\n" +
+		"  echo 'could not install *smartsocket* listener: Address already in use' >&2\n" +
+		"  exit 1\n" +
+		"fi\nexit 0\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	mgr := newRestartTestManager(t, script)
+	if err := mgr.RestartADB(context.Background()); err != nil {
+		t.Fatalf("RestartADB should retry start-server: %v", err)
+	}
+	got, err := os.ReadFile(calls)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "kill-server\nstart-server\nstart-server\n" {
+		t.Fatalf("unexpected adb calls: %q", got)
+	}
+}
+
+func TestRestartADBSucceedsWhenConcurrentRequestStartedServer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fixture uses a POSIX shell executable")
+	}
+	dir := t.TempDir()
+	script := filepath.Join(dir, "adb")
+	// start-server 回报失败（端口被并发请求抢先占住），但端口上确有 server 在监听。
+	body := "#!/bin/sh\nif [ \"$1\" = start-server ]; then echo 'Address already in use' >&2; exit 1; fi\nexit 0\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	mgr := NewManager(script, nil)
+	mgr.adbHost = "127.0.0.1"
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer listener.Close()
+	mgr.adbPort = listener.Addr().(*net.TCPAddr).Port
+
+	if err := mgr.RestartADB(context.Background()); err != nil {
+		t.Fatalf("existing adb server should count as success: %v", err)
+	}
+}
+
+func TestADBKeyIdentityReportsMissingKey(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("ANDROID_USER_HOME", dir)
+	path, fingerprint := adbKeyIdentity()
+	if path != filepath.Join(dir, "adbkey.pub") || fingerprint != "" {
+		t.Fatalf("missing key: path=%q fingerprint=%q", path, fingerprint)
+	}
+	if err := os.WriteFile(path, []byte("QAAAFAKEKEY\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, fingerprint = adbKeyIdentity()
+	if fingerprint == "" {
+		t.Fatal("fingerprint should be computed from the key file")
 	}
 }

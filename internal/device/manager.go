@@ -84,6 +84,14 @@ type Manager struct {
 	identityProbes  sync.WaitGroup
 	probesRunning   int // guarded by mu
 
+	// adb server 地址与主机密钥身份：密钥指纹用于发现「重启后换了身份」。
+	adbHost    string
+	adbPort    int
+	identityMu sync.Mutex
+	adbKeyID   string
+	// restartMu 串行化重启，避免与 2 秒轮询各起一个 server 抢端口。
+	restartMu sync.Mutex
+
 	// 自动恢复状态：网络设备重连计数、日志节流与 ADB 服务重启冷却。
 	reconnectMu     sync.Mutex
 	reconnectFails  map[string]int
@@ -122,11 +130,14 @@ func NewManager(adbPath string, database *db.DB) *Manager {
 		reconnectFails:  make(map[string]int),
 		reconnecting:    make(map[string]bool),
 		lastLogAt:       make(map[string]time.Time),
+		adbHost:         adbServerHost(),
+		adbPort:         adbServerPort(),
 	}
 }
 
 // Start 启动后台轮询，定期刷新设备列表和自动重连守护。
 func (m *Manager) Start() {
+	m.logADBIdentity()
 	go m.loop()
 	go m.telemetryLoop()
 }
@@ -160,20 +171,52 @@ func (m *Manager) loop() {
 	}
 }
 
-// RestartADB 重启本机 ADB 服务：先 kill-server 再 start-server。
+// restartStopWait 是 kill-server 后等待端口释放的上限。
+const restartStopWait = 3 * time.Second
+
+// RestartADB 重启本机 ADB 服务：kill-server → 等端口释放 → start-server。
 // kill-server 失败（如服务本未运行）只记录日志，仍继续启动。
+// 端口被上一轮 server 占住或并发请求抢先启动时不会误报失败：
+// 只要端口上已有可用的 server，本次重启即视为成功。
 func (m *Manager) RestartADB(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
+
+	m.restartMu.Lock()
+	defer m.restartMu.Unlock()
+	// 重启期间不让 2 秒轮询插进来：它会在 server 空档里抢先拉起来，
+	// 让本次 start-server 撞端口并误报失败。
+	m.refreshMu.Lock()
+	defer m.refreshMu.Unlock()
+
 	if out, err := dependencies.CommandContext(ctx, m.adbPath, "kill-server").CombinedOutput(); err != nil {
 		log.Printf("[Device] adb kill-server 未成功，继续启动服务: %v: %s", err, strings.TrimSpace(string(out)))
 	}
-	out, err := dependencies.CommandContext(ctx, m.adbPath, "start-server").CombinedOutput()
+	if !waitADBServerStopped(ctx, m.adbHost, m.adbPort, restartStopWait) {
+		log.Printf("[Device] adb server 未在 %s 内释放 %s:%d，仍尝试启动", restartStopWait, m.adbHost, m.adbPort)
+	}
+
+	out, err := m.startADBServer(ctx)
+	if err != nil && !adbServerListening(m.adbHost, m.adbPort) &&
+		waitADBServerStopped(ctx, m.adbHost, m.adbPort, restartStopWait) {
+		// 端口确实空着但仍失败：再试一次，覆盖上一轮 server 刚退出的抖动。
+		out, err = m.startADBServer(ctx)
+	}
 	if err != nil {
+		if adbServerListening(m.adbHost, m.adbPort) {
+			log.Printf("[Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）")
+			m.logADBIdentity()
+			return nil
+		}
 		return fmt.Errorf("adb start-server 失败: %w: %s", err, strings.TrimSpace(string(out)))
 	}
 	log.Printf("[Device] ADB 服务已重启")
+	m.logADBIdentity()
 	return nil
+}
+
+func (m *Manager) startADBServer(ctx context.Context) ([]byte, error) {
+	return dependencies.CommandContext(ctx, m.adbPath, "start-server").CombinedOutput()
 }
 
 // refresh 执行 adb devices -l 并与 SQLite 手动设备合并。

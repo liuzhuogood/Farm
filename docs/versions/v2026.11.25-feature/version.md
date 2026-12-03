@@ -17,6 +17,12 @@
 - 真机：RTP 直通（pion 观看端，`-race` 无竞争）、RESET_VIDEO 后 0.8~1.9 秒出新 config+关键帧、浏览器出画 448×1024（抖动缓冲 93ms、解码 5ms）。
 - 回归：真实 UI 播放器（`/player?serial=...`）WS 投屏正常。
 
+## 修复：ADB 重启后全部设备失授权
+
+- 现象：Docker 部署（`network_mode: host`）里点「重启 ADB 服务」后，所有设备变「未授权」，需逐台重新授权。
+- 根因：重启时 `kill-server` 杀掉宿主机的 adb server，`start-server` 起的是容器内 server；容器 `/root/.android` 未挂载，`adbkey` 缺失 → 现场生成新密钥（`auth.cpp: User key ... does not exist → generate_key`），设备侧不认这把新 key。
+- 修复：容器 `/root/.android` 挂载持久化卷；`RestartADB` 改为 kill → 等端口释放 → start（失败重试一次、已有可用 server 视为成功）、与 2 秒轮询互斥、重启接口不受客户端断开影响；启动与重启打印 adb 主机密钥指纹，身份变化可直接从日志发现；compose 加 `init: true` 回收 adb 孤儿进程。
+
 ## 发布
 
 - beta 记录见 [tasks.md](./tasks.md)。

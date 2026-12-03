@@ -394,7 +394,8 @@ func main() {
 
 	// API: 重启 ADB 服务（桌面菜单栏/托盘「重启 ADB 服务」）
 	mux.HandleFunc("POST /api/adb/restart", func(w http.ResponseWriter, r *http.Request) {
-		if err := dm.RestartADB(r.Context()); err != nil {
+		// 重启一旦开始就要走完：浏览器中途断开不应留下「只 kill 未 start」的中间态。
+		if err := dm.RestartADB(context.WithoutCancel(r.Context())); err != nil {
 			log.Printf("[Device] 重启 ADB 服务失败: %v", err)
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadGateway)

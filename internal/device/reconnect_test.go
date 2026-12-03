@@ -23,6 +23,9 @@ func newManualManager(t *testing.T, dir, adbBody string, autoReconnect int) (*Ma
 		t.Fatal(err)
 	}
 	m := NewManager(adb, database)
+	// 重启逻辑要等 server 端口释放，测试里用空闲端口，避免连到本机真实 adb server。
+	m.adbHost = "127.0.0.1"
+	m.adbPort = freeTestPort(t)
 	t.Cleanup(func() { m.Stop() })
 	return m, database, filepath.Join(dir, "calls")
 }
