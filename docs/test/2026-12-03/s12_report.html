@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-03</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#fdeceb;color:var(--fail);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}pre{background:#0f172a;color:#e6edf7;padding:14px;border-radius:12px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-03 10:03–10:04 · main <code>df81140</code> · 最新发布包替换安装后复测</p>
+  <p><span class="badge">S12 / 安装成功但无法启动 · 不通过（#4 第 7 次复现）</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.11.25-beta.1</strong><small>macOS amd64 DMG，SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>测试设备</small><strong>S12 · Mac Intel</strong><small>macOS 11.7.6 (20G1231) · x86_64</small></div>
+    <div class="metric"><small>包内最低系统</small><strong>macOS 12.0</strong><small><code>farm</code> 侧 minos，与 <code>Info.plist</code> 的 10.13 冲突</small></div>
+    <div class="metric"><small>启动结果</small><strong>dyld 崩溃 + GUI panic</strong><small>exit=134，健康检查 http=000</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>本轮变动</h2>
+  <ul>
+    <li>自 12-02 00:00 起 <code>main</code> 只有 1 个提交：<code>df81140</code>（macmini 测试记录 + 避坑指南）；自上次 S12 测试 <code>502002f</code> 以来 11 个文件改动全在 <code>docs/test</code> 与 <code>docs/测试避坑指南.md</code>，<strong>没有功能代码变动</strong>，无新功能面可测。</li>
+    <li>11-24 之后没有新构建：<code>gh run list</code> 最新构建仍为 11-24，Release 页最新包仍是 <code>v2026.11.25-beta.1</code>，GUI DMG 摘要与 11-27 至 12-02 测过的完全一致；<code>releases/latest</code> 仍指向更早的 <code>v2026.11.24</code>。</li>
+    <li>唯一待验证的功能修复 <code>1f6aab8</code>（SDP <code>profile-level-id</code> 归一化）仍只在 <code>main</code>，未进任何包。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>环节</th><th>结果</th></tr>
+    <tr><td>下载 + <code>shasum -a 256</code></td><td>与 Release digest <code>532ca1e5…1723ea</code> 一致（同一资产）</td></tr>
+    <tr><td>固定挂载点挂载 → 替换安装 <code>/Applications/Farm.app</code></td><td>通过；bundle <code>2026.11.25-beta.1</code>，<code>LSMinimumSystemVersion=10.13</code>，adhoc，<code>spctl</code> rejected</td></tr>
+    <tr><td><code>open -a Farm.app</code> 后 12s</td><td>无进程、无端口、健康检查 <code>http=000</code>、未生成 <code>desktop-endpoint.json</code></td></tr>
+    <tr><td>崩溃报告 ×2（10:03:42 / 10:03:43）</td><td><code>farm</code>：DYLD Symbol missing（<code>_SecTrustCopyCertificateChain</code>）；<code>farm-gui</code>：SIGABRT，<code>tao … did_finish_launching</code> panic</td></tr>
+    <tr><td>CLI <code>farm --no-gui</code></td><td>同一 dyld 错误，<code>exit=134</code></td></tr>
+    <tr><td><code>otool</code> 最低系统</td><td><code>farm</code>：<code>LC_BUILD_VERSION minos 12.0</code>；<code>farm-gui</code>：<code>10.13</code></td></tr>
+    <tr><td>设备发现 / 投屏 / 触控 / 依赖管理 / 应用内更新</td><td>App 无法启动，全部未验证</td></tr>
+  </table>
+  <p class="muted">验收：<strong>不通过</strong>——第 7 次复现，与 11-27、11-28、11-29、11-30、12-02 根因一致，仅证据时间戳与崩溃进程号不同。</p>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+<pre>Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+Exception Type:        EXC_CRASH (SIGABRT)   # farm-gui
+11  com.farm.desktop  …  tao::platform_impl::platform::app_delegate::did_finish_launching::h2d9225e7ab7ba70e + 401
+
+$ otool -l …/MacOS/farm | grep -A4 LC_BUILD_VERSION
+      cmd LC_BUILD_VERSION
+    minos 12.0        sdk 12.0
+$ otool -l …/MacOS/farm-gui | grep -A4 LC_VERSION_MIN_MACOSX
+      cmd LC_VERSION_MIN_MACOSX
+  version 10.13         sdk 15.5</pre>
+  <figure class="shot">
+    <img src="s12-cli-crash.png" alt="S12 上启动失败的现场：系统意外退出对话框与 dyld 报错">
+    <figcaption>s12-cli-crash.png：系统「Farm 意外退出」对话框（带「重新打开」）+ Terminal 中的 dyld 报错、崩溃报告关键行、minos 与启动后状态。</figcaption>
+  </figure>
+</section>
+
+<section class="card">
+  <h2>结论与建议</h2>
+  <ul>
+    <li>根因未变：包声明 <code>10.13</code>，随包 Go 服务实际 <code>minos 12.0</code>（Go 1.25 起最低 macOS 12），dyld 在 macOS 11.7.6 上直接终止进程。</li>
+    <li>静态复核发版配置：<code>go.mod</code> 为 <code>go 1.25.5</code>，<code>macos-dmg.yml</code> 用 <code>go-version-file: go.mod</code> 构建且未设 <code>MACOSX_DEPLOYMENT_TARGET</code>，<code>desktop</code> 侧未覆盖 <code>minimumSystemVersion</code>——<strong>不改配置时，下一个 beta 仍会复现</strong>。</li>
+    <li>待选方向（[#4](https://github.com/liuzhuogood/Farm/issues/4)）：按 macOS 11 构建随包 Go 服务；或只支持 macOS 12+ 时把 <code>LSMinimumSystemVersion</code> 改成 <code>12.0</code> 并在发版说明写明支持范围。</li>
+    <li>已按工作流在 #4 追加第 7 次复测评论；建议 CI 增加 <code>minos</code> 与 <code>LSMinimumSystemVersion</code> 一致性校验，把问题前移到构建阶段。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>文件</h2>
+  <ul>
+    <li><a href="s12_steps.md">s12_steps.md</a>：执行步骤与结果</li>
+    <li><a href="s12-logs.txt">s12-logs.txt</a>：环境、安装、启动、崩溃与 CLI 日志（已脱敏）</li>
+    <li><a href="s12-cli-crash.png">s12-cli-crash.png</a>：截图证据</li>
+  </ul>
+</section>
+</main></body></html>

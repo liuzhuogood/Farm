@@ -1,0 +1,67 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+MacBookPro11,3
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+<user>
+2026年12月 3日 星期四 10时04分36秒 CST
+### 安装前版本
+2026.11.25-beta.1
+### 下载与摘要
+-rw-r--r--@ 1 <user>  wheel  22681040 12  3 10:03 /tmp/s12-test-1203/farm-v2026.11.25-beta.1-macos-amd64-gui.dmg
+532ca1e50c9f5b8c282c9a62a6e9f50893bf375d93435f7081341b7bf74823ea  /tmp/s12-test-1203/farm-v2026.11.25-beta.1-macos-amd64-gui.dmg
+### 挂载
+          disk image (Apple_HFS : 4)：已验证CRC32 $146A127E
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1203/mnt
+### 安装后
+2026.11.25-beta.1
+10.13
+Executable=/Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier=com.farm.desktop
+Format=app bundle with Mach-O thin (x86_64)
+/Applications/Farm.app: rejected
+### 启动后 12s 状态
+no farm process
+desktop_health http=000
+no farm listener
+### 崩溃报告
+total 288
+-rw-------@ 1 <user>  staff  26534 12  3 10:03 farm_2026-12-03-100359_1234deMacBook-Pro.crash
+-rw-------@ 1 <user>  staff  84118 12  3 10:03 farm-gui_2026-12-03-100343_1234deMacBook-Pro.crash
+-rw-------@ 1 <user>  staff  26578 12  3 10:03 farm_2026-12-03-100342_1234deMacBook-Pro.crash
+### CLI
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+cli_exit=134
+### minos
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+      sdk 12.0
+      cmd LC_VERSION_MIN_MACOSX
+  cmdsize 16
+  version 10.13
+      sdk 15.5
+Load command 10
+### farm 崩溃报告关键行
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+### farm-gui 崩溃报告关键行
+Exception Type:        EXC_CRASH (SIGABRT)
+11  com.farm.desktop              	0x00000001023b6701 tao::platform_impl::platform::app_delegate::did_finish_launching::h2d9225e7ab7ba70e + 401
+### desktop.log 尾部
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+### desktop-gui.log 尾部
+[1796176967] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796263421] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
