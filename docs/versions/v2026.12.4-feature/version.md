@@ -14,4 +14,5 @@
 
 ## 发布
 
-- 详见 [tasks.md](./tasks.md)。
+- beta：`v2026.12.4-beta.1`（14 个资产、`prerelease: true`），正式：`v2026.12.4`（14 个资产、含 docker 与 PyPI 作业），两个 Actions 与 PyPI 均全绿，`releases/latest` 已指向 `v2026.12.4`。详见 [tasks.md](./tasks.md)。
+- S5 Docker 环境已部署正式资产并实测开关、`adb tcpip` 转换与「重启 ADB 服务」通过。
