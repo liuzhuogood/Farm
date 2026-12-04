@@ -65,4 +65,4 @@ ssh test@10.0.0.119 "C:\\farm\\farm-windows-amd64.exe"   # 默认监听 8080
 
 - 2026-11-22：新建 Windows 11 测试环境，登记宿主 `10.0.0.12`、虚机 `10.0.0.119`、RDP/SSH 连接方式与已知限制。
 - 2026-12-02：宿主 `en7` 缺失导致桥接失效（guest 取不到 IP），虚机网卡临时改 `nat/vmnet8`（guest `192.168.244.130`），原 vmx 备份在宿主 `~/win11-test-vmx-bridged-backup.vmx`；测试仍通过 `ssh -J liuzhuo@10.0.0.12` 完成。
-- 2026-11-22：部署桌面端 `Farm.exe`（v2026.11.21，官方 `farm-windows-gui-amd64.exe`）到桌面并完成一轮界面自测，证据与报告见 `docs/verification/evidence-2026-11-22-win11/`。
+- 2026-12-05：桌面端替换为正式版 `v2026.12.4`（`Farm.exe`，sha256 `9da03c9e…3ac01afa00`），虚机仍用 `nat/vmnet8`（guest `192.168.244.130`），测试全程经宿主跳板 + 本地端口转发；证据见 `docs/test/2026-12-05/`。

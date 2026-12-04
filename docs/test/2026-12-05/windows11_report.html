@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Windows 11 测试报告 · 2026-12-05</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Windows 11 测试报告</h1>
+  <p class="muted">2026-12-05 · main <code>f7f6c9d</code> · 目标机 WIN11TEST（Windows 11 企业版 LTSC 2024 · build 26100 · VMware 虚机）· Edge 158.0.4370.45</p>
+  <p><span class="badge">打包路径与 v2026.12.4 新功能通过</span><span class="badge">#5 包内不再复现</span><span class="badge warn">先验 beta.1，正式版发布后切换复测</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4（正式）</strong><small>开始时最新为 beta.1；00:05 正式版发布后改测正式包</small></div>
+    <div class="metric"><small>替换安装</small><strong>桌面 Farm.exe</strong><small>两侧 SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>API + 页面 + 持久化一致</strong><small>默认关闭，开/关同步，重启后保持</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>50099 · 73 帧</strong><small>媒体端口落在 50000-50099，answer 正常</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>约 5 s 恢复授权</strong><small>密钥指纹不变，设备保持 <code>device</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（beta.1 <code>081c93bf…</code>、正式 <code>9da03c9e…</code>）、替换安装与交互会话启动、<code>/api/version/health</code>（<code>v2026.12.4</code>）、<code>status=idle</code>、PoC 路由 404、ADB 发现（WiFi，<code>auto_reconnect=true</code>）、WS 小窗出画（976×2176）、镜像点击下传（设备进入「显示」页）、<code>GET/PUT /api/adb/lan</code> 读写与 4 类非法体 400、重启后开关持久化、页面开关与 API 同步、「重启 ADB 服务」后设备保持授权、设备还原与锁屏。</td></tr>
+    <tr><th>新功能</th><td><span class="pass">局域网 ADB 转换</span>：设置 → 通用设置 → 设备与电源 可见开关，说明文案「USB 设备接入后自动执行 adb tcpip 5555」；<code>aria-checked</code> 与 <code>GET /api/adb/lan</code> 始终一致，切换后服务端日志记录「局域网 ADB 转换已设为 true/false」。<br><span class="pass">WebRTC 媒体端口</span>：offer candidate <code>192.168.244.130:50099</code>，Windows <code>netstat</code> 显示同一端口由 Farm 进程监听，符合 <code>50000-50099</code> 约定。</td></tr>
+    <tr><th>#5 修复复核</th><td><span class="pass">在打包路径通过</span>：设备 SPS 仍为 <code>profile=64000a</code>，服务端 SDP 回落 <code>profile-level-id=42e01f</code>，Edge answer <code>m=video 9 UDP/TLS/RTP/SAVPF 102</code>、<code>{"ok":true}</code>、<code>state=connected</code>；<code>inbound-rtp</code> <code>framesDecoded=73</code>、<code>bytesReceived≈1.26 MB</code>，探针视频 976×2176、<code>currentTime</code> 19.3 s→27.8 s，画面可见。不再出现 <code>m=video 0</code> 与 <code>codec is not supported by remote</code>。</td></tr>
+    <tr><th>不通过</th><td>无。本轮未发现新增缺陷，不新建 issue、不追加评论。</td></tr>
+    <tr><th>未执行</th><td>USB 转换真机路径（虚机无 USB 直通设备，已在 S5 用 3 台 USB 设备实测）、应用内更新（虚机内 GitHub 不可达）、beta 通道隔离与 8081 实例、长时间稳定性、多设备群控、设备旋转下的小窗适配（相关改动仍在工作区未提交）。</td></tr>
+    <tr><th>观察项</th><td>装 beta.1 时页面提示「发现新版本 v2026.12.4」（正式版刚发布），<code>/api/version/check</code> 返回 <code>has_update=true</code>、<code>can_upgrade=false</code>（desktop 更新走 App 通道，资产匹配到 CLI exe）；换正式版后 <code>current=latest</code>。观看页在 WebRTC 会话期间每约 5 s 记录一次 <code>[rtc] 已请求关键帧（RESET_VIDEO）</code>，画面与统计正常，留作后续观察。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>f7f6c9d</code>；功能提交 <code>2ea62e4</code>（局域网 ADB 转换 + 固定 WebRTC 媒体端口）；工作区未提交改动（<code>links.rs</code>、<code>FloatingPlayer.vue</code>）保持原样</td></tr>
+    <tr><th>安装摘要</th><td>beta.1：<code>version=2026.12.4-beta.1 sha=081C93BF…5649F8</code>；正式：<code>version=2026.12.4 sha=9DA03C9E…AFA00</code>（与 Release digest 一致）</td></tr>
+    <tr><th>开关接口</th><td><code>GET → {"enabled":false,"port":5555}</code>；<code>PUT true → {"enabled":true,…}</code>；非法体（字符串 / 缺字段 / 未知字段 / 双对象）均 <code>400</code>；重启后仍为 <code>true</code></td></tr>
+    <tr><th>页面开关</th><td><code>#lan-adb role=switch aria-checked=true</code>（与 API 一致）→ 点击 → <code>aria-checked=false</code> 且 API <code>false</code> → 再点回 <code>true</code>，无错误提示</td></tr>
+    <tr><th>WebRTC</th><td>offer：<code>m=video 9 UDP/TLS/RTP/SAVPF 102</code>、<code>profile-level-id=42e01f</code>、<code>candidate … 192.168.244.130 50099</code>；answer：<code>m=video 9</code>、<code>{"ok":true}</code>；日志：<code>[webrtc] 已开始推流</code> → <code>state=connected</code></td></tr>
+    <tr><th>ADB 重启</th><td>点击侧边栏「重启 ADB 服务」→ <code>[Device] adb server 已由并发请求启动</code>、密钥 <code>sha256=24f2aa39bc92608e</code> 未变；<code>adb devices</code> 5 s 内恢复 <code>device</code></td></tr>
+    <tr><th>还原复核</th><td><code>settings get system screen_off_timeout → 60000</code>、<code>stay_on_while_plugged_in → 0</code>、<code>mWakefulness=Asleep</code>（已锁屏）</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="windows11_01-gui-boot.png"><img src="windows11_01-gui-boot.png" alt="桌面端启动"></a><figcaption>替换安装 v2026.12.4 后交互会话启动桌面端，设备卡片在列表中（截图时设备处于锁屏待机）。</figcaption></figure>
+    <figure class="shot"><a href="windows11_02-ui-home.png"><img src="windows11_02-ui-home.png" alt="设备列表"></a><figcaption>Edge 打开本机服务：设备卡片、遥测与操作栏渲染正常（serial 已打码）。</figcaption></figure>
+    <figure class="shot"><a href="windows11_03-settings-lanadb-on.png"><img src="windows11_03-settings-lanadb-on.png" alt="局域网 ADB 开关开启"></a><figcaption>设置 → 通用设置 → 设备与电源：「局域网 ADB 转换」开关为开启态，与 <code>GET /api/adb/lan</code> 一致。</figcaption></figure>
+    <figure class="shot"><a href="windows11_04-settings-lanadb-off.png"><img src="windows11_04-settings-lanadb-off.png" alt="局域网 ADB 开关关闭"></a><figcaption>页面点击后开关关闭，接口同步返回 <code>enabled=false</code>，无错误提示。</figcaption></figure>
+    <figure class="shot"><a href="windows11_05-player-ws.png"><img src="windows11_05-player-ws.png" alt="WS 投屏"></a><figcaption>小窗 WS H.264 实时出画（976×2176），画面与设备设置页一致。</figcaption></figure>
+    <figure class="shot"><a href="windows11_06-player-tap.png"><img src="windows11_06-player-tap.png" alt="镜像点击"></a><figcaption>镜像区点击（设备坐标 540,2035「显示」）落到设备「显示」页，<code>mCurrentFocus</code> 变为 <code>SubSettings</code>。</figcaption></figure>
+    <figure class="shot"><a href="windows11_07-player-webrtc.png"><img src="windows11_07-player-webrtc.png" alt="WebRTC 出画"></a><figcaption>WebRTC 通道：左下探针视频实时播放设备画面，inbound-rtp 73 帧；服务端媒体端口 50099。</figcaption></figure>
+    <figure class="shot"><a href="windows11_08-adb-restart.png"><img src="windows11_08-adb-restart.png" alt="重启 ADB 服务"></a><figcaption>侧边栏「重启 ADB 服务」触发后，adb server 重启、scrcpy 会话断开。</figcaption></figure>
+    <figure class="shot"><a href="windows11_09-adb-restarted.png"><img src="windows11_09-adb-restarted.png" alt="ADB 重启后恢复"></a><figcaption>重启后数秒设备恢复在线并保持授权（<code>state=device</code>，密钥指纹未变）。</figcaption></figure>
+    <figure class="shot"><a href="windows11_10-restored.png"><img src="windows11_10-restored.png" alt="收尾还原"></a><figcaption>收尾：设备回桌面并锁屏，桌面端仍在设备列表中。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>处置与说明</h2>
+  <ul>
+    <li><strong>#5 已可在打包路径收口</strong>：同一 High profile 设备、同一浏览器，v2026.12.4 包内回落 <code>42e01f</code> 后正常协商并出画；是否关闭该 issue 由维护者决定，本轮未追加评论。</li>
+    <li><strong>测试包切换</strong>：开始时最新发布为 <code>v2026.12.4-beta.1</code>，验证中途 00:05 发布正式版 <code>v2026.12.4</code>（Actions 含 docker 与 PyPI 全绿），随后按正式包重做安装、接口、页面、投屏与 WebRTC 验证，报告结论以正式包为准。</li>
+    <li><strong>环境</strong>：宿主 <code>en7</code> 仍缺失，虚机沿用 NAT（guest <code>192.168.244.130</code>），开发机经宿主跳板与本地端口转发访问；本轮新增的踩坑（<code>vmrun</code> 取 IP、PowerShell 重定向破坏 PNG、跨会话查 UDP 端口）已回写 <a href="../../测试避坑指南.md">测试避坑指南</a>。</li>
+  </ul>
+  <p class="warnbox">详细步骤、命令与日志见 <a href="windows11_steps.md">windows11_steps.md</a> 与 <a href="windows11_logs.txt">windows11_logs.txt</a>。</p>
+</section>
+</main></body>
+</html>

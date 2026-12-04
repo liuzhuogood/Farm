@@ -1,0 +1,207 @@
+===== install.txt（替换安装 v2026.12.4-beta.1） =====
+﻿start=2026-12-05T00:07:17.1709896+08:00
+prev version=2026.11.25-beta.1 size=44710400 sha256=779C4065FA62A71E14EEC83301112BBFE11B2F0D3A41F696564C1ED7606706F6
+backup ok=True
+src sha256=081C93BF0A6FDF8061710360D4C51C84AB628709EBE56772B5FE4308BD5649F8 size=44775936
+installed version=2026.12.4-beta.1 size=44775936 sha256=081C93BF0A6FDF8061710360D4C51C84AB628709EBE56772B5FE4308BD5649F8
+procs=
+end=2026-12-05T00:07:22.0019225+08:00
+===== install2.txt（替换安装 v2026.12.4） =====
+﻿start=2026-12-05T00:15:33.0137152+08:00
+prev version=2026.12.4-beta.1 size=44775936 sha256=081C93BF0A6FDF8061710360D4C51C84AB628709EBE56772B5FE4308BD5649F8
+src sha256=9DA03C9E7EAC3BB6D1DCAF8EEA43448C6DE4FE5B9874CAF55E0D1A3AC01AFA00 size=44775936
+installed version=2026.12.4 size=44775936 sha256=9DA03C9E7EAC3BB6D1DCAF8EEA43448C6DE4FE5B9874CAF55E0D1A3AC01AFA00
+end=2026-12-05T00:15:38.7086536+08:00
+===== launch.txt（交互会话启动 v2026.12.4，最后一次运行） =====
+﻿session user=test start=2026-12-05T00:16:29.3091686+08:00
+ready=True after 0s
+health => {"version":"v2026.12.4"}
+status => {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+poc => 404 远程服务器返回错误: (404) 未找到。
+adb-lan => {"enabled":true,"port":5555}
+devices => {"value":[{"serial":"<ip>","state":"device","source":"manual","identifier":"<ip>","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"battery_level":33,"battery_temp":22.3,"battery_charging":true,"cpu_temp":25.383,"cpu_temp_supported":true,"foreground_pkg":"com.android.settings","foreground_app_name":"ç³»ç»è®¾ç½®","foreground_app_icon":"settings","screen_on":false,"screen_locked":true,"telemetry_updated_at":1796400993488,"identity":"hw:9lmn897livkzprnf","identity_source":"ro.serialno","active_kind":"wifi","connections":[{"kind":"wifi","serial":"<ip>","address":"<ip>","state":"device","online":true,"active":true,"last_seen_at":1796400991986}]}],"Count":1}
+shot=True
+procs=3812,8124
+end=2026-12-05T00:16:37.3578778+08:00
+===== api1.txt（/api/adb/lan 读写与校验） =====
+﻿start=2026-12-05T00:16:21.0455279+08:00
+GET default => 200 {"enabled":false,"port":5555}
+PUT true => 200 {"enabled":true,"port":5555}
+GET after true => 200 {"enabled":true,"port":5555}
+PUT false => 200 {"enabled":false,"port":5555}
+GET after false => 200 {"enabled":false,"port":5555}
+PUT true again => 200 {"enabled":true,"port":5555}
+PUT bad string => 400 
+PUT missing => 400 
+PUT unknown field => 400 
+PUT double object => 400 
+GET final => 200 {"enabled":true,"port":5555}
+end=2026-12-05T00:16:22.1300257+08:00
+===== edge.txt（Edge 158 CDP 启动） =====
+﻿start=2026-12-05T00:09:32.1695397+08:00
+edge=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+edge version=158.0.4370.45
+cdp ready=True waited=0s
+browser => Edg/158.0.4370.45
+targets => background_page|chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html; background_page|chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html; background_page|chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html; background_page|chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html; page|http://<ip>/; service_worker|chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js; service_worker|chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js; service_worker|chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js
+shot02=True
+end=2026-12-05T00:09:46.9105879+08:00
+===== home.txt（设备列表页） =====
+﻿cdp ready=True waited=0s
+shot02=True end=2026-12-05T00:22:24.8460831+08:00
+===== final.txt（还原与收尾） =====
+﻿start=2026-12-05T00:21:44.6022115+08:00
+adb devices => List of devices attached / <ip>         device product:atom model:M2004J7AC device:atom transport_id:1 / 
+screen_off_timeout => 60000
+stay_on_while_plugged_in => 0
+power =>   mWakefulness=Asleep ;   mStayOn=false
+screen-state ERR 远程服务器返回错误: (405) 不允许的方法。
+shot15=True
+end=2026-12-05T00:21:55.6835395+08:00
+===== ui_settings2.log（CDP 页面操作） =====
+url before = http://<ip>/player?serial=<ip>%3A5555
+url after = http://<ip>/settings/general title = Farm - 通用设置
+switch = {"tag": "BUTTON", "role": "switch", "ariaChecked": "true", "disabled": false, "id": "lan-adb", "sectionTitle": "设备与电源", "label": "局域网 ADB 转换", "desc": "USB 设备接入后自动执行 adb tcpip 5555", "errors": []}
+api before = {"enabled":true,"port":5555}
+
+shot 03 saved (toggle on)
+switch after click = {"ariaChecked": "false", "disabled": false, "errors": []}
+api after = {"enabled":false,"port":5555}
+
+shot 04 saved (toggle off)
+api after second toggle = {"enabled":true,"port":5555}
+
+api final = {"enabled":false,"port":5555}
+
+shot 05 saved
+
+===== ui_stable.log（CDP 页面操作） =====
+canvas = {"x": 423.5, "y": 85.29508196721315, "w": 285, "h": 635.4098360655737, "cw": 976, "ch": 2176}
+shot10 saved
+tap page coords = 566.0 624.1 -> device 540,2035
+shot11 saved
+offer = {"offerStatus": 200, "id": "<ip>-1796401058973634100", "codec": "h264", "width": 976, "height": 2176, "offerCandidates": ["a=candidate:3193092884 1 udp 2130648831 <ip> 50099 typ host ufrag CeTPSvsWnPinCZGe generation 0", "a=candidate:3193092884 2 udp 2130648831 <ip> 50099 typ host ufrag CeTPSvsWnPinCZGe generation 0"], "answer": {"status": 200, "body": "{\"ok\":true}\n"}}
+stats#0 = {}
+stats#1 = {}
+stats#2 = {}
+stats#3 = {}
+stats#4 = {}
+stats#5 = {}
+shot12 saved
+
+===== ui_adbrestart.log（CDP 页面操作） =====
+before = [{"serial": "<ip>", "state": "device", "kind": "wifi", "online": true}]
+toast = ""
+shot13 saved
+poll#0 [{"serial": "<ip>", "state": "device", "kind": "wifi", "online": true}]
+shot14 saved
+
+===== desktop.log（2026-12-05 当天） =====
+2026/12/05 00:01:33 [ws] shared control ended serial=<ip>: EOF
+2026/12/05 00:01:34 [ws] shared video ended serial=<ip>: EOF
+2026/12/05 00:01:34 [scrcpy:<ip>] server 进程退出: exit status 255
+2026/12/05 00:01:34 [ws] shared audio ended serial=<ip>: read tcp <ip>-><ip>: use of closed network connection
+2026/12/05 00:07:10 [StreamKeeper] 视频流保活到期释放 serial=<ip>
+2026/12/05 00:07:52 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/05 00:07:52 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 00:07:52 模板存储目录: data\templates
+2026/12/05 00:07:52 adb 路径: @farm/adb
+2026/12/05 00:07:52 [Desktop] 服务就绪: http://<ip>
+2026/12/05 00:08:32 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:08:32 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:08:32 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:08:43 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/05 00:08:43 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 00:08:43 模板存储目录: data\templates
+2026/12/05 00:08:43 adb 路径: @farm/adb
+2026/12/05 00:08:43 [Desktop] 服务就绪: http://<ip>
+2026/12/05 00:10:21 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:10:23 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:10:25 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:11:03 [ws] 客户端连接 serial=<ip>
+2026/12/05 00:11:03 [scrcpy:<ip>] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/05 00:11:05 [scrcpy:<ip>] startSession 就绪耗时=1.726s skippedPush=true size=448x1024
+2026/12/05 00:11:05 [ws] server 就绪 serial=<ip> codec=h264 448x1024
+2026/12/05 00:11:48 [ws] 客户端连接 serial=<ip>
+2026/12/05 00:11:48 [ws] server 就绪 serial=<ip> codec=h264 448x1024
+2026/12/05 00:11:49 [VisionFrames] 首帧上传 serial=<ip> 448x1024
+2026/12/05 00:12:58 [ws] control reader ended serial=<ip>: websocket: close 1005 (no status)
+2026/12/05 00:12:58 [ws] 会话结束 serial=<ip>
+2026/12/05 00:16:07 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/05 00:16:07 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 00:16:07 模板存储目录: data\templates
+2026/12/05 00:16:07 adb 路径: @farm/adb
+2026/12/05 00:16:07 [Desktop] 服务就绪: http://<ip>
+2026/12/05 00:16:21 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:16:21 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:16:21 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:16:31 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/05 00:16:31 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 00:16:31 模板存储目录: data\templates
+2026/12/05 00:16:31 adb 路径: @farm/adb
+2026/12/05 00:16:31 [Desktop] 服务就绪: http://<ip>
+2026/12/05 00:16:34 [ws] 客户端连接 serial=<ip>
+2026/12/05 00:16:34 [scrcpy:<ip>] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/05 00:16:35 [VisionFrames] 首帧上传 serial=<ip> 448x1024
+2026/12/05 00:16:36 [scrcpy:<ip>] startSession 就绪耗时=1.556s skippedPush=true size=976x2176
+2026/12/05 00:16:36 [ws] server 就绪 serial=<ip> codec=h264 976x2176
+2026/12/05 00:16:47 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:16:49 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 00:16:50 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 00:17:03 [ws] control reader ended serial=<ip>: read tcp <ip>-><ip>: use of closed network connection
+2026/12/05 00:17:03 [ws] 会话结束 serial=<ip>
+2026/12/05 00:17:04 [ws] 客户端连接 serial=<ip>
+2026/12/05 00:17:04 [ws] server 就绪 serial=<ip> codec=h264 976x2176
+2026/12/05 00:17:27 [ws] 客户端连接 serial=<ip>
+2026/12/05 00:17:27 [ws] server 就绪 serial=<ip> codec=h264 976x2176
+2026/12/05 00:17:38 [rtc] 会话已打开 serial=<ip> codec=h264 976x2176
+2026/12/05 00:17:38 [webrtc] 设备 SPS serial=<ip> profile=64000a sps=20B pps=4B
+2026/12/05 00:17:38 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=<ip>
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagInterface) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagDst) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagInterface) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagDst) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagInterface) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagDst) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagInterface) on unicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/05 00:17:40 [0xc0001282b8] failed to SetControlMessage(FlagDst) on unicast IPv6 PacketConn: not implemented on windows/amd64
+2026/12/05 00:17:40 [webrtc] 已生成 offer serial=<ip> id=<ip>-1796401058973634100 976x2176
+2026/12/05 00:17:40 [webrtc] 协商完成 serial=<ip> 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/05 00:17:40 [webrtc] 已开始推流 id=<ip>-1796401058973634100
+2026/12/05 00:17:40 [webrtc] 开始推流 serial=<ip> id=<ip>-1796401058973634100 首帧 pts=3306649612us
+2026/12/05 00:17:40 [webrtc] 连接状态 serial=<ip> id=<ip>-1796401058973634100 state=connecting
+2026/12/05 00:17:40 [webrtc] 连接状态 serial=<ip> id=<ip>-1796401058973634100 state=connected
+2026/12/05 00:18:01 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:07 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:12 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:17 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:22 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:27 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:32 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:37 [ws] control reader ended serial=<ip>: websocket: close 1005 (no status)
+2026/12/05 00:18:37 [ws] 会话结束 serial=<ip>
+2026/12/05 00:18:39 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:44 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:49 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:53 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:18:58 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:02 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:07 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:11 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:16 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:20 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:25 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:29 [rtc] 已请求关键帧（RESET_VIDEO） serial=<ip>
+2026/12/05 00:19:33 [ws] 会话结束 serial=<ip>
+pc WARNING: 2026/12/05 00:19:33 Failed to accept RTP stream is already closed
+pc WARNING: 2026/12/05 00:19:33 Failed to accept RTCP stream is already closed
+2026/12/05 00:19:33 [webrtc] 连接状态 serial=<ip> id=<ip>-1796401058973634100 state=closed
+2026/12/05 00:21:06 [scrcpy:<ip>] server 进程退出: exit status 255
+2026/12/05 00:21:06 [ws] shared control ended serial=<ip>: read tcp <ip>-><ip>: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/05 00:21:06 [ws] shared video ended serial=<ip>: read tcp <ip>-><ip>: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/05 00:21:06 [ws] shared audio ended serial=<ip>: read tcp <ip>-><ip>: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/05 00:21:06 [webrtc] 设备视频流结束 serial=<ip> id=<ip>-1796401058973634100
+2026/12/05 00:21:06 [rtc] 会话已关闭 serial=<ip> dropped=0
+2026/12/05 00:21:06 [webrtc] 桥接结束 serial=<ip> id=<ip>-1796401058973634100 发送=311 丢弃=0
+2026/12/05 00:21:09 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/05 00:21:09 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
