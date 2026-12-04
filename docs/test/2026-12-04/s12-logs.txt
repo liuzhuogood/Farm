@@ -1,0 +1,114 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+MacBookPro11,3
+Quad-Core Intel Core i7
+2026-12-04 10:01:19 CST
+<user>
+### 磁盘
+/dev/disk1s1  113Gi   71Gi   20Gi    78%  819378 1180712382    0%   /System/Volumes/Data
+### 安装前版本
+2026.11.25-beta.1
+/Applications/Farm.app
+### 现有进程
+
+### 下载与摘要
+### 下载 v2026.11.25
+
+
+-rw-r--r--  1 <user>  wheel  22699248 12  4 10:01 farm-v2026.11.25-macos-amd64-gui.dmg
+### 摘要
+16fc9df2d5e77a61b52b0fcee016a0100dc45bcdc438e028d219b1b3ac878cf2  farm-v2026.11.25-macos-amd64-gui.dmg
+
+### 挂载与替换安装
+### 挂载
+已验证CRC32 $4A6CE561
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1204/mnt
+attach_rc=0
+drwxr-xr-x  3 <user>  staff  102 12  3 23:13 /tmp/s12-test-1204/mnt/Farm.app
+### 安装前关闭运行中的 Farm
+### 替换安装
+copy_rc=0
+detach_rc=0
+### 安装后
+2026.11.25
+10.13
+Executable=/Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier=com.farm.desktop
+Format=app bundle with Mach-O thin (x86_64)
+CodeDirectory v=20500 size=142385 flags=0x10002(adhoc,runtime) hashes=4443+3 location=embedded
+Signature=adhoc
+/Applications/Farm.app: rejected
+
+### 包内最低系统（otool）
+### farm minos
+    minos 12.0
+      sdk 12.0
+### farm-gui minos
+  version 10.13
+### 包内文件
+total 91960
+-rwxr-xr-x  1 <user>  admin  28724256 12  4 10:01 farm
+-rwxr-xr-x  1 <user>  admin  18357888 12  4 10:01 farm-gui
+
+### 启动与健康检查
+### 启动前时间
+2026-12-04 10:01:52
+crash_before=3
+open_rc=0
+### 启动后 12s 状态
+no farm process
+desktop_health:
+http=000
+listeners:
+no farm listener
+endpoint json:
+total 16
+-rw-r--r--  1 <user>  staff  1498 12  4 10:01 desktop-gui.log
+-rw-r--r--  1 <user>  staff  3920 12  4 10:01 desktop.log
+### 崩溃报告（新）
+-rw-------@ 1 <user>  _analyticsusers  83920 12  4 10:01 farm-gui_2026-12-04-100156_<host>.crash
+-rw-rw----@ 1 root     _analyticsusers   4982 12  4 10:01 farm-2026-12-04-100156.ips
+-rw-------@ 1 <user>  staff            26578 12  4 10:01 farm_2026-12-04-100156_<host>.crash
+-rw-------@ 1 <user>  staff            26534 12  3 10:03 farm_2026-12-03-100359_<host>.crash
+-rw-------@ 1 <user>  staff            84118 12  3 10:03 farm-gui_2026-12-03-100343_<host>.crash
+
+### 崩溃摘要与 CLI 对照
+### farm 崩溃报告关键行
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+### farm-gui 崩溃报告关键行
+Identifier:            com.farm.desktop
+Exception Type:        EXC_CRASH (SIGABRT)
+3   com.farm.desktop              	0x0000000105a435f9 std::sys::pal::unix::abort_internal::hdbe431255c97d384 + 9
+4   com.farm.desktop              	0x00000001059e4f52 std::panicking::rust_panic_with_hook::h6c62f3c177eadda6 + 757
+5   com.farm.desktop              	0x00000001059e4a95 std::panicking::begin_panic_handler::_$u7b$$u7b$closure$u7d$$u7d$::h05d487bfd00a9e61 + 101
+6   com.farm.desktop              	0x00000001059e1f09 std::sys::backtrace::__rust_end_short_backtrace::h2287d3478ccfc203 + 9
+7   com.farm.desktop              	0x00000001059e4704 _RNvCsj4CZ6flxxfE_7___rustc17rust_begin_unwind + 36
+8   com.farm.desktop              	0x0000000105a44744 core::panicking::panic_nounwind_fmt::h406496188e77da47 + 84
+### desktop.log 尾部
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+### CLI 对照（--no-gui）
+bash: line 11: 60432 Abort trap: 6           /Applications/Farm.app/Contents/MacOS/farm --no-gui > /tmp/s12-test-1204/cli.out 2>&1
+cli_exit=134
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
