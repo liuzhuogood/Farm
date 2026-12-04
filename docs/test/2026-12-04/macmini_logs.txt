@@ -1,0 +1,139 @@
+== [2026-12-04 09:00] 变更范围核对（相对 12-03 09:12 上次 Mac mini 测试提交 df81140）==
+git fetch: 本地 main 与 origin/main 一致（53b71e0），无需 pull
+12-03 09:12 之后的提交：
+  53b71e0 docs(发布@v2026.11.25)：登记 beta.2 与正式版发布结果、S5 部署记录
+  51d5081 fix(设备)：修复 ADB 重启后全部设备失授权并加固重启流程
+  2f7b078 test(s12)：beta.1 复测仍启动即崩溃，第 7 次复现 #4
+结论：功能性变动只有 51d5081（adbidentity.go + RestartADB 加固 + /api/adb/restart）
+发布：v2026.11.25-beta.2（12-03 22:58）与正式版 v2026.11.25（12-03 23:14）已发布，本次装正式版
+工作区遗留未提交改动（11-27 起，不在任何已发布包内，本次未改动、未覆盖）：desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue
+测试机：本机 Mac mini（macOS 26.7.1 / arm64 / Apple M4 / ipv6.mini.5slive.com），本地 Aqua 会话
+设备：10.0.0.30:5555 Redmi（Android 12 / sdk 31，wifi ADB）、emulator-5554（Android 14 / sdk 34，USB）
+
+== [2026-12-04 09:02] 替换安装 v2026.11.25（farm-v2026.11.25-macos-arm64-gui.dmg）==
+asset: 21,144,681 B，Release digest sha256:970d274c1312543d341c7642f613d010f20c31685b0869da157059d2e4a3819d
+local : shasum -a 256 → 970d274c1312543d341c7642f613d010f20c31685b0869da157059d2e4a3819d   （一致）
+before: /Applications/Farm.app CFBundleShortVersionString=2026.11.25-beta.1（pid 2694 / 2698）
+stop:   kill 2694（farm-gui）后 2698 同步退出，无 Farm 进程
+mount:  hdiutil attach -mountpoint /tmp/mnt-farm-test ... -nobrowse  rc=0（/dev/disk4s1）
+        ls /tmp/mnt-farm-test → Applications Farm.app 解决打开报错指引.txt
+dmg 内容: CFBundleShortVersionString=2026.11.25
+          Contents/MacOS/farm-gui sha256=0a177e28657a4501334928889649e279e32c3097f096f6317dd51e59afd462bf
+          Contents/MacOS/farm     sha256=ab4e7ed27457473d69a46f117fee72804a167b7e47cda82e02e421ab7e8f636a（27,060,464 B）
+install: rm -rf /Applications/Farm.app && cp -R /tmp/mnt-farm-test/Farm.app /Applications/Farm.app  rc=0
+detach:  hdiutil detach /tmp/mnt-farm-test → "disk4" ejected
+launch:  open -a /Applications/Farm.app
+         pid 38724 farm-gui，pid 38766 farm --no-gui --listen 127.0.0.1:1989 --data-dir ~/Library/Application Support/com.farm.desktop
+         endpoint: {"url":"http://127.0.0.1:1989","port":1989,"pid":38766}，token 取 desktop-ready-38724.json（len=64）
+
+== [2026-12-04 09:03] 打包路径基础接口（1989）==
+-- /api/version/health   {"version":"v2026.11.25"}                                     [200]
+-- /api/desktop/config   {"port":1989,"effective":1989,"env_port":0,"is_overridden":false} [200]
+-- /api/webrtc/poc        404（PoC 调试页默认不挂载）
+-- /api/devices           10.0.0.30:5555 device Redmi / emulator-5554 device google
+
+== [2026-12-04 09:03:34] 新增能力：启动打印 adb 主机密钥指纹 ==
+[Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub 56d556f6…362a（sha256 前 16 位）
+实际文件: 56d556f62ea3362a18a33932a8f36e6217d1a71969f3c0f076915a93c890b32b  /Users/liuzhuo/.android/adbkey.pub
+          -rw-r--r--@ 721 B  3月 27 2025（测试前原始状态，全程未变）
+
+== [2026-12-04 09:03:49] POST /api/adb/restart 第 1 次（单客户端）==
+HTTP 200 {"ok":true}  time_total=0.581s
+日志：
+  [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+  [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub 56d556f6…362a（sha256 前 16 位）
+即时 adb devices：只剩 emulator-5554（网络设备短时断开），约 17 s 后 Redmi 自动重连：
+  10.0.0.30:5555 device transport_id=2 / emulator-5554 device transport_id=1
+/api/devices：10.0.0.30:5555 device manual Redmi / emulator-5554 device auto google
+（说明：遥测的 adb -s … shell 在 server 空档期会自己拉起 server，因此走到「并发请求启动」分支）
+
+== [2026-12-04 09:04:3x] POST /api/adb/restart 并发 2 次 ==
+req2 HTTP 200 3.074994s / req1 HTTP 200 6.145897s（restartMu 串行化）
+{"ok":true} {"ok":true}
+日志：
+  [Device] ADB 服务已重启  → [Device] adb 主机密钥 … 56d556f6…362a（sha256 前 16 位）
+  [Device] ADB 服务已重启  → [Device] adb 主机密钥 … 56d556f6…362a（sha256 前 16 位）
+adb devices：两台均 device；adbkey.pub 摘要仍为 56d556f6…（mtime 3月 27 2025）
+
+== [2026-12-04 09:04:52] 客户端 100 ms 断开的重启（context.WithoutCancel）==
+curl -s --max-time 0.1 -X POST /api/adb/restart → rc=28 http=000（客户端主动断开）
+服务端仍完成：[Device] ADB 服务已重启 + 密钥指纹；lsof 5037 LISTEN（adb pid 39079）
+adb devices：两台均 device
+
+== [2026-12-04 09:05:28] 缺失密钥告警路径（独立实例，不影响 5037 现有 server）==
+启动：ANDROID_USER_HOME=/tmp/farm-test-2026-12-04/empty-keys
+      /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1999 --data-dir /tmp/farm-test-2026-12-04/data2
+日志：[Device] 未找到 adb 主机密钥 /tmp/farm-test-2026-12-04/empty-keys/adbkey.pub：下一次 adb server 启动会新建密钥，已授权设备需重新授权
+进程结束；adb devices 两台仍 device（真实密钥未受影响）
+
+== [2026-12-04 09:05:2x] 单测 ==
+go test ./internal/device/ -count=1 → ok farm/internal/device 10.024s
+
+== [2026-12-04 09:07] WS 投屏与最后帧 ==
+-- WS /ws?serial=emulator-5554（6 s 采样，按 opcode）
+opcount={"1":4,"2":268}  meta={"codec":"h264","width":460,"height":1024,"audio_codec":"aac"}
+-- WS /ws?serial=10.0.0.30:5555（6 s 采样）
+opcount={"1":5,"2":305}  meta={"codec":"h264","width":976,"height":2176,"audio_codec":"aac"}
+-- latest-frame
+emulator-5554  http=200 image/png 15,580 B   （1080x2400）
+10.0.0.30:5555 http=200 image/png 5,010,431 B（1080x2400）
+
+== [2026-12-04 09:06~09:07] 浏览器 UI（Chrome 158.0.8127.88 headless + CDP，1440x813）==
+-- 设备列表 http://127.0.0.1:1989/（document.title=Farm - 设备列表）
+cards: ["Redmi", "emulator-5554"]
+-- 点 Redmi 卡片（页面 366,75）→ 浮动小窗出画
+canvases: 镜像 canvas 976x2176，落位 x=541 y=20 w=347 h=773
+-- 在镜像画面点「USB 用于 → 取消」（页面 714,724；设备坐标 540,2193 → 编码 976x2176 → 页面）
+observe 前: Settings（com.android.settings，USB 用于/仅限充电/传输文件/传输照片/取消）
+observe 后: screen 1080x2400 · app: Home (com.miui.home) · portrait · focus [56]，可见节点 56 个
+  结论：点击下传生效，USB 弹窗关闭并回到 MIUI 桌面
+-- 任务记录页 /tasks：1203b-计时钟触控回归 8 步 12/03 09:04:30 18 秒 已完成（历史任务正常回显）
+-- API 页面 /api：服务地址 http://127.0.0.1:1989、/fram.skill、/api-docs.html、/api/openapi.json、常用调用渲染正常
+
+== [2026-12-04 09:08:09] 第 3 次重启（浏览器停在设备列表）==
+HTTP 200 {"ok":true}
+日志：[Device] adb server 已由并发请求启动（…服务可用）→ 密钥指纹不变
+      09:08:09 [StreamKeeper] 视频流底层连接结束，已清理保活租约 serial=10.0.0.30:5555
+12 s 后：adb devices 两台 device；/api/devices 两台 device（系统桌面 / Deskclock）
+重启后重新点开 Redmi 卡片 → 镜像 canvas 976x2176 再次出画（截图后未再重启）
+adbkey.pub 56d556f6…362a（sha256 前 16 位）18a33932a8f36e6217d1a71969f3c0f076915a93c890b32b（mtime 未变）
+今日日志中「ADB 服务已重启」= 3 条、「adb server 已由并发请求启动」= 2 条、「adb 主机密钥已变化」= 0 条
+
+== [2026-12-04 09:09:07 / 09:09:35] 打包路径 WebRTC（有镜像会话）==
+offer: {codec:h264, width:976, height:2176} fmtp profile-level-id=42e01f（payload 102）
+服务端：设备 SPS profile=64000a sps=20B pps=4B → 浏览器不接受设备 profile 64000a，SDP 声明 42e01f
+09:09:07 ice=connected conn=connected readyState=4 videoSize=976x2176 framesDecoded 6→30 packetsLost=0 canvas 非黑 92.8%
+09:09:35 同上（videoSize=976x2176 / framesDecoded 6→30 / 92.8%）
+DELETE /api/webrtc/session → 204；服务端 桥接结束 发送=50/55 丢弃=0
+
+== [2026-12-04 09:10~09:21] WebRTC 异常窗口（同一设备，多次连接 0 帧）==
+09:10:39 / 09:15:12 / 09:15:58 / 09:19:11 / 09:20:07 / 09:22:56 六次会话：
+  connected、DTLS connected，但观看端 getStats 无 inbound-rtp；
+  candidate-pair packetsReceived=4~10、bytesReceived≈1.2 KB（仅 STUN/RTCP）；
+  video.readyState=0；服务端 发送=21~81；全程无 [rtc] 已请求关键帧（RESET_VIDEO）
+期间排除项：Redmi screen_on=false 时 track 恒 muted（input keyevent 224 后 mWakefulness=Awake / mScreenState=ON，仍不复现出画）；
+            同时刻 WS /ws 投屏 305 帧/6 s，编码正常
+
+== [2026-12-04 09:22:56 vs 09:23:31] A/B 复现（已登记 issue #6）==
+09:22:56 无镜像会话（页面 0 个 canvas）：
+  [rtc] 会话已打开 codec=h264 976x2176 → 已生成 offer → 开始推流 首帧 pts=12138072849us → state=connected
+  观看端：conn=connected / readyState=0 / framesDecoded=0 / 无 inbound-rtp / 无 RESET_VIDEO
+  [webrtc] 桥接结束 发送=29 丢弃=0
+09:23:31 先点开 Redmi 镜像小窗（4 个 canvas）再连：
+  [rtc] 已请求关键帧（RESET_VIDEO）×3（09:23:31 / 09:23:37 / 09:23:42）
+  观看端：readyState=4 / videoSize=976x2176 / framesDecoded 34→56 / packetsReceived 568→592
+  [webrtc] 桥接结束 发送=64 丢弃=0
+09:26 再次复核（设备已唤醒并 stayon）：framesDecoded=11 / readyState=4，画面为 Redmi 桌面（截图 07）
+issue: https://github.com/liuzhuogood/Farm/issues/6
+
+== [2026-12-04 09:27] 其余对外入口 ==
+/fram.skill              [200] text/html
+/api-docs.html           [200] text/html
+/api/openapi.json        [200] application/json
+/api/automation/devices  [200] text/plain
+
+== [2026-12-04 09:28] 收尾 ==
+Redmi: svc power stayon false → stay_on_while_plugged_in=0；screen_off_timeout=60000（未改动，与测试前一致）
+模拟器: 未改动
+桌面端: /Applications/Farm.app v2026.11.25 继续运行（pid 38724 / 38766，端口 1989）
+Chrome 调试实例: 独立 --user-data-dir=/tmp/chrome-farm-test-2026-12-04，端口 9224，未影响用户浏览器

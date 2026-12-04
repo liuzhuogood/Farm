@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-04</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-04 · main <code>53b71e0</code> · 目标机 Mac mini（macOS 26.7.1 · arm64 · Apple M4）· Chrome 158.0.8127.88</p>
+  <p><span class="badge">正式版 v2026.11.25 替换安装通过</span><span class="badge">ADB 重启不再掉授权</span><span class="badge warn">WebRTC 无镜像会话不出画 · #6</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.11.25</strong><small>macos-arm64-gui.dmg · SHA-256 与 Release digest 一致（970d274c…3819d）</small></div>
+    <div class="metric"><small>ADB 主机密钥</small><strong>56d556f6…362a（sha256 前 16 位）</strong><small>启动/重启各打印一次 · 全程 mtime 与内容未变 · 已变化告警 0 次</small></div>
+    <div class="metric"><small>重启 ADB 服务</small><strong>4 场景全成功</strong><small>单次 0.58 s / 并发 3.07 s + 6.15 s / 客户端中断仍完成 / 列表页重启</small></div>
+    <div class="metric"><small>设备授权</small><strong>2/2 始终 device</strong><small>网络设备约 17 s 自动重连 · 无重新授权弹窗</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>变更范围</h2>
+  <ul>
+    <li>相对 12-03 09:12 上次 Mac mini 测试，<code>main</code> 只有 3 个提交，功能性变动仅 <code>51d5081</code><strong>fix(设备)：ADB 重启后全部设备失授权并加固重启流程</strong>（新增 <code>internal/device/adbidentity.go</code> 密钥指纹、<code>RestartADB</code> 等端口释放 + 重试一次 + 与 2 秒轮询互斥 + <code>context.WithoutCancel</code>、启动/重启打印密钥指纹、compose <code>init: true</code>）。</li>
+    <li>发布侧：<code>v2026.11.25-beta.1</code> 之后新增 <code>beta.2</code>（12-03 22:58）与正式版 <code>v2026.11.25</code>（12-03 23:14），本次安装正式版。</li>
+    <li>因此本轮以「ADB 重启加固」为主实测项，其余做打包路径回归；WebRTC 通道额外做了 A/B 对照。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 摘要核验与替换安装、桌面端启动、<code>/api/version/health</code>、<code>/api/desktop/config</code>、PoC 路由默认 <code>404</code>、两台设备发现、WS H.264 投屏（模拟器 460×1024 / 268 帧，Redmi 976×2176 / 305 帧）、<code>latest-frame</code> 均 <code>200 image/png</code>、原生窗口与浏览器设备列表、浮动小窗出画、镜像点击下传（关闭设备端 USB 弹窗 → MIUI 桌面）、任务记录页、API 页与 <code>/fram.skill</code>/<code>/api-docs.html</code>/<code>/api/openapi.json</code>/<code>/api/automation/devices</code>、<code>go test ./internal/device/</code>。</td></tr>
+    <tr><th>新能力实测</th><td>启动打印 <code>adb 主机密钥 … 56d556f6…362a（sha256 前 16 位）</code>，与 <code>~/.android/adbkey.pub</code> 实际摘要一致；4 种重启场景（单次、并发 2 次、客户端 100 ms 断开、浏览器停留在设备列表时重启）全部返回 200 或明确成功路径，<code>adbkey</code> mtime/内容全程未变，两台设备始终 <code>device</code>，今日「adb 主机密钥已变化」告警 0 次；缺失密钥的独立实例正确打印「下一次启动会新建密钥，已授权设备需重新授权」。</td></tr>
+    <tr><th>不通过</th><td><span class="fail">WebRTC 观看端单独连接（无镜像会话）时 connected 但零 RTP</span>，已登记 <a href="https://github.com/liuzhuogood/Farm/issues/6">#6</a>：<code>getStats()</code> 无 <code>inbound-rtp</code>、<code>candidate-pair.bytesReceived≈1.2 KB</code>（仅 STUN/RTCP）、<code>readyState=0</code>，服务端 <code>发送=29</code> 且无 <code>RESET_VIDEO</code>；先点开镜像小窗后立刻 <code>framesDecoded 34→56</code>。</td></tr>
+    <tr><th>观察项</th><td>4 次重启中 3 次走「并发请求已启动」分支（遥测 <code>adb -s … shell</code> 在空档期自动拉起 server），结果正确、仅日志文案与直觉不符；重启 ADB 会结束已有投屏会话并让卡片回落「已锁定」占位，重新点开即恢复；设备 <code>screen_on=false</code> 时 WebRTC 有轨无帧，唤醒后恢复。</td></tr>
+    <tr><th>未覆盖</th><td>应用内更新、S5 Docker 实例的长时间连续重启观察、Windows Media Foundation 解码路径、长稳与多设备群控；工作区未提交的 <code>links.rs</code>/<code>FloatingPlayer.vue</code> 不在包内。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>密钥指纹</th><td><code>[Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub 56d556f6…362a（sha256 前 16 位）</code>，文件摘要 <code>56d556f62ea3362a18a3…90b32b</code>（721 B，2025-03-27 起未变）</td></tr>
+    <tr><th>重启计时</th><td>单次 <code>200 / 0.581 s</code>；并发两次 <code>200 / 3.075 s</code> 与 <code>200 / 6.146 s</code>（串行化）；客户端 <code>--max-time 0.1</code> 断开（rc=28）后服务端仍完成重启，5037 保持 LISTEN</td></tr>
+    <tr><th>设备侧</th><td>重启后 <code>adb devices</code> 与 <code>/api/devices</code> 两台均 <code>device</code>（Redmi 系网络 ADB，约 17 s 自动重连），无「未授权」状态、无重新授权弹窗</td></tr>
+    <tr><th>单测</th><td><code>go test ./internal/device/</code> → <code>ok farm/internal/device 10.024s</code>（含 <code>TestRestartADBRetriesStartServerAfterPortFlap</code>、<code>TestRestartADBSucceedsWhenConcurrentRequestStartedServer</code>、<code>TestADBKeyIdentityReportsMissingKey</code>）</td></tr>
+    <tr><th>WS 通道</th><td><code>{"codec":"h264","width":976,"height":2176,"audio_codec":"aac"}</code> 6 s 305 个二进制帧 + 5 文本帧；模拟器 <code>460×1024</code> 268 帧</td></tr>
+    <tr><th>WebRTC（正常态）</th><td>offer <code>profile-level-id=42e01f</code>（日志：设备 SPS <code>64000a</code> → 浏览器不接受，SDP 声明 42e01f）；<code>readyState=4</code>、<code>976×2176</code>、<code>framesDecoded 6→30→56</code>、<code>packetsLost=0</code>、canvas 非黑 92.8%</td></tr>
+    <tr><th>UI 点击下传</th><td>镜像页面点「USB 用于 → 取消」（页面 714,724）：<code>observe</code> 从 <code>Settings (com.android.settings)</code> 变 <code>Home (com.miui.home)</code>，可见节点 56 个</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="macmini_01-native-app.png"><img src="macmini_01-native-app.png" alt="Farm 原生窗口"></a><figcaption>替换安装 v2026.11.25 后原生窗口：Redmi 与模拟器两张设备卡片在线，遥测与底部操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_02-ui-home.png"><img src="macmini_02-ui-home.png" alt="浏览器设备列表"></a><figcaption>Chrome 打开本机 1989 服务：设备列表渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_03-ui-float-redmi.png"><img src="macmini_03-ui-float-redmi.png" alt="浮动小窗出画"></a><figcaption>点开 Redmi 卡片：浮动小窗出画（镜像 976×2176）。</figcaption></figure>
+    <figure class="shot"><a href="macmini_04-ui-float-tap.png"><img src="macmini_04-ui-float-tap.png" alt="镜像点击后回到桌面"></a><figcaption>在镜像画面点「取消」后：USB 权限框关闭、设备回到 MIUI 桌面，点击下传有效。</figcaption></figure>
+    <figure class="shot"><a href="macmini_05-ui-tasks.png"><img src="macmini_05-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页渲染正常，历史任务如实回显。</figcaption></figure>
+    <figure class="shot"><a href="macmini_06-ui-api.png"><img src="macmini_06-ui-api.png" alt="API 页面"></a><figcaption>API 页面：服务地址、接口契约与常用调用渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_07-webrtc-package-redmi.png"><img src="macmini_07-webrtc-package-redmi.png" alt="打包路径 WebRTC 出画"></a><figcaption>打包 v2026.11.25 WebRTC 出画：左下角注入的 video 为 Redmi 实时画面（976×2176，徽标 <code>connected / framesDecoded=11 / readyState=4</code>）。</figcaption></figure>
+    <figure class="shot"><a href="macmini_08-adb-restart-online.png"><img src="macmini_08-adb-restart-online.png" alt="重启 ADB 后设备仍在线"></a><figcaption>点「重启 ADB 服务」（<code>POST /api/adb/restart</code>）后设备列表：两台仍在线，无「未授权」。</figcaption></figure>
+    <figure class="shot"><a href="macmini_09-native-after-adb-restart.png"><img src="macmini_09-native-after-adb-restart.png" alt="重启 ADB 后原生窗口"></a><figcaption>重启 ADB 后原生窗口：卡片仍在、绿点在线。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>问题与后续</h2>
+  <ul>
+    <li><a href="https://github.com/liuzhuogood/Farm/issues/6">#6 投屏：WebRTC 观看端单独连接时 connected 但零 RTP，需先有镜像会话才出画</a>（含脱敏截图与日志、A/B 时间线）。</li>
+    <li>本轮新增两条避坑规则（<code>docs/测试避坑指南.md</code>）：WebRTC 排查先看 <code>getStats()</code> 有无 <code>inbound-rtp</code>；CDP 里不要 <code>await video.play()</code>。</li>
+    <li>详细步骤与日志见 <a href="macmini_steps.md">macmini_steps.md</a>、<a href="macmini_logs.txt">macmini_logs.txt</a>。</li>
+  </ul>
+</section>
+</main></body></html>
