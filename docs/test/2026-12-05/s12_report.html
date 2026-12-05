@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-05</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#fdeceb;color:var(--fail);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.shot{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}pre{background:#0f172a;color:#e6edf7;padding:14px;border-radius:12px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}th{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-05 10:01–10:05 · main <code>37cb458</code> · 正式版 v2026.12.4 替换安装后复测</p>
+  <p><span class="badge">S12 / 安装成功但无法启动 · 不通过（#4 第 9 次复现）</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.12.4</strong><small>macOS amd64 DMG，SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>测试设备</small><strong>S12 · Mac Intel</strong><small>macOS 11.7.6 (20G1231) · x86_64</small></div>
+    <div class="metric"><small>包内最低系统</small><strong>macOS 12.0</strong><small><code>farm</code> 侧 minos，与 <code>Info.plist</code> 的 10.13 冲突</small></div>
+    <div class="metric"><small>启动结果</small><strong>dyld 崩溃 + GUI panic</strong><small><code>cli_exit=134</code>，健康检查 <code>http=000</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>本轮变动</h2>
+  <ul>
+    <li>上次 S12 测试基线 <code>f5c00f6</code>（12-04），此后 <code>main</code> 新增 5 个提交：<code>2ea62e4</code>（局域网 ADB 转换开关 + WebRTC 媒体端口固定 <code>50000-50099</code>，<strong>唯一功能改动</strong>）、<code>7ae500c</code> / <code>f7f6c9d</code>（v2026.12.4 版本号同步与发布登记）、<code>7baa9fc</code> / <code>37cb458</code>（windows11 / macmini 测试记录）。</li>
+    <li>发布页新增正式版 <code>v2026.12.4</code>（12-04 16:05Z），<code>releases/latest</code> 已指向它；本轮安装包由 <code>v2026.11.25</code> 换为 <code>v2026.12.4</code>。</li>
+    <li><code>2ea62e4</code> 未改动 macOS 部署目标；<code>go.mod</code> 仍为 <code>go 1.25.5</code>，CI 用 <code>go-version-file: go.mod</code> 构建，因此包内 <code>farm</code> 的 <code>minos</code> 保持 12.0。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>环节</th><th>结果</th></tr>
+    <tr><td>下载 + <code>shasum -a 256</code>（开发机与设备两侧）</td><td>均与 Release digest <code>a9803d3b…28dc3d4</code> 一致（22,707,648 字节）</td></tr>
+    <tr><td>固定挂载点挂载 → 替换安装 <code>/Applications/Farm.app</code></td><td>通过；bundle <code>2026.12.4</code>，<code>LSMinimumSystemVersion=10.13</code>，adhoc，<code>spctl</code> rejected</td></tr>
+    <tr><td><code>open -a Farm.app</code> 后 12s</td><td>无进程、无端口、健康检查 <code>http=000</code>、未生成 <code>desktop-endpoint.json</code></td></tr>
+    <tr><td>崩溃报告 ×2（10:02:20）</td><td><code>farm</code>：DYLD Symbol missing（<code>_SecTrustCopyCertificateChain</code>）；<code>farm-gui</code>：SIGABRT，<code>tao … did_finish_launching</code> panic</td></tr>
+    <tr><td>CLI <code>farm --no-gui</code></td><td>同一 dyld 错误，<code>cli_exit=134</code></td></tr>
+    <tr><td><code>otool</code> 最低系统</td><td><code>farm</code>：<code>minos 12.0</code>；<code>farm-gui</code>：<code>10.13</code></td></tr>
+    <tr><td>局域网 ADB 开关（<code>2ea62e4</code>）/ 固定媒体端口 / 设备发现 / 投屏 / 触控 / 依赖管理 / 应用内更新</td><td>App 无法启动，全部未验证</td></tr>
+  </table>
+  <p class="muted">验收：<strong>不通过</strong>——第 9 次复现，与 11-27 以来各轮根因一致，仅安装包版本、崩溃时间戳不同。</p>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+<pre>Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+farm     : LC_BUILD_VERSION      minos 12.0   sdk 12.0
+farm-gui : LC_VERSION_MIN_MACOSX version 10.13 sdk 15.5
+Info.plist: 2026.12.4 / LSMinimumSystemVersion 10.13
+
+open -a /Applications/Farm.app 后 12s → 无进程 · 无监听端口 · http=000 · 无 endpoint json
+farm --no-gui → cli_exit=134</pre>
+</section>
+
+<section class="card">
+  <h2>截图</h2>
+  <figure class="shot"><img src="s12-evidence.png" alt="S12 验收取证">
+    <figcaption>验收结论取证：设备与系统版本、安装包摘要校验、替换安装结果、启动后状态与根因。</figcaption></figure>
+  <figure class="shot"><img src="s12-crash-log.png" alt="S12 崩溃摘要取证">
+    <figcaption>崩溃摘要取证：两份崩溃报告关键行、CLI 对照退出码与 <code>otool</code> 最低系统不一致。</figcaption></figure>
+</section>
+
+<section class="card">
+  <h2>结论</h2>
+  <ul>
+    <li>根因未变：<code>Info.plist</code> 声明 10.13，随包 Go 侧二进制 <code>minos 12.0</code>（<code>go 1.25.5</code> 决定的 darwin 部署目标），正式版仍未修复。</li>
+    <li>已按工作流在 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 追加第 9 次复测说明，待修复后的新包复测回填。</li>
+    <li>建议在 CI 增加 <code>farm</code> 二进制 <code>minos</code> 与 <code>LSMinimumSystemVersion</code> 的一致性校验，构建阶段拦截。</li>
+  </ul>
+  <p class="muted">文件：<code>s12_steps.md</code> · <code>s12-logs.txt</code> · <code>s12-evidence.png</code> · <code>s12-crash-log.png</code></p>
+</section>
+</main></body></html>

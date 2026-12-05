@@ -1,0 +1,102 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+MacBookPro11,3
+2026-12-05 10:01:45 CST
+liuzhuo
+### 磁盘
+/dev/disk1s5s1  113Gi   19Gi   24Gi    45%  553797 1180977963    0%   /
+### 安装前版本
+2026.11.25
+### 现有进程
+（无 Farm 进程）
+### 端口
+（无 Farm 监听）
+
+### 代码与发布基线
+main=origin/main=37cb458（2026-12-05 10:00 前拉取，工作区既有两处无关改动未提交）
+上次 S12 测试基线 f5c00f6（2026-12-04），之后新增 5 个提交：
+  2ea62e4 feat(ADB@局域网)：新增局域网 ADB 转换开关并固定 WebRTC 媒体端口（唯一功能改动）
+  7ae500c / f7f6c9d 发布 v2026.12.4（版本号同步 + 发布登记）
+  7baa9fc / 37cb458 windows11、macmini 测试记录
+Release：v2026.12.4（latest，2026-12-04T16:05:01Z）
+go.mod：go 1.25.5（release.yml / macos-dmg.yml 均用 go-version-file）
+
+### 下载与摘要
+在开发机下载后 scp 至 S12，两侧分别复核：
+-rw-r--r--  1 <user>  wheel  22707648 12  5 10:01 farm-v2026.12.4-macos-amd64-gui.dmg
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+Release digest: sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  → 一致
+
+### 挂载与替换安装
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1205/mnt
+attach_rc=0
+mount_ok（挂载点内确认 Farm.app）
+copy_rc=0
+"disk2" ejected.
+detach_rc=0
+
+### 安装后
+2026.12.4            （CFBundleShortVersionString）
+10.13                （LSMinimumSystemVersion）
+      cmd LC_BUILD_VERSION
+ platform 1
+    minos 12.0       （farm）
+      cmd LC_VERSION_MIN_MACOSX
+  version 10.13      （farm-gui）
+      sdk 15.5
+Executable=/Applications/Farm.app/Contents/MacOS/farm-gui
+CodeDirectory v=20500 size=142353 flags=0x10002(adhoc,runtime)
+/Applications/Farm.app: rejected   （adhoc 签名，spctl 判定与既往一致）
+
+### 启动与健康检查
+caffeinate -u -t 3; open -a /Applications/Farm.app
+open_rc=0
+12s 后：
+### 进程
+（无 Farm 进程）
+### 端口
+（无监听）
+### health
+http=000
+### Application Support
+desktop.log / desktop-gui.log 有新写入（10:02），未生成 desktop-endpoint.json
+### 新崩溃报告
+farm-gui_2026-12-05-100220_<host>.crash
+farm_2026-12-05-100220_<host>.crash
+
+### 崩溃报告摘要
+farm（10:02:20）
+Crashed Thread:        0
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+farm-gui（10:02:20）
+Exception Type:        EXC_CRASH (SIGABRT)
+  4   com.farm.desktop   std::panicking::rust_panic_with_hook
+  5   com.farm.desktop   std::panicking::begin_panic_handler
+  8   com.farm.desktop   core::panicking::panic_nounwind_fmt
+ 10   com.farm.desktop   core::panicking::panic_cannot_unwind
+ 11   com.farm.desktop   tao::platform_impl::platform::app_delegate::did_finish_launching + 401
+
+### CLI 对照
+$ /Applications/Farm.app/Contents/MacOS/farm --no-gui
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+cli_exit=134
+
+### 系统对话框
+CoreServicesUIAgent 在运行（pid 368），System Events 按名称查询 Farm 进程报 -1728（无 Farm 进程可查），本轮未在截图中确认到「Farm 的问题报告」对话框。
+
+### 取证方式
+开发机写两大字号 HTML → scp 至 S12 → Chrome 打开 → `sudo launchctl asuser 502 sudo -u <user> /usr/sbin/screencapture -x <png>`（rc=0）。
+SSH 会话内 `osascript` 查 Finder / System Events 均被 TCC 拒绝（-1743 / -1728），拿不到桌面分辨率与窗口列表。
