@@ -1,0 +1,162 @@
+# Mac mini 测试日志 · 2026-12-05 · Farm v2026.12.4
+
+## 1. 桌面端 desktop.log（09:02 安装替换后启动 → 09:10 回归）
+```
+2026/12/05 09:02:21 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/05 09:02:21 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 09:02:21 模板存储目录: data/templates
+2026/12/05 09:02:21 adb 路径: @farm/adb
+2026/12/05 09:02:21 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/05 09:02:54 [Device] ADB 服务已重启
+2026/12/05 09:02:54 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/05 09:03:10 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 09:03:40 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/05 09:03:40 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/05 09:03:40 模板存储目录: data/templates
+2026/12/05 09:03:40 adb 路径: @farm/adb
+2026/12/05 09:03:40 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/05 09:04:38 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 09:05:19 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/05 09:05:56 [ws] 客户端连接 serial=emulator-5554
+2026/12/05 09:05:57 [scrcpy:emulator-5554] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/05 09:05:57 [scrcpy:emulator-5554] startSession 就绪耗时=664ms skippedPush=true size=920x2048
+2026/12/05 09:05:57 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/05 09:05:57 [VisionFrames] 首帧上传 serial=emulator-5554 920x2048
+2026/12/05 09:06:49 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+2026/12/05 09:06:49 [webrtc] 设备 SPS serial=emulator-5554 profile=42c02a sps=19B pps=6B
+2026/12/05 09:06:49 [webrtc] 已生成 offer serial=emulator-5554 id=emulator-5554-1796432809653290000 920x2048
+2026/12/05 09:06:49 [webrtc] 协商完成 serial=emulator-5554 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/05 09:06:49 [webrtc] 已开始推流 id=emulator-5554-1796432809653290000
+2026/12/05 09:06:49 [webrtc] 开始推流 serial=emulator-5554 id=emulator-5554-1796432809653290000 首帧 pts=259411498846us
+2026/12/05 09:06:49 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796432809653290000 state=connecting
+2026/12/05 09:06:49 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796432809653290000 state=connected
+2026/12/05 09:07:01 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:09 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:13 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:17 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:21 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:25 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:29 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:34 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/05 09:07:36 [ws] 会话结束 serial=emulator-5554
+2026/12/05 09:07:36 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796432809653290000 state=closed
+2026/12/05 09:08:39 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/05 09:08:47 [rtc] 会话已关闭 serial=emulator-5554 dropped=0
+2026/12/05 09:08:47 [webrtc] 桥接结束 serial=emulator-5554 id=emulator-5554-1796432809653290000 发送=171 丢弃=0
+2026/12/05 09:09:25 [ws] 客户端连接 serial=emulator-5554
+2026/12/05 09:09:25 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/05 09:09:46 [ws] shared control ended serial=emulator-5554: EOF
+2026/12/05 09:09:46 [ws] shared video ended serial=emulator-5554: EOF
+2026/12/05 09:09:46 [ws] shared audio ended serial=emulator-5554: EOF
+2026/12/05 09:09:46 [ws] control reader ended serial=emulator-5554: read tcp 127.0.0.1:1989->127.0.0.1:53221: use of closed network connection
+2026/12/05 09:09:46 [ws] 会话结束 serial=emulator-5554
+2026/12/05 09:09:46 [scrcpy:emulator-5554] server 进程退出: signal: killed
+2026/12/05 09:09:46 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/05 09:09:47 [ws] 客户端连接 serial=emulator-5554
+2026/12/05 09:09:49 [scrcpy:emulator-5554] startSession 就绪耗时=2.324s skippedPush=true size=920x2048
+2026/12/05 09:09:49 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/05 09:11:56 [ws] 会话结束 serial=emulator-5554
+2026/12/05 09:12:02 [ws] 客户端连接 serial=emulator-5554
+2026/12/05 09:12:02 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/05 09:12:08 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+```
+
+## 2. WebRTC 观看端统计与媒体端口（rtc_evidence.txt）
+```
+poll {'status': 'answered', 'frames': 0, 'w': 0, 'h': 0, 'ice': 'connected', 'videoEl': {'rs': 0, 'w': 0, 'h': 0, 't': 0}, 'nonBlack': 0, 'pairBytes': 0}
+poll {'status': 'answered', 'frames': 0, 'w': 0, 'h': 0, 'ice': 'connected', 'videoEl': {'rs': 0, 'w': 0, 'h': 0, 't': 0}, 'nonBlack': 0, 'pairBytes': 0}
+poll {'status': 'answered', 'frames': 0, 'w': 0, 'h': 0, 'ice': 'connected', 'videoEl': {'rs': 0, 'w': 0, 'h': 0, 't': 0}, 'nonBlack': 0, 'pairBytes': 0}
+poll {'status': 'answered', 'frames': 0, 'w': 0, 'h': 0, 'ice': 'connected', 'videoEl': {'rs': 0, 'w': 0, 'h': 0, 't': 0}, 'nonBlack': 0, 'pairBytes': 0}
+poll {'status': 'answered', 'frames': 11, 'w': 920, 'h': 2048, 'ice': 'connected', 'videoEl': {'rs': 4, 'w': 920, 'h': 2048, 't': 2.14}, 'nonBlack': 100, 'pairBytes': 0}
+poll {'status': 'answered', 'frames': 25, 'w': 920, 'h': 2048, 'ice': 'connected', 'videoEl': {'rs': 4, 'w': 920, 'h': 2048, 't': 6.14}, 'nonBlack': 100, 'pairBytes': 0}
+FINAL_STATS {"status": "answered", "frames": 25, "bytes": 204687, "w": 920, "h": 2048, "ice": "connected", "candidates": [], "id": "emulator-5554-1796433128614052000", "video": "920x2048", "codec": "h264", "localCandidates": 2, "answerStatus": 200, "pairBytes": 0, "videoEl": {"rs": 4, "w": 920, "h": 2048, "t": 6.14}, "nonBlack": 100}
+LSOF_UDP pid=98572
+...
+FINAL_STATS {"status": "answered", "frames": 25, "bytes": 204687, "w": 920, "h": 2048, "ice": "connected", "candidates": [], "id": "emulator-5554-1796433128614052000", "video": "920x2048", "codec": "h264", "localCandidates": 2, "answerStatus": 200, "pairBytes": 0, "videoEl": {"rs": 4, "w": 920, "h": 2048, "t": 6.14}, "nonBlack": 100}
+UDP_PORTS ['50005', '50007', '50012', '50039', '50040', '50041', '50044', '50048', '50050', '50052', '50055', '50056', '50084', '50093', '50094', '50095', '50096', '50098', '5353', '54960', '56645']
+```
+
+## 3. 服务端 UDP 端口（lsof -nP -iUDP -a -p 98572，媒体端口段 50000-50099）
+```
+farm    98572 liuzhuo   34u  IPv4 0xc9da13df0c9a229f      0t0  UDP *:5353
+farm    98572 liuzhuo   38u  IPv6 0x791c6c230e90511a      0t0  UDP [fe80:7::1416:c090:8901:d0b1]:50096
+farm    98572 liuzhuo   40u  IPv6 0x558a1ccee61a7365      0t0  UDP [fd00:ab:cd:0:8d2:ce6b:25e7:aff7]:50048
+farm    98572 liuzhuo   41u  IPv4 0xb9430fdf3e302bdd      0t0  UDP 10.0.0.11:50012
+farm    98572 liuzhuo   43u  IPv6 0x881d659e0923f9d9      0t0  UDP [240e:384:42d:9b10:cd5:825f:194f:2ef0]:50093
+farm    98572 liuzhuo   44u  IPv6 0x1bee5abb11a5e52c      0t0  UDP [240e:384:42d:9b10:5521:7b52:bbee:6d86]:50055
+farm    98572 liuzhuo   45u  IPv6 0x3a874b0f8610594a      0t0  UDP [240e:384:42d:9b10::1f8]:50005
+farm    98572 liuzhuo   46u  IPv6 0x3a90f07a5c77fd01      0t0  UDP [fe80:f::1c84:f94a:c72:a625]:50007
+farm    98572 liuzhuo   47u  IPv6 0x1a7d70beae2afaf3      0t0  UDP [fd00:ab:cd:0:cd6:b01c:9b06:ef96]:50040
+farm    98572 liuzhuo   48u  IPv4 0x9f466eff351853f0      0t0  UDP 10.0.0.201:50044
+farm    98572 liuzhuo   49u  IPv6 0x359e54f5e0240c95      0t0  UDP [240e:384:42d:9b10:c19:15c7:6bd9:c724]:50039
+farm    98572 liuzhuo   50u  IPv6 0xd68a29e6dce3d9f5      0t0  UDP [240e:384:42d:9b10:e1c4:a147:570:8640]:50056
+farm    98572 liuzhuo   51u  IPv6 0x792028e784eb2611      0t0  UDP [240e:384:42d:9b10::90e]:50098
+farm    98572 liuzhuo   52u  IPv6 0x1933e909abc418ea      0t0  UDP [fe80:11::a471:8fff:fe52:3281]:50094
+farm    98572 liuzhuo   53u  IPv6 0xa01461e551b6f716      0t0  UDP [fe80:12::a471:8fff:fe52:3281]:50095
+farm    98572 liuzhuo   54u  IPv6 0xbcc544b8b5f55639      0t0  UDP [fe80:13::52f7:7357:6a45:21f]:50050
+farm    98572 liuzhuo   55u  IPv6 0xd8e12c2b4e890684      0t0  UDP [fe80:14::61a4:99ca:8125:48dc]:50084
+farm    98572 liuzhuo   56u  IPv6 0x1ebf80702c732f04      0t0  UDP [fe80:15::cb66:5ac8:1822:9b38]:50052
+farm    98572 liuzhuo   57u  IPv6 0xdb1ad1e1f15d2a51      0t0  UDP [fe80:16::ce81:b1c:bd2c:69e]:50048
+farm    98572 liuzhuo   58u  IPv6 0x7d532a751b476cb8      0t0  UDP [fe80:17::f7d9:9d53:6927:7ce1]:50040
+farm    98572 liuzhuo   59u  IPv6 0xa90ff5f9d316600b      0t0  UDP [fe80:18::f87a:b847:bceb:ef44]:50052
+farm    98572 liuzhuo   60u  IPv6 0xf98e245232458ed8      0t0  UDP [fe80:19::2aeb:6119:2c08:766a]:50041
+
+媒体端口段内 socket 数 = 21，全部落在 50000-50099
+段外 socket（mDNS 5353 / 其它 UDP）:
+farm    98572 liuzhuo   34u  IPv4 0xc9da13df0c9a229f      0t0  UDP *:5353
+farm    98572 liuzhuo   35u  IPv6 0xb1c383c60d826bee      0t0  UDP *:5353
+farm    98572 liuzhuo   36u  IPv4 0xc2f7a608fc363a25      0t0  UDP *:54960
+farm    98572 liuzhuo   37u  IPv6 0x2b2e0e1e013eee3e      0t0  UDP *:56645
+```
+
+## 4. 环境与接口证据（env_evidence.txt）
+```
+== 环境 ==
+host: ipv6.mini.5slive.com
+macOS: 26.7.1  arch: arm64  cpu: Apple M4
+Chrome: Google Chrome 158.0.8127.91 
+
+== adb devices -l ==
+List of devices attached
+10.0.0.30:5555         device product:atom model:M2004J7AC device:atom transport_id:2
+emulator-5554          device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a transport_id:1
+
+
+== 安装包 ==
+asset: farm-v2026.12.4-macos-arm64-gui.dmg  size=21159007
+sha256: cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d
+failed to run git: fatal: not a git repository (or any of the parent directories): .git
+
+release digest: 
+bundle: 2026.12.4
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+
+== 接口 ==
+GET /api/version/health -> {"version":"v2026.12.4"}
+GET /api/adb/lan -> {"enabled":false,"port":5555}
+PUT /api/adb/lan {"enabled":true} -> {"enabled":true,"port":5555}
+PUT /api/adb/lan {"enabled":false} -> {"enabled":false,"port":5555}
+PUT {} -> 400 enabled 必须为布尔值
+PUT {"enabled":"yes"} -> 400
+PUT 未知字段 -> 400
+GET /api/devices -> [('10.0.0.30:5555', 'device'), ('emulator-5554', 'device')]
+
+== 持久化（sqlite system_configs）==
+lan_adb|{"enabled":false}
+
+== 页面/接口状态码 ==
+/                            200
+/tasks                       200
+/api                         200
+/api/openapi.json            200
+/api-docs.html               200
+/fram.skill                  200
+/api/automation/devices      200
+/api/webrtc/poc              404
+
+== go test ==
+ok  	farm/internal/lanadb	(cached)
+ok  	farm/internal/device	(cached)
+ok  	farm/internal/devicertc	(cached)
+```

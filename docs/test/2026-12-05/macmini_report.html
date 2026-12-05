@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-05</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-05 · main <code>7baa9fc</code> · 目标机 Mac mini（macOS 26.7.1 · arm64 · Apple M4）· Chrome 158.0.8127.91</p>
+  <p><span class="badge">正式版 v2026.12.4 替换安装通过</span><span class="badge">局域网 ADB 开关接口/持久化/UI 通过</span><span class="badge">WebRTC 媒体端口固定 50000-50099 通过</span><span class="badge warn">USB 转换链路本机无 USB 设备未实测</span></p>
+  <div class="grid">
+    <div class="metric"><small>安装包</small><strong>v2026.12.4</strong><small>macos-arm64-gui.dmg · SHA-256 与 Release digest 一致（cb7780fa…a2e6d）</small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>接口 + 持久化 + UI 双向</strong><small>GET/PUT 正常、非法参数 400、重启后仍为 true、sqlite <code>lan_adb</code> 落库</small></div>
+    <div class="metric"><small>WebRTC 媒体端口</small><strong>18/18 socket 在 50000-50099</strong><small>段外只有 mDNS 5353 与两个非媒体 UDP socket</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>920×2048 · 非黑 100%</strong><small>framesDecoded 0→11→25（另一轮 65）· 桥接结束 发送=171 丢弃=0</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>变更范围</h2>
+  <ul>
+    <li>相对 12-04 09:30 上次 Mac mini 测试，<code>main</code> 有 5 个提交，功能性变动仅 <code>2ea62e4</code>：<strong>feat(ADB@局域网) 新增「局域网 ADB 转换」开关（<code>GET/PUT /api/adb/lan</code>，USB 在线设备每轮刷新执行一次 <code>adb tcpip 5555</code>）并固定 WebRTC 媒体 UDP 端口 <code>50000-50099</code></strong>，另加 <code>scripts/deploy/docker-compose.yml</code>。</li>
+    <li>其余 4 个提交为 S12 测试记录、版本号同步、发布登记与 Windows 11 测试记录，都是文档。</li>
+    <li>发布侧：正式版 <code>v2026.12.4</code> 已是 <code>releases/latest</code>，本次装该包。</li>
+    <li>本轮重点：这两项新能力的打包路径行为；其余（设备发现、WS 投屏、任务记录、API 页、ADB 重启）做回归。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>DMG 摘要核验与替换安装（Bundle <code>2026.12.4</code>）、桌面端启动、<code>/api/version/health</code>、两台设备发现、WS H.264 投屏（模拟器 920×2048，画面 3 s 内像素变化）、WebRTC 出画、原生窗口与浏览器设备列表、任务记录页、API 页、<code>/fram.skill</code>/<code>/api-docs.html</code>/<code>/api/openapi.json</code>/<code>/api/automation/devices</code> 均 200、<code>POST /api/adb/restart</code> 后 96 s 内两台设备全程 <code>device</code>。</td></tr>
+    <tr><th>新能力 · 局域网 ADB 转换</th><td><code>GET /api/adb/lan</code> 默认 <code>{"enabled":false,"port":5555}</code>；<code>PUT</code> 双向切换后接口与日志（<code>[LanADB] 局域网 ADB 转换已设为 true/false</code>）同步；<code>PUT {}</code>、<code>PUT {"enabled":"yes"}</code>、未知字段均 400；开启后重启桌面端仍为 <code>true</code>，<code>system_configs</code> 中 <code>lan_adb</code> 落库；设置页开关点击与接口状态双向一致（截图 02/03）。</td></tr>
+    <tr><th>新能力 · 固定媒体端口</th><td>建立 WebRTC 会话后 <code>lsof -nP -iUDP -a -p &lt;pid&gt;</code> 的 18 个 ICE 媒体 socket 全部落在 <code>50000-50099</code>（50005/50012/50039…50098），验证按段放行入站 UDP 的部署约定可用；启动日志同时打印 <code>媒体 UDP 50000-50099</code>。</td></tr>
+    <tr><th>不通过</th><td><span class="pass">无</span>（本轮未发现新缺陷，无新增 issue）。</td></tr>
+    <tr><th>观察项</th><td>① WebRTC <code>answer</code> 后前 16~20 s <code>framesDecoded=0</code>、服务端连续 <code>RESET_VIDEO</code>（首轮 8 次）才出首帧，判读时不要以「刚连上 10 s 零帧」当作出画失败；② 替换安装后 <code>/api/adb/restart</code> 会让本机 adb server 进入「<code>nc</code> 通但 <code>adb connect</code> 报 No route to host」状态，<code>adb kill-server &amp;&amp; adb start-server</code> 后恢复，属本机 adb 状态问题，非 Farm 缺陷（已写入避坑指南）；③ 模拟器在 <code>adb devices -l</code> 中无 <code>usb:</code> 字段，不会被转换，这正是「开启开关后 0 次转换」的原因。</td></tr>
+    <tr><th>未覆盖</th><td>USB 设备插入 → <code>tcpip 5555</code> → 拔插重转 → 失败 30 s 冷却 的完整链路（本机无 USB 通道设备，由 S5 真机实测与 <code>go test ./internal/device/</code> 覆盖）、多并发观看端的端口容量、应用内更新、S5 Docker 实例、Windows 解码路径；工作区未提交的 <code>links.rs</code>/<code>FloatingPlayer.vue</code> 不在包内。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>安装包</th><td><code>farm-v2026.12.4-macos-arm64-gui.dmg</code> 21,159,007 B · SHA-256 <code>cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d</code>，与 Release digest 一致；Bundle <code>2026.12.4</code>，<code>farm-gui</code> sha256 <code>07a93d9d…39e91</code>、<code>farm</code> sha256 <code>a1817bd7…56242</code></td></tr>
+    <tr><th>接口</th><td><code>GET /api/adb/lan → {"enabled":false,"port":5555}</code>；<code>PUT true → {"enabled":true,"port":5555}</code>；<code>PUT {}</code> → 400 <code>enabled 必须为布尔值</code>；<code>PUT {"enabled":"yes"}</code> / 未知字段 → 400；持久化查询 <code>lan_adb|{"enabled":false}</code></td></tr>
+    <tr><th>日志</th><td><code>[webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）</code>；<code>[LanADB] 局域网 ADB 转换已设为 true</code>（09:03:10 → 重启后仍 true，09:04:38/09:05:19/09:08:39 三次 UI 切换各一条）；<code>[webrtc] 桥接结束 … 发送=171 丢弃=0</code></td></tr>
+    <tr><th>观看端</th><td><code>ice=connected · readyState=4 · 920×2048 · framesDecoded 25 · bytesReceived 204,687 · canvas 非黑 100%</code>；另一轮 <code>framesDecoded 65 / 470,878 B</code></td></tr>
+    <tr><th>单测</th><td><code>go test ./internal/lanadb/ ./internal/device/ ./internal/devicertc/</code> → <code>ok</code> ×3（含开关持久化、单次转换、拔插重转、失败冷却、媒体端口范围用例）</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>截图</h2>
+  <div class="gallery">
+    <figure class="shot"><img src="macmini_01-native-app.png" alt="原生窗口设备列表"><figcaption>01 原生窗口：两台设备卡片、遥测、底部操作栏</figcaption></figure>
+    <figure class="shot"><img src="macmini_02-settings-lanadb-on.png" alt="局域网 ADB 转换开关 ON"><figcaption>02 设置 → 通用设置 → 设备与电源：开关 ON（重启后由持久化恢复）</figcaption></figure>
+    <figure class="shot"><img src="macmini_03-settings-lanadb-off.png" alt="局域网 ADB 转换开关 OFF"><figcaption>03 点击开关后 OFF，接口同步 <code>enabled:false</code></figcaption></figure>
+    <figure class="shot"><img src="macmini_04-ui-home.png" alt="浏览器设备列表"><figcaption>04 浏览器设备列表</figcaption></figure>
+    <figure class="shot"><img src="macmini_05-ui-float-emulator.png" alt="模拟器浮动小窗"><figcaption>05 模拟器浮动小窗（WS 通道）</figcaption></figure>
+    <figure class="shot"><img src="macmini_06-webrtc-emulator.png" alt="WebRTC 出画"><figcaption>06 WebRTC 出画：绿框为观看端 <code>video</code>，920×2048 非黑 100%</figcaption></figure>
+    <figure class="shot"><img src="macmini_07-ui-tasks.png" alt="任务记录页"><figcaption>07 任务记录页</figcaption></figure>
+    <figure class="shot"><img src="macmini_08-ui-api.png" alt="API 页"><figcaption>08 API 页</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>文件</h2>
+  <ul>
+    <li>步骤：<a href="macmini_steps.md">macmini_steps.md</a></li>
+    <li>日志：<a href="macmini_logs.txt">macmini_logs.txt</a>（desktop.log 摘录、WebRTC 统计、lsof 端口、环境与接口证据）</li>
+    <li>截图：<code>macmini_01</code> ~ <code>macmini_08</code>（同目录）</li>
+  </ul>
+  <p class="muted">收尾：WebRTC 会话已 <code>DELETE</code>（204），headless Chrome 已退出，「局域网 ADB 转换」还原为关闭，桌面端 <code>v2026.12.4</code> 继续运行（端口 1989）。</p>
+</section>
+</main></body>
+</html>
