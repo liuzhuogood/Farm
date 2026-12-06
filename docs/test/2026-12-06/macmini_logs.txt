@@ -1,0 +1,224 @@
+# Mac mini 测试日志 2026-12-06
+
+## 安装与启动
+DMG: farm-v2026.12.4-macos-arm64-gui.dmg 21159007 B sha256=cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d
+Release digest: sha256:cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d (一致)
+Bundle: 2026.12.4
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+
+## 接口与轮询过程
+09:03:59 GET /api/adb/lan -> 200 {"enabled": false, "port": 5555}
+09:03:59 PUT {"enabled": true} -> 200 {"enabled": true, "port": 5555}
+09:03:59 DB(after true) [('lan_adb', '{"enabled":true}')]
+09:03:59 PUT {} -> 400 "enabled 必须为布尔值\n"
+09:03:59 PUT {"enabled": "yes"} -> 400 "enabled 必须为布尔值\n"
+09:03:59 PUT {"enabled": true, "x": 1} -> 400 "enabled 必须为布尔值\n"
+09:03:59 PUT [1, 2] -> 400 "enabled 必须为布尔值\n"
+--- restart with lan_adb=true
+09:04:17 endpoint after restart {"url": "http://127.0.0.1:1989", "port": 1989, "pid": 44412}
+09:04:17 GET /api/adb/lan after restart -> [200, {"enabled": true, "port": 5555}]
+09:04:17 health [200, {"version": "v2026.12.4"}]
+--- restore false
+09:04:18 PUT false -> [200, {"enabled": false, "port": 5555}]
+09:04:18 DB(lan_adb) [('lan_adb', '{"enabled":false}')]
+09:04:20 device 10.0.0.30:5555 state=offline source=manual model=M2004J7AC
+09:04:20 device emulator-5554 state=device source=auto model=sdk_gphone64_arm64
+09:04:20 automation devices: [200, "设备 \"google\" · serial \"emulator-5554\" · 在线\n"]
+--- adb kill-server/start-server (known pitfall after restart)
+* daemon started successfully
+already connected to 10.0.0.30:5555
+List of devices attached
+10.0.0.30:5555         device product:atom model:M2004J7AC device:atom transport_id:2
+emulator-5554          device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a transport_id:1
+
+09:04:32 device 10.0.0.30:5555 state=device
+09:04:32 device emulator-5554 state=device
+09:04:43 title=Farm - 设备列表 url=http://127.0.0.1:1989/
+09:04:43 body(.innerText)="Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n添加设备\n01\nRedmi\n24°C\nCPU\n29°\n19%\n已锁定\n\n10.0.0.30:5555\n\n02\ngoogle\n25°C\n100%\n已锁定\n\nemulator-5554\n\n操作\n视图\n设备"
+09:04:43 links=["/|Farm", "/|设备列表", "/tasks|任务记录", "/ai-integration|AI 集成", "/api|API"]
+09:04:43 /tmp/farm-test-2026-12-06/macmini_01-ui-home.png
+09:04:52 url=http://127.0.0.1:1989/settings/general title=Farm - 通用设置
+09:04:52 text="Farm\n设备列表\n任务记录\nAI 集成\nAPI\n\n设置\n\n通用设置\n服务\n依赖\n反馈\n关于\n重启 ADB 服务\n设置\n通用设置\n\n外观、更新、空闲熄屏与投屏默认参数。\n\n外观\n系统\n明亮\n黑暗\n更新\n检查更新\n正式版\n自动更新\n设备与电源\n\n局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 5555\n\n空闲自动熄屏\n\n设备无投屏、ADB 等操作满 10 分钟后自动熄屏\n\n10 分钟\n投屏设置\n窗口与显示\n\n小窗默认尺寸\n\n悬浮小窗打开时的初始画面宽度\n\n标准 (380px)\n画质与性能\n\n视频传输码率\n\n码率越高画面越清晰，网络要求更高\n\n4 Mbps (高清推荐)\n\n帧率限制\n\n控制投屏的最大刷新帧率\n\n30 FPS (标准流畅)\n声音与交互\n\n点击注入模式\n\n模拟器或风控严格的应用用 HID 更不易被识别为自动点击\n\n标准注入（默认）\n\n自动打开音量\n\n连接后自动播放手机声音（关闭则默认静音）\n\n剪贴板双向同步\n\n在电脑与手机设备间实时同步剪贴板文本\n\n显示触摸反馈点\n\n在投屏画面中高亮显示手指触摸点击位置\n\n显示匹配绿框\n\n显示模板匹配和元素定位识别绿框\n\n唤醒后尝试解锁\n\n屏幕点亮时自动上滑解锁（有密码仍需手动验证）"
+09:04:52 switch-like=[{"t": "BUTTON", "role": null, "ds": null, "txt": ""}, {"t": "BUTTON", "role": null, "ds": null, "txt": "重启 ADB 服务"}, {"t": "BUTTON", "role": null, "ds": null, "txt": "设置"}, {"t": "BUTTON", "role": null, "ds": null, "txt": "系统"}, {"t": "BUTTON", "role": null, "ds": null, "txt": "明亮"}, {"t": "BUTTON", "role": null, "ds": null, "txt": "黑暗"}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "正式版"}, {"t": "BUTTON", "role": null, "ds": null, "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "checked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "checked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "unchecked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "unchecked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "unchecked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "unchecked", "txt": ""}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "10 分钟"}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "标准 (380px)"}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "4 Mbps (高清推荐)"}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "30 FPS (标准流畅)"}, {"t": "BUTTON", "role": "combobox", "ds": "closed", "txt": "标准注入（默认）"}, {"t": "BUTTON", "role": "switch", "ds": "unchecked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "unchecked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "checked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "checked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "checked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "checked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "checked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "checked", "txt": ""}, {"t": "BUTTON", "role": "switch", "ds": "checked", "txt": ""}, {"t": "SPAN", "role": null, "ds": "checked", "txt": ""}]
+09:04:56 switch info {"found": true, "id": "lan-adb", "state": "unchecked", "x": 1221, "y": 553.9921875, "text": "局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 5555"}
+09:04:56 api before [200, {"enabled": false, "port": 5555}]
+09:04:57 state after click1 {"found": true, "id": "lan-adb", "state": "checked", "x": 1221, "y": 553.9921875, "text": "局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 5555"}
+09:04:57 api after click1 [200, {"enabled": true, "port": 5555}]
+09:04:57 /tmp/farm-test-2026-12-06/macmini_02-settings-lanadb-on.png
+09:04:59 state after click2 {"found": true, "id": "lan-adb", "state": "unchecked", "x": 1221, "y": 553.9921875, "text": "局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 5555"}
+09:04:59 api after click2 [200, {"enabled": false, "port": 5555}]
+09:04:59 /tmp/farm-test-2026-12-06/macmini_03-settings-lanadb-off.png
+09:05:06 emulator card {"x": 673, "y": 315, "w": 270, "h": 508, "tag": "DIV"}
+09:05:12 url after click http://127.0.0.1:1989/
+09:05:12 dialogs/windows=[{"t": "CANVAS", "cls": "block touch-none bg-black select-none tr", "w": 347, "h": 772}, {"t": "CANVAS", "cls": "pointer-events-none absolute inset-0 h-f", "w": 347, "h": 772}, {"t": "CANVAS", "cls": "pointer-events-none absolute inset-0 h-f", "w": 347, "h": 772}, {"t": "CANVAS", "cls": "pointer-events-none absolute inset-0 h-f", "w": 347, "h": 772}]
+09:05:12 /tmp/farm-test-2026-12-06/macmini_04-ui-float-emulator.png
+09:05:19 canvas rect {"x": 541, "y": 21, "w": 347, "h": 772}
+09:05:22 WS 画面 3s 差异：changed=0/267884 bbox=None
+09:05:23 /tmp/farm-test-2026-12-06/macmini_05-ui-float-emulator-awake.png
+09:05:34 canvas rect {"x": 541, "y": 21, "w": 347, "h": 772}
+09:05:37 WS 画面 3s 差异：changed=0/267884 bbox=None
+09:05:37 /tmp/farm-test-2026-12-06/macmini_05-ui-float-emulator.png
+09:06:01 WS 画面 3s 差异 changed=3094/267884 bbox=(176, 122, 306, 179)
+09:06:01 /tmp/farm-test-2026-12-06/macmini_05-ui-float-emulator.png
+09:06:05 RTC offer/answer {"status": "answered", "frames": 0, "bytes": 0, "w": 0, "h": 0, "ice": "connecting", "candidates": [], "id": "emulator-5554-1796519165673679000", "video": "920x2048", "codec": "h264", "localCandidates": 2, "answerStatus": 200}
+09:06:10 poll {"status":"answered","frames":0,"bytes":0,"w":0,"h":0,"ice":"connected","videoEl":{"rs":0,"w":0,"h":0,"t":0},"nonBlack":0}
+09:06:15 poll {"status":"answered","frames":61,"bytes":288258,"w":920,"h":2048,"ice":"connected","videoEl":{"rs":4,"w":920,"h":2048,"t":2},"nonBlack":100}
+09:06:15 RTC FINAL {"status":"answered","frames":61,"bytes":288258,"w":920,"h":2048,"ice":"connected","videoEl":{"rs":4,"w":920,"h":2048,"t":2},"nonBlack":100}
+09:06:19 /tmp/farm-test-2026-12-06/macmini_06-webrtc-emulator.png
+09:06:19 session "emulator-5554-1796519165673679000"
+50000 50003 50005 50012 50014 50016 50020 50025 50027 50032 50035 50048 50060 50061 50066 50077 50088 50089 50097 50099 5353 61060 64093 09:06:24 /tasks -> title=Farm - 任务记录 text="Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n任务记录\n\n所有设备的自动化任务与 MCP 历史记录。\n\n刷新\n全部\n进行中\n已完成\n失败\n已停止\n12"
+09:06:24 /tmp/farm-test-2026-12-06/macmini_07-ui-tasks.png
+09:06:27 /api -> title=Farm - API text="Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\nAPI\n\nFarm 对外提供的自动化接口与完整接口规范。\n\n服务地址\nhttp://127.0.0.1:"
+09:06:27 /tmp/farm-test-2026-12-06/macmini_08-ui-api.png
+09:06:29 /ai-integration -> title=Farm - AI 集成 text="Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\nAI 集成\n\n把 Farm 的设备能力接入常用 AI 助手，按指引安装技能与 MCP。\n\n连接你的 AI"
+09:06:29 /tmp/farm-test-2026-12-06/macmini_09-ui-ai.png
+09:06:53 POST /api/adb/restart -> 200 {"ok": true} in 3.07s
+09:07:01 poll 01 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:09 poll 02 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:17 poll 03 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:25 poll 04 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:33 poll 05 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:41 poll 06 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:49 poll 07 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:07:57 poll 08 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:08:05 poll 09 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:08:13 poll 10 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:08:21 poll 11 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:08:29 poll 12 states={"10.0.0.30:5555": "device", "emulator-5554": "device"}
+09:08:29 RESULT offline_polls=0 keys=unchanged
+--- 接口探测
+/ -> 200
+/tasks -> 200
+/api -> 200
+/ai-integration -> 200
+/api/openapi.json -> 200
+/api-docs.html -> 200
+/fram.skill -> 200
+/api/automation/devices -> 200
+/api/version/status -> 200
+/api/webrtc/poc -> 404
+/api/adb/lan -> 200
+09:08:38 GET /api/automation/devices -> 200 "设备 \"Redmi\" · serial \"10.0.0.30:5555\" · 在线\n设备 \"google\" · serial \"emulator-5554\" · 在线\n"
+09:08:38 POST /api/automation/act observe -> 400 "设备 \"\"\n状态 失败\n完成 0/0\n错误 missing_title: \"title query parameter is required\"\n"
+09:09:14 GET /api/automation/observe -> 502 {"code": "observe_failed", "detail": {"code": "observe_failed", "message": "fetch ui xml: invalid UI XML"}, "error": "fetch ui xml: invalid UI XML", "message": "fetch ui xml: invalid UI XML"}
+09:09:26 POST act check -> 502 任务 "小窗点按回归"
+任务 ID task_f1463951caedaf0c96f8b764
+设备 "emulator-5554"
+状态 失败
+完成 0/1
+第 1 行 check：失败（0/1）
+失败行 1
+错误 observation_failed: "fetch ui xml: invalid UI XML"
+
+09:09:53 GET observe try1 -> 200 "screen 1080x2400 · app: Deskclock (com.google.android.deskclock) · portrait · keyboard hidden · focus none\n[1] text \"Stopwatch\" @202,201\n[2] button \"More options\" @1017,201\n[3] text \"03:49.38
+09:10:03 POST act check -> 200 任务 "观察回归"
+任务 ID task_77def026d53d87216a31a991
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 check：命中（1/1）
+目标 "Stopwatch"
+匹配来源 tree:uiautomator
+
+09:10:03 DELETE /api/webrtc/session -> 400
+09:10:11 DELETE /api/webrtc/session?id=emulator-5554-1796519165673679000 -> 204
+09:10:23 final endpoint {"url": "http://127.0.0.1:1989", "port": 1989, "pid": 44412}
+09:10:23 final /api/version/health [200, {"version": "v2026.12.4"}]
+09:10:23 final /api/version/status [200, {"state": "idle", "percent": 0, "downloaded": 0, "total": 0, "speed": "", "updated_at": "0001-01-01T00:00:00Z"}]
+09:10:23 final devices [["10.0.0.30:5555", "device"], ["emulator-5554", "device"]]
+09:10:23 final lan adb [200, {"enabled": false, "port": 5555}]
+
+## 桌面端日志（2026-12-06 09:00 起）
+2026/12/06 09:03:16 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/06 09:03:16 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/06 09:03:16 模板存储目录: data/templates
+2026/12/06 09:03:16 adb 路径: @farm/adb
+2026/12/06 09:03:16 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/06 09:03:26 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': No route to host
+2026/12/06 09:03:26 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=1
+2026/12/06 09:03:29 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/06 09:03:59 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/06 09:04:07 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/06 09:04:07 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/06 09:04:07 模板存储目录: data/templates
+2026/12/06 09:04:07 adb 路径: @farm/adb
+2026/12/06 09:04:07 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/06 09:04:07 [Device] channel identity unavailable serial=10.0.0.30:5555 timeout=false
+2026/12/06 09:04:18 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/06 09:04:18 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': No route to host
+2026/12/06 09:04:18 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=1
+2026/12/06 09:04:20 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/06 09:04:56 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/06 09:04:58 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/06 09:05:06 [ws] 客户端连接 serial=emulator-5554
+2026/12/06 09:05:06 [scrcpy:emulator-5554] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/06 09:05:07 [scrcpy:emulator-5554] startSession 就绪耗时=930ms skippedPush=true size=920x2048
+2026/12/06 09:05:07 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/06 09:05:07 [scrcpy:emulator-5554] [server] WARN: Could not get initial audio timestamp
+2026/12/06 09:05:07 [VisionFrames] 首帧上传 serial=emulator-5554 920x2048
+2026/12/06 09:06:05 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+2026/12/06 09:06:05 [webrtc] 设备 SPS serial=emulator-5554 profile=42c02a sps=19B pps=6B
+2026/12/06 09:06:05 [webrtc] 已生成 offer serial=emulator-5554 id=emulator-5554-1796519165673679000 920x2048
+2026/12/06 09:06:05 [webrtc] 协商完成 serial=emulator-5554 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/06 09:06:05 [webrtc] 已开始推流 id=emulator-5554-1796519165673679000
+2026/12/06 09:06:05 [webrtc] 等待首个关键帧，暂丢弃 delta serial=emulator-5554 id=emulator-5554-1796519165673679000
+2026/12/06 09:06:05 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796519165673679000 state=connecting
+2026/12/06 09:06:05 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796519165673679000 state=connected
+2026/12/06 09:06:13 [webrtc] 开始推流 serial=emulator-5554 id=emulator-5554-1796519165673679000 首帧 pts=345826917002us
+2026/12/06 09:06:22 [ws] 会话结束 serial=emulator-5554
+2026/12/06 09:06:22 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796519165673679000 state=closed
+2026/12/06 09:06:50 [ws] shared audio ended serial=emulator-5554: EOF
+2026/12/06 09:06:50 [ws] shared video ended serial=emulator-5554: EOF
+2026/12/06 09:06:50 [ws] shared control ended serial=emulator-5554: EOF
+2026/12/06 09:06:50 [webrtc] 设备视频流结束 serial=emulator-5554 id=emulator-5554-1796519165673679000
+2026/12/06 09:06:50 [rtc] 会话已关闭 serial=emulator-5554 dropped=172
+2026/12/06 09:06:50 [webrtc] 桥接结束 serial=emulator-5554 id=emulator-5554-1796519165673679000 发送=1073 丢弃=428
+2026/12/06 09:06:50 [scrcpy:emulator-5554] server 进程退出: signal: killed
+2026/12/06 09:06:53 [Device] ADB 服务已重启
+2026/12/06 09:06:53 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/06 09:08:34 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=2
+2026/12/06 09:08:38 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=2
+2026/12/06 09:08:38 [Automation] automation.error serial= title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/06 09:09:03 [Automation] automation.request serial=emulator-5554 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:65457 settle_ms=0
+2026/12/06 09:09:03 [Automation] automation.observe serial=emulator-5554 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/06 09:09:03 [Companion] snapshot serial=emulator-5554 elapsed_ms=62 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/06 09:09:03 [Companion] falling back serial=emulator-5554 error=companion accessibility service is not enabled
+2026/12/06 09:09:14 [UIXML] snapshot serial=emulator-5554 elapsed_ms=11134 xml_bytes=0 error=invalid UI XML
+2026/12/06 09:09:14 [Automation] automation.error serial=emulator-5554 title="" 获取 Accessibility 快照失败 error=invalid UI XML stage=fetch_ui_xml
+2026/12/06 09:09:14 [Automation] automation.error serial=emulator-5554 title="" fetch ui xml: invalid UI XML elapsed_ms=11238
+2026/12/06 09:09:14 [Automation] automation.request serial=emulator-5554 title="小窗点按回归" 统一自动化批次开始 task_id=task_f1463951caedaf0c96f8b764 total=1
+2026/12/06 09:09:14 [Automation] automation.observe serial=emulator-5554 title="小窗点按回归" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_f1463951caedaf0c96f8b764
+2026/12/06 09:09:15 [Companion] snapshot serial=emulator-5554 elapsed_ms=42 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/06 09:09:15 [Companion] falling back serial=emulator-5554 error=companion accessibility service is not enabled
+2026/12/06 09:09:26 [UIXML] snapshot serial=emulator-5554 elapsed_ms=11026 xml_bytes=0 error=invalid UI XML
+2026/12/06 09:09:26 [Automation] automation.error serial=emulator-5554 title="小窗点按回归" 获取 Accessibility 快照失败 error=invalid UI XML stage=fetch_ui_xml step_index=1 task_id=task_f1463951caedaf0c96f8b764
+2026/12/06 09:09:26 [Automation] automation.error serial=emulator-5554 title="小窗点按回归" 统一自动化批次完成 completed=0 failed_line=1 task_id=task_f1463951caedaf0c96f8b764 total=1
+2026/12/06 09:09:47 [Automation] automation.request serial=emulator-5554 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:49279 settle_ms=0
+2026/12/06 09:09:47 [Automation] automation.observe serial=emulator-5554 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/06 09:09:47 [Companion] snapshot serial=emulator-5554 elapsed_ms=54 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/06 09:09:47 [Companion] falling back serial=emulator-5554 error=companion accessibility service is not enabled
+2026/12/06 09:09:50 [UIXML] snapshot serial=emulator-5554 elapsed_ms=2050 xml_bytes=23912 error=<nil>
+2026/12/06 09:09:50 [Automation] automation.observe.stage serial=emulator-5554 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=2149 source=uiautomator stage=fetch_ui_xml xml_bytes=23912
+2026/12/06 09:09:50 [Automation] automation.observe.stage serial=emulator-5554 title="" Accessibility 树解析完成 elements=14 focus_ref=0 stage=parse_hierarchy
+2026/12/06 09:09:50 [scrcpy:emulator-5554] startSession 就绪耗时=241ms skippedPush=true size=920x2048
+2026/12/06 09:09:50 [StreamKeeper] 启动视频流自主保活 serial=emulator-5554 ttl=15m0s
+2026/12/06 09:09:53 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connect: connection refused
+2026/12/06 09:09:53 [Automation] automation.observe.stage serial=emulator-5554 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connect: connection refused; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connect: connection refused; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connect: connection refused) stage=ocr_detect
+2026/12/06 09:09:53 [Automation] automation.observe.stage serial=emulator-5554 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/06 09:09:53 [Automation] automation.diff serial=emulator-5554 title="" 差异对比完成 has_prev=false is_diff=false mode=diff next_elements=14 next_ocr=0 output_bytes=552 output_lines=15 prev_elements=0
+2026/12/06 09:09:53 [Automation] automation.response serial=emulator-5554 title="" 感知响应完成 app=Deskclock elapsed_ms=5834 orientation=portrait package=com.google.android.deskclock screen=1080x2400
+2026/12/06 09:09:53 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=5834 output_bytes=552 output_lines=15
+2026/12/06 09:09:58 [Automation] automation.request serial=emulator-5554 title="观察回归" 统一自动化批次开始 task_id=task_77def026d53d87216a31a991 total=1
+2026/12/06 09:09:58 [Automation] automation.observe serial=emulator-5554 title="观察回归" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:09:58 [Companion] snapshot serial=emulator-5554 elapsed_ms=54 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/06 09:09:58 [Companion] falling back serial=emulator-5554 error=companion accessibility service is not enabled
+2026/12/06 09:10:00 [UIXML] snapshot serial=emulator-5554 elapsed_ms=2031 xml_bytes=23912 error=<nil>
+2026/12/06 09:10:00 [Automation] automation.observe.stage serial=emulator-5554 title="观察回归" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=2127 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_77def026d53d87216a31a991 xml_bytes=23912
+2026/12/06 09:10:00 [Automation] automation.observe.stage serial=emulator-5554 title="观察回归" Accessibility 树解析完成 elements=14 focus_ref=0 stage=parse_hierarchy step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:10:03 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connect: connection refused
+2026/12/06 09:10:03 [Automation] automation.observe.stage serial=emulator-5554 title="观察回归" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connect: connection refused; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connect: connection refused; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connect: connection refused) stage=ocr_detect step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:10:03 [Automation] automation.observe.stage serial=emulator-5554 title="观察回归" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:10:03 [Automation] automation.diff serial=emulator-5554 title="观察回归" 全量渲染完成 is_diff=false mode=full next_elements=14 next_ocr=0 output_bytes=552 output_lines=15 step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:10:03 [Automation] automation.response serial=emulator-5554 title="观察回归" 感知响应完成 app=Deskclock elapsed_ms=5447 orientation=portrait package=com.google.android.deskclock screen=1080x2400 step_index=1 task_id=task_77def026d53d87216a31a991
+2026/12/06 09:10:03 [Automation] automation.response serial=emulator-5554 title="观察回归" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_77def026d53d87216a31a991 total=1
