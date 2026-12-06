@@ -1,0 +1,124 @@
+### 环境（ssh <user>@<s12>）
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+MacBookPro11,3
+2026-12-06 10:02:10 CST
+### 磁盘
+/dev/disk1s5s1  113Gi   19Gi   19Gi    50%  553797 1180977963    0%   /
+### 安装前版本
+2026.12.4            （与今日安装包同版本）
+### 现有进程
+（无 Farm 进程）
+### 端口
+（无 Farm 监听）
+### 最近崩溃报告（安装前已存在）
+farm-gui_2026-12-05-234031_<host>.crash
+farm_2026-12-05-234031_<host>.crash
+farm_2026-12-05-100241_<host>.crash
+farm_2026-12-05-100237_<host>.crash
+
+### 代码与发布基线
+main=origin/main=aa91051（2026-12-06 10:01 拉取，工作区既有两处无关改动未提交、未触碰：desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue）
+上次 S12 测试基线 24c93d3（2026-12-05），之后仅 1 个提交：
+  aa91051 test(macmini)：14 个文件，全部在 docs/test/2026-12-06/（macmini_*）与 docs/测试避坑指南.md，无功能代码改动
+Release：v2026.12.4（latest，2026-12-04T16:05:01Z，与 12-05 同一版本，无新包）
+go.mod：go 1.25.5（release.yml / macos-dmg.yml 均用 go-version-file）
+
+### 下载与摘要
+开发机从 Releases 重新下载，复核后 scp 至 S12，两侧分别复核：
+-rw-r--r--@ 1 <user>  wheel  22707648 12  6 10:02 farm-v2026.12.4-macos-amd64-gui.dmg
+开发机：a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+设备侧：a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+Release digest：sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  → 一致
+
+### 挂载与替换安装
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1206/mnt
+attach_rc=0
+/tmp/s12-test-1206/mnt/Farm.app
+mount_ok（挂载点内确认 Farm.app）
+copy_rc=0
+"disk2" ejected.
+detach_rc=0
+
+### 安装后
+2026.12.4            （CFBundleShortVersionString）
+10.13                （LSMinimumSystemVersion）
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0       （farm）
+      cmd LC_VERSION_MIN_MACOSX
+  cmdsize 16
+  version 10.13      （farm-gui）
+      sdk 15.5
+Executable=/Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier=com.farm.desktop
+Format=app bundle with Mach-O thin (x86_64)
+/Applications/Farm.app: rejected   （adhoc 签名，spctl 判定与既往一致）
+
+### 启动与健康检查
+2026-12-06 10:02:30 CST
+caffeinate -u -t 3; open -a /Applications/Farm.app → open_rc=0
+15s 后：
+  进程：无 Farm 进程
+  端口：无 Farm 监听
+  health：http=000
+  Application Support/com.farm.desktop/：只有 desktop-gui.log（1,819 B）、desktop.log（4,760 B），未生成 desktop-endpoint.json
+  新崩溃报告：farm_2026-12-06-100234_<host>.crash、farm-gui_2026-12-06-100234_<host>.crash
+--- desktop.log 尾部
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+
+### 崩溃报告摘要（12-06 10:02:34）
+--- farm（dyld 阶段终止）
+Process:               farm [37116]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Identifier:            farm
+Version:               ???
+Report Version:        12
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+--- farm-gui（Rust 外壳 panic）
+Process:               farm-gui [37114]
+Identifier:            com.farm.desktop
+Crashed Thread:        0  main  Dispatch queue: com.apple.main-thread
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+4   com.farm.desktop              	0x000000010e2a6ed2 std::panicking::rust_panic_with_hook::h6c62f3c177eadda6 + 757
+5   com.farm.desktop              	0x000000010e2a6a15 std::panicking::begin_panic_handler::_$u7b$$u7b$closure$u7d$$u7d$::h05d487bfd00a9e61 + 101
+8   com.farm.desktop              	0x000000010e3066c4 core::panicking::panic_nounwind_fmt::h406496188e77da47 + 84
+9   com.farm.desktop              	0x000000010e30676a core::panicking::panic_nounwind::h85c30b2ea2a9b2d3 + 74
+10  com.farm.desktop              	0x000000010e306888 core::panicking::panic_cannot_unwind::he217146cb150f4e1 + 19
+11  com.farm.desktop              	0x000000010e06b701 tao::platform_impl::platform::app_delegate::did_finish_launching::h2d9225e7ab7ba70e + 401
+
+### desktop-gui.log 尾部（每次启动只打印一行，无后续日志）
+[1796349715] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796436139] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796485231] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796522554] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+
+### CLI 对照
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+cli_exit=134         （farm --no-gui，与 GUI 启动同一 dyld 报错）
+
+### 进程/端口复核（CLI 之后）
+（无 Farm 进程、无 Farm 监听）
+
+### 取证方式
+开发机写大字版 HTML → scp 至 /tmp/s12-test-1206/ → Chrome 打开 → 设备上
+sudo launchctl asuser 502 sudo -u <user> /usr/sbin/screencapture -x <png>（rc=0）
+SSH 会话内 osascript 无法查 Finder / System Events（-1743 / -1728），无法按窗口截屏。
