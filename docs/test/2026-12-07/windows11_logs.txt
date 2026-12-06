@@ -1,0 +1,352 @@
+# Farm Windows 11 测试日志 · 2026-12-07
+
+## 安装与版本复核（测试机 WIN11TEST，verify.ps1 / install.ps1）
+now=2026-12-07 00:29:59
+installed=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00 ver=2026.12.4
+uploaded=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+backup=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+procs=1320,10708
+
+## 替换安装（install.ps1 输出摘录，00:07）
+new_sha256=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+cur_sha256=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+cur_version=2026.12.4
+cur_mtime=12/05/2026 00:15:30
+stopping pid=3812
+stopping pid=8124
+remaining=0
+installed_sha256=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+installed_version=2026.12.4
+bak_sha256=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+
+## 交互会话启动（launch.txt，计划任务 W11Launch1207）
+session user=test start=2026-12-07T00:07:21.6280721+08:00
+ready=True after 0s
+health => {"version":"v2026.12.4"}
+status => {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+poc => 404
+adb-lan => {"enabled":false,"port":5555}
+devices => {"value":[{"serial":"10.0.0.30:5555","state":"device","source":"manual","identifier":"10.0.0.30:5555","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"battery_level":37,"battery_temp":19.6,"battery_charging":true,"cpu_temp":27.355,"cpu_temp_supported":true,"foreground_pkg":"com.miui.home","foreground_app_name":"?3???????��?��","foreground_app_icon":"launcher","screen_on":false,"screen_locked":true,"telemetry_updated_at":1796573247587,"identity":"hw:9lmn897livkzprnf","identity_source":"ro.serialno","active_kind":"wifi","connections":[{"kind":"wifi","serial":"10.0.0.30:5555","address":"10.0.0.30:5555","state":"device","online":true,"active":true,"last_seen_at":1796573247989}]}],"Count":1}
+automation-devices => "�豸 \"10.0.0.30:5555\" �� serial \"10.0.0.30:5555\" �� ����\n"
+shot saved
+procs=1320,10708
+end=2026-12-07T00:07:33.5836208+08:00
+
+## Edge 启动（edge.txt / edge5.txt，计划任务 W11Edge1207、W11Edge5）
+start=2026-12-07T00:16:29.8344955+08:00
+edge=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+edge version=158.0.4370.61
+cdp ready=True waited=0s
+browser => Edg/158.0.4370.61
+targets => background_page|chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold/_generated_background_page.html; background_page|chrome-extension://ncbjelpjchkpbikbpkcchkhkblodoama/_generated_background_page.html; background_page|chrome-extension://fikbjbembnmfhppjfnmfkahdhfohhjmg/_generated_background_page.html; background_page|chrome-extension://ihmafllikibpmigkcoadcmckbfhibefp/_generated_background_page.html; page|http://127.0.0.1:1989/; service_worker|chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js; service_worker|chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js; service_worker|chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js
+shot02=True
+end=2026-12-07T00:16:38.0565278+08:00
+--- edge5 ---
+start=2026-12-07T00:20:44.5346758+08:00 session=1
+cdp ready at 0s
+setfg=True title=127.0.0.1_/
+foreground=msedge pid=5820
+msedge_count=17
+shot saved
+
+## 前台窗口切换（front.txt，计划任务 W11Front1207）
+edge win pid=11244 title=Farm - Ͷ���ٿ�
+setforeground=True
+foreground pid=11244 name=msedge
+saved
+
+## 页面与接口（ui_home_settings.log；本轮首次用 JS click 切换开关）
+home url = http://127.0.0.1:1989/ title = Farm - 设备列表
+home text = "Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n添加设备\n01\nRedmi\n20°C\nCPU\n36°\n37%\n系统桌面\n\ncom.miui.home\n\n10.0.0.30:5555\n\n操作\n视图\n设备"
+device cards = 0
+shot 02 saved
+settings url = http://127.0.0.1:1989/settings/general
+switch = {"tag": "BUTTON", "role": "switch", "ariaChecked": "false", "disabled": false, "id": "lan-adb", "sectionTitle": "设备与电源", "label": "局域网 ADB 转换", "desc": "USB 设备接入后自动执行 adb tcpip 5555", "errors": []}
+api before = {"enabled":false,"port":5555}
+
+toggle on aria-checked = true api = {"enabled":true,"port":5555}
+
+toggle on errors = []
+toggle on shot saved
+toggle off aria-checked = false api = {"enabled":false,"port":5555}
+
+toggle off errors = []
+toggle off shot saved
+final api = {"enabled":false,"port":5555}
+
+/tasks text = "Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n任务记录\n\n所有设备的自动化任务与 MCP 历史记录。\n\n刷新\n全部\n进行中\n已完成\n失败\n已停止\ncn-encoding-test\nRedmi · 自动化 · 2 步\n11/27 10:12:44\n7 秒\n已完成\nclose-usb-dialog\nRedmi · 自动化 · 3 步\n11/27 10:02:19\n15 秒\n失败"
+/tasks shot saved
+/api text = "Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\nAPI\n\nFarm 对外提供的自动化接口与完整接口规范。\n\n服务地址\nhttp://127.0.0.1:1989\n\n桌面端默认使用本地回环地址；局域网调用时请使用运行 Farm 的电脑地址。\n\n自动化接口文档\n\nAI 技能执行前必须读取的核心接口契约：设备发现、观察、操作与任务生命周期。\n\n/fram.skill\n全量接口文档\n\n完整 Ope"
+/api shot saved
+http / -> 200
+http /tasks -> 200
+http /api -> 200
+http /ai-integration -> 200
+http /api/openapi.json -> 200
+http /api-docs.html -> 200
+http /api/automation/devices -> 200
+http /api/version/status -> 200
+http /api/webrtc/poc -> 404
+http /api/adb/lan -> 200
+
+## 页面与接口（ui_settings3.log；窗口排查后改用 CDP 真实鼠标点击）
+visibility = visible
+home text head = "Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n添加设备\n01\nRedmi\n21°C\nCPU\n30°\n37%\n已锁定\n\n10.0.0.30:5555\n\n操作\n视图\n设备"
+home url = http://127.0.0.1:1989/ title = Farm - 设备列表
+shot 02 saved
+settings text = "Farm\n设备列表\n任务记录\nAI 集成\nAPI\n\n设置\n\n通用设置\n服务\n依赖\n反馈\n关于\n重启 ADB 服务\n设置\n通用设置\n\n外观、更新、空闲熄屏与投屏默认参数。\n\n外观\n系统\n明亮\n黑暗\n更新\n检查更新\n正式版\n自动更新\n设备与电源\n\n局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 55"
+switch rect = {"x": 1133.5, "y": 402.9921875, "aria": "false"} api = {"enabled":false,"port":5555}
+
+after click1 aria = true api = {"enabled":true,"port":5555}
+
+shot 03 saved
+after click2 aria = false api = {"enabled":false,"port":5555}
+
+shot 04 saved
+errors = []
+
+## WS 投屏帧差与触控下传（ui_player_ws2.log）
+device = 1080 2400 vis = None
+focus settings = Window{fd3b646 u0 NotificationShade}
+visibility = visible
+canvas = {"x": 421.5, "y": 85.5, "w": 305, "h": 680, "cw": 976, "ch": 2176, "stream": "976x2176"}
+diff a/b = (0, (16, 5, 291, 679)) size = (305, 680)
+diff b/c = (12832, (15, 6, 292, 679))
+shot 05 saved
+focus before tap = Window{bd629f3 u0 com.android.settings/com.android.settings.MiuiSettings}
+tap page = 507.1 219.0 -> device 303,471
+focus after tap = Window{bd629f3 u0 com.android.settings/com.android.settings.MiuiSettings}
+shot 06 saved
+
+## 触控下传复测（ui_tap2.log，坐标依据 uiautomator bounds）
+focus before = Window{bd629f3 u0 com.android.settings/com.android.settings.MiuiSettings}
+canvas = {"x": 421.5, "y": 85.5, "w": 305, "h": 680, "cw": 976, "ch": 2176}
+tap page = 574.0 662.1 -> device 540,2035 (显示)
+focus after = Window{83a48bf u0 com.android.settings/com.android.settings.SubSettings}
+shot 06 saved
+
+## WebRTC（webrtc.log）
+offer/answer = {"offerStatus": 200, "id": "10.0.0.30:5555-1796574184226156900", "codec": "h264", "width": 976, "height": 2176, "mline": ["m=video 9 UDP/TLS/RTP/SAVPF 102", "a=candidate:3193092884 1 udp 2130648831 192.168.244.130 50030 typ host ufrag pZMhtXPRYlGpLolZ generation 0", "a=candidate:3193092884 2 udp 2130648831 192.168.244.130 50030 typ host ufrag pZMhtXPRYlGpLolZ generation 0"], "answerStatus": 200, "answerBody": "{\"ok\":true}\n"}
+state = connected
+t+4s {"state": "connected", "v": {"readyState": 4, "w": 976, "h": 2176, "t": 4.89}, "stats": [{"type": "candidate-pair", "bytesReceived": 348352, "state": "succeeded", "nominated": true}, {"type": "inbound-rtp", "kind": "video", "framesDecoded": 19, "bytesReceived": 339057}]}
+t+8s {"state": "connected", "v": {"readyState": 4, "w": 976, "h": 2176, "t": 8.9}, "stats": [{"type": "candidate-pair", "bytesReceived": 510797, "state": "succeeded", "nominated": true}, {"type": "inbound-rtp", "kind": "video", "framesDecoded": 28, "bytesReceived": 497474}]}
+shot 07 saved
+
+## 自动化接口（automation.log）
+=== 2026-12-07 00:23:34 automation/devices ===
+设备 "Redmi" · serial "10.0.0.30:5555" · 在线
+=== observe ref,ocr ===
+screen 1080x2400 · app: Settings (com.android.settings) · portrait · keyboard hidden · focus none
+[1] button "返回" @96,136
+[2] button "显示" @139,263
+[3] item "" @540,1313 scrollable
+[4] text "外观" @540,397
+[5] button "浅色模式 深色模式" @540,734
+[6] button "浅色模式" @319,734
+[7] text "浅色模式" @319,1005
+[8] button "深色模式" @761,734
+[9] text "深色模式" @761,1005
+[10] button "定时开启深色模式 未启用" @540,1127
+[11] text "定时开启深色模式" @239,1127
+[12] text "未启用" @913,1126
+[13] text "屏幕" @540,1354
+[14] button "亮度" @540,1466
+[15] text "亮度" @110,1466
+[16] button "防闪烁模式 未启用" @540,1610
+[17] text "防闪烁模式" @174,1610
+[18] text "未启用" @913,1609
+[19] button "护眼模式 通过调整屏幕颜色和纹理，降低蓝光伤害 未启用" @540,1772
+[20] text "护眼模式" @153,1749
+[21] text "通过调整屏幕颜色和纹理，降低蓝光伤害" @373,1801
+[22] text "未启用" @913,1771
+[23] button "色彩风格" @540,1934
+[24] text "色彩风格" @153,1934
+[25] text "字体" @540,2161
+[26] button "字体设置 设置字体类型、粗细和大小" @540,2244
+[27] text "字体设置" @153,2263
+HTTP:200
+=== act keyevent back ===
+任务 "windows11-1207-verify"
+任务 ID task_0c0e1cdd05b26ada8ca4d719
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 keyevent：已完成（1/1）
+
+HTTP:200
+focus:   mCurrentFocus=Window{bd629f3 u0 com.android.settings/com.android.settings.MiuiSettings}
+=== act check 显示 ===
+任务 "windows11-1207-verify"
+任务 ID task_644a315f1c16239dbc96c405
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 check：命中（1/1）
+目标 "显示"
+匹配来源 tree:uiautomator
+
+HTTP:200
+=== act bad serial ===
+任务 "x"
+设备 "bad"
+状态 失败
+完成 0/1
+错误 device_unavailable: "serial \"bad\" is unknown or offline; read /api/automation/devices"
+
+HTTP:404
+
+## ADB 重启（adbrestart2.log，12×8s 轮询）
+=== 2026-12-07 00:26:01 restart ===
+{"ok":true}
+HTTP:200
+elapsed=3s
+poll 1 10.0.0.30:5555:device
+poll 2 10.0.0.30:5555:device
+poll 3 10.0.0.30:5555:device
+poll 4 10.0.0.30:5555:device
+poll 5 10.0.0.30:5555:device
+poll 6 10.0.0.30:5555:device
+poll 7 10.0.0.30:5555:device
+poll 8 10.0.0.30:5555:device
+poll 9 10.0.0.30:5555:device
+poll 10 10.0.0.30:5555:device
+poll 11 10.0.0.30:5555:device
+poll 12 10.0.0.30:5555:device
+
+## 接口矩阵（endpoints.log）
+=== version/health ===
+{"version":"v2026.12.4"}
+
+=== version/status ===
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+=== fram.skill HTTP ===
+200 16129
+=== api-docs.html HTTP ===
+200 20122
+=== webrtc/poc ===
+404
+=== automation/logs ===
+{"count":25,"logs":[{"at":"2026-12-07T00:25:54.2648668+08:00","type":"automation.response","message":"返回自动化在线设备列表","fields":{"count":1}},{"at":"2026-12-07T00:23:51.3346304+08:00","type":"automation.error","title":"x","serial":"bad","code":"device_unavailable","message":"统一�
+
+## 桌面端日志（desktop-day.log 末尾 120 行，UTF-8）
+2026/12/07 00:21:45 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:21:46 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=966ms skippedPush=true size=976x2176
+2026/12/07 00:21:46 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:21:46 [VisionFrames] 首帧上传 serial=10.0.0.30:5555 976x2176
+2026/12/07 00:21:48 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:21:48 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:22:19 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:63293: use of closed network connection
+2026/12/07 00:22:19 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:22:21 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:22:21 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:22:35 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:22:37 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:22:37 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:22:57 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:23:00 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:23:00 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:23:04 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:23:04 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=20B pps=4B
+2026/12/07 00:23:04 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagInterface) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagDst) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagInterface) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagDst) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagInterface) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagDst) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagInterface) on unicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/07 00:23:04 [0xc000094400] failed to SetControlMessage(FlagDst) on unicast IPv6 PacketConn: not implemented on windows/amd64
+2026/12/07 00:23:04 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 976x2176
+2026/12/07 00:23:04 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/07 00:23:04 [webrtc] 已开始推流 id=10.0.0.30:5555-1796574184226156900
+2026/12/07 00:23:04 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 state=connecting
+2026/12/07 00:23:04 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 首帧 pts=26555105976us
+2026/12/07 00:23:04 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 state=connected
+2026/12/07 00:23:09 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/07 00:23:13 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+pc WARNING: 2026/12/07 00:23:14 Failed to accept RTCP stream is already closed
+pc WARNING: 2026/12/07 00:23:14 Failed to accept RTP stream is already closed
+ice WARNING: 2026/12/07 00:23:14 Failed to read from candidate udp4 host 192.168.244.130:50030 (resolved: 192.168.244.130:50030): read udp 192.168.244.130:50030: i/o timeout
+2026/12/07 00:23:14 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 state=closed
+2026/12/07 00:23:33 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/07 00:23:33 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:49797 settle_ms=300
+2026/12/07 00:23:33 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/07 00:23:34 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=416 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/07 00:23:34 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/07 00:23:38 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3414 xml_bytes=26329 error=<nil>
+2026/12/07 00:23:38 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4252 source=uiautomator stage=fetch_ui_xml xml_bytes=26329
+2026/12/07 00:23:39 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=27 focus_ref=0 stage=parse_hierarchy
+2026/12/07 00:23:39 [StreamKeeper] 启动视频流自主保活 serial=10.0.0.30:5555 ttl=15m0s
+2026/12/07 00:23:39 [StreamKeeper] 未找到系统 ffmpeg，将由匹配服务 worker 或客户端补充推帧 serial=10.0.0.30:5555
+2026/12/07 00:23:39 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/07 00:23:41 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/07 00:23:41 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/07 00:23:41 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=27 next_ocr=0 output_bytes=1207 output_lines=28
+2026/12/07 00:23:41 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Settings elapsed_ms=8099 orientation=portrait package=com.android.settings screen=1080x2400
+2026/12/07 00:23:41 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=8100 output_bytes=1207 output_lines=28
+2026/12/07 00:23:41 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1207-verify" 统一自动化批次开始 task_id=task_0c0e1cdd05b26ada8ca4d719 total=1
+2026/12/07 00:23:41 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1207-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_0c0e1cdd05b26ada8ca4d719 total=1
+2026/12/07 00:23:43 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1207-verify" 统一自动化批次开始 task_id=task_644a315f1c16239dbc96c405 total=1
+2026/12/07 00:23:43 [Automation] automation.observe serial=10.0.0.30:5555 title="windows11-1207-verify" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:44 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=600 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/07 00:23:44 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/07 00:23:48 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3170 xml_bytes=38858 error=<nil>
+2026/12/07 00:23:48 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1207-verify" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4333 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_644a315f1c16239dbc96c405 xml_bytes=38858
+2026/12/07 00:23:49 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1207-verify" Accessibility 树解析完成 elements=34 focus_ref=0 stage=parse_hierarchy step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:49 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/07 00:23:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1207-verify" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1207-verify" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:51 [Automation] automation.diff serial=10.0.0.30:5555 title="windows11-1207-verify" 全量渲染完成 is_diff=false mode=full next_elements=34 next_ocr=0 output_bytes=1455 output_lines=35 step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:51 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1207-verify" 感知响应完成 app=Settings elapsed_ms=7440 orientation=portrait package=com.android.settings screen=1080x2400 step_index=1 task_id=task_644a315f1c16239dbc96c405
+2026/12/07 00:23:51 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1207-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_644a315f1c16239dbc96c405 total=1
+2026/12/07 00:23:51 [Automation] automation.error serial=bad title="x" 统一自动化批次完成 completed=0 failed_line=0 total=1
+2026/12/07 00:24:07 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:51470->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:24:07 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:51469->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:24:07 [webrtc] 设备视频流结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900
+2026/12/07 00:24:07 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=0
+2026/12/07 00:24:07 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796574184226156900 发送=203 丢弃=0
+2026/12/07 00:24:07 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:49696: use of closed network connection
+2026/12/07 00:24:07 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:24:07 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:51471->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:24:07 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/07 00:24:07 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:24:07 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/07 00:24:08 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:08 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:10 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+)，强制重新 push jar 并重试
+2026/12/07 00:24:11 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/07 00:24:11 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/07 00:24:11 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/07 00:24:11 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/07 00:24:12 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:12 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/07 00:24:13 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:13 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/07 00:24:17 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:17 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/07 00:24:18 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=985ms skippedPush=true size=976x2176
+2026/12/07 00:24:18 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:24:18 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:24:18 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/07 00:24:48 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/07 00:24:48 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:25:54 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/07 00:26:01 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:53377->127.0.0.1:27189: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:26:01 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:53375->127.0.0.1:27189: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:26:01 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:53376->127.0.0.1:27189: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/07 00:26:01 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:53359: use of closed network connection
+2026/12/07 00:26:01 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/07 00:26:01 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/07 00:26:02 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:26:03 [Device] ADB 服务已重启
+2026/12/07 00:26:03 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/07 00:26:04 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+)，强制重新 push jar 并重试
+2026/12/07 00:26:04 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/07 00:26:06 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/07 00:26:06 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/07 00:26:07 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.426s skippedPush=true size=976x2176
+2026/12/07 00:26:07 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+
