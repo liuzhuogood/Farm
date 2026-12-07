@@ -100,8 +100,10 @@ $ node scripts/verification/macos-min-system.mjs /tmp/farm-amd64-fixed
 farm-amd64-fixed minos=11.0
 PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
 
-$ node scripts/verification/macos-min-system.mjs /tmp/farm-orig-2026.12.4
+$ node scripts/verification/macos-min-system.mjs /tmp/s12-test-1207/farm-2026.12.4-orig
 AssertionError: minos=12.0 高于声明的 11.0
+（该原件取自 S12 安装包，副本已随临时目录清理，如需复现：从 Release 下载
+ v2026.12.4 的 amd64 DMG 挂载后取 Contents/MacOS/farm）
 
 四、阶段二：修复后 S12 实测
 --------------------------
