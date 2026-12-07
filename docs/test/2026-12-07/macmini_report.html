@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-07</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-07 · main <code>b411d2e</code> · 本机 Mac mini（macOS 26.7.1 · arm64 · <code>ipv6.mini.5slive.com</code>）· headless Chrome 158 + CDP</p>
+  <p><span class="badge">同包替换安装回归通过</span><span class="badge">WS / WebRTC / 自动化全部通过</span><span class="badge warn">期间无源码改动</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>DMG SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>安装与启动</small><strong>Bundle 2026.12.4</strong><small>health <code>v2026.12.4</code>，端口 1989</small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>UI 与 API 双向一致</strong><small>重启后仍为 <code>true</code>，收尾还原 <code>false</code></small></div>
+    <div class="metric"><small>WS / WebRTC</small><strong>3,491 px 差异 · 53 帧</strong><small>媒体端口 21/25 落在 50000-50099</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>0.6 s 完成，96 s 在线</strong><small>密钥指纹不变</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（<code>cb7780fa…d2e6d</code>）、替换安装（<code>07a93d9d…39e91</code> / <code>a1817bd7…56242</code>）、启动与 <code>/api/version/health</code>（<code>v2026.12.4</code>）、<code>status=idle</code>、设备发现（Redmi + 模拟器）、设备列表 / 通用设置 / 任务记录 / API / AI 集成页渲染、WS 投屏出帧、镜像点击下传、WebRTC 出画、固定媒体端口、自动化 observe/act、ADB 重启保持在线、原生窗口截图。</td></tr>
+    <tr><th>接口矩阵</th><td><code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/ai-integration</code>、<code>/api/openapi.json</code>、<code>/api-docs.html</code>、<code>/fram.skill</code>、<code>/api/automation/devices</code>、<code>/api/version/status</code>、<code>/api/adb/lan</code> 全部 <code>200</code>；<code>/api/webrtc/poc</code> <code>404</code>（PoC 默认关闭）。</td></tr>
+    <tr><th>新功能回归</th><td><span class="pass">局域网 ADB 转换</span>：<code>#lan-adb</code> <code>role=switch</code>，CDP 真实点击两次，<code>data-state</code> <code>unchecked→checked→unchecked</code>，<code>GET /api/adb/lan</code> 每次同步；参数非法 4 例均 <code>400</code>；<code>PUT true</code> 后重启桌面端仍为 <code>true</code>，库 <code>system_configs.lan_adb</code> 一致。<br><span class="pass">固定媒体端口</span>：offer 后 <code>lsof</code> 25 个 UDP socket，21 个在 <code>50000-50099</code>，段外仅 mDNS 与两个非媒体 socket。</td></tr>
+    <tr><th>自动化</th><td><code>observe</code> 200（1080×2400，14 元素）；<code>act</code> <code>check Stopwatch</code> 命中 1/1（<code>tree:uiautomator</code>）；缺 <code>title</code> 返回 <code>400 missing_title</code>；秒表运行中 <code>observe</code> 502 <code>invalid UI XML</code> 为已知踩坑，停表后恢复。</td></tr>
+    <tr><th>不通过</th><td>无。本轮未发现新增缺陷，不新建 issue、不追加评论。</td></tr>
+    <tr><th>未执行</th><td>USB 转换真机路径（本机无 USB 通道设备）、多并发观看端端口容量、应用内更新、S5 Docker 实例、Windows/macOS 11 解码路径、小窗旋转适配（相关改动仍在工作区未提交）。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>b411d2e</code>；自上一轮 Mac mini 测试（<code>aa91051</code>）以来 2 个提交均为测试文档；<code>git diff aa91051..HEAD -- . ':!docs'</code> 为空；<code>VERSION</code> 仍为 <code>v2026.12.4</code>，版本任务全部 <code>- [x]</code>，<code>releases/latest</code> 指向 <code>v2026.12.4</code>；工作区未提交改动（<code>links.rs</code>、<code>FloatingPlayer.vue</code>）保持原样</td></tr>
+    <tr><th>安装摘要</th><td>DMG 21,159,007 B sha256 <code>cb7780fa…d2e6d</code> = Release digest；安装后 Bundle <code>2026.12.4</code>，<code>farm-gui</code> <code>07a93d9d…39e91</code>、<code>farm</code> <code>a1817bd7…56242</code></td></tr>
+    <tr><th>启动</th><td><code>/api/version/health → {"version":"v2026.12.4"}</code>；<code>status=idle</code>；<code>[webrtc] … 媒体 UDP 50000-50099</code>；pid 34441/34444，重启后 35030/35032</td></tr>
+    <tr><th>设备恢复</th><td>首启 <code>10.0.0.30:5555</code> <code>offline</code>（<code>No route to host</code>），<code>adb kill-server &amp;&amp; adb start-server</code> 后恢复；重启桌面端后未再掉线</td></tr>
+    <tr><th>WS 出画</th><td>canvas <code>360×801</code>，视频 <code>920×2048</code>；秒表计时 3 s 两帧差异 3,491 像素（bbox 183,128-319,188）</td></tr>
+    <tr><th>触控下传</th><td>页面 (680,884) → 设备 (180,2320)「Alarms」，设备切到闹钟列表，<code>observe</code> 返回 <code>Alarms</code> 页</td></tr>
+    <tr><th>WebRTC</th><td>offer <code>codec=h264 920×2048</code>；answer <code>200</code>；<code>connected</code>；<code>inbound-rtp framesDecoded=53</code>、<code>bytesReceived=276,905</code>、<code>readyState=4</code>；服务端 <code>[webrtc] 开始推流</code>、<code>桥接结束 发送=103 丢弃=71</code>；<code>DELETE /api/webrtc/session → 204</code></td></tr>
+    <tr><th>ADB 重启</th><td><code>POST /api/adb/restart → {"ok":true}</code>（0.6 s）；12×8 s 轮询（96 s）两台设备全程 <code>device</code>；密钥指纹不变</td></tr>
+    <tr><th>收尾</th><td>headless Chrome 已关闭；<code> lan_adb=false</code>；桌面端 <code>v2026.12.4</code> 继续运行，两台设备在线</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="macmini_01-ui-home.png"><img src="macmini_01-ui-home.png" alt="设备列表"></a><figcaption>浏览器打开本机服务：Redmi 与模拟器两张卡片、遥测与底部操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_02-settings-lanadb-on.png"><img src="macmini_02-settings-lanadb-on.png" alt="局域网 ADB 开关开启"></a><figcaption>设置 → 通用设置 → 设备与电源：「局域网 ADB 转换」开启，接口同步 <code>enabled=true</code>。</figcaption></figure>
+    <figure class="shot"><a href="macmini_03-settings-lanadb-off.png"><img src="macmini_03-settings-lanadb-off.png" alt="局域网 ADB 开关关闭"></a><figcaption>再次点击关闭，接口同步 <code>enabled=false</code>，无错误提示。</figcaption></figure>
+    <figure class="shot"><a href="macmini_04-ui-float-emulator.png"><img src="macmini_04-ui-float-emulator.png" alt="模拟器浮动小窗"></a><figcaption>点击模拟器卡片打开浮动小窗，WS 通道 <code>codec=h264 920x2048</code> 就绪。</figcaption></figure>
+    <figure class="shot"><a href="macmini_05-ui-float-emulator-ws.png"><img src="macmini_05-ui-float-emulator-ws.png" alt="WS 出帧"></a><figcaption>秒表计时中，3 s 前后画面差异 3,491 像素，证明 WS 帧在流动。</figcaption></figure>
+    <figure class="shot"><a href="macmini_06-webrtc-emulator.png"><img src="macmini_06-webrtc-emulator.png" alt="WebRTC 出画"></a><figcaption>WebRTC 通道：左下绿框探针视频实时播放，<code>framesDecoded=53</code>。</figcaption></figure>
+    <figure class="shot"><a href="macmini_07-ui-tasks.png"><img src="macmini_07-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页：历史自动化任务与状态渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_08-ui-api.png"><img src="macmini_08-ui-api.png" alt="API 页"></a><figcaption>API 页：服务地址、技能文档与接口文档入口正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_09-ui-ai.png"><img src="macmini_09-ui-ai.png" alt="AI 集成页"></a><figcaption>AI 集成页：Codex / Claude Code / WorkBuddy 接入指引与技能目录正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_10-native-app.png"><img src="macmini_10-native-app.png" alt="原生窗口"></a><figcaption>原生窗口（id 658，1280×820）单窗截图：设备卡片与操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_11-ui-float-tap.png"><img src="macmini_11-ui-float-tap.png" alt="镜像点击下传"></a><figcaption>镜像区点击设备 (180,2320)「Alarms」，设备随后显示闹钟列表。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>处置与说明</h2>
+  <ul>
+    <li><strong>首启网络设备掉线</strong>：替换安装后首次启动 <code>10.0.0.30:5555</code> 报 <code>No route to host</code>（<code>nc -vz</code> 可通），按避坑指南 <code>adb kill-server &amp;&amp; adb start-server</code> 即恢复，判定为本机 adb server 状态问题，非 Farm 缺陷。</li>
+    <li><strong>媒体端口取证窗口</strong>：会话关闭后 <code>50000-50099</code> 的 UDP socket 全部释放，必须在 offer/会话存活期执行 <code>lsof</code>；已写入避坑指南。</li>
+    <li><strong>动画界面 observe 502</strong>：模拟器秒表计时中 <code>uiautomator dump</code> 取不到空闲态，停表后 <code>observe</code> 立即 200，属设备侧行为，已在避坑指南。</li>
+    <li><strong>未提交改动</strong>：<code>desktop/src/links.rs</code>、<code>frontend/src/components/player/FloatingPlayer.vue</code>（小窗旋转适配）不在发布包内，本轮保持原样、未验证其行为。</li>
+    <li><strong>结论</strong>：v2026.12.4 同包替换安装回归通过，未发现新缺陷；本轮证据保存在 <code>docs/test/2026-12-07/</code>。</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
