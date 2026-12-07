@@ -64,6 +64,7 @@ jobs:
           test -n "$TAURI_SIGNING_PRIVATE_KEY"
           node scripts/sync-version.mjs --check
           node --test scripts/sync-version.test.mjs
+          node --test scripts/go-macos11.test.mjs
       - run: pnpm --dir frontend install --frozen-lockfile
       - run: pnpm --dir desktop install --frozen-lockfile
       - name: Build signed macOS GUI and updater package
@@ -74,6 +75,8 @@ jobs:
         run: node scripts/verification/macos-updater.mjs
       - name: Verify mounted DMG and name GUI asset
         run: node scripts/verification/macos-dmg.mjs desktop/target/release/bundle ${{ matrix.arch }} "$RELEASE_TAG" dmg-artifacts
+      - name: Verify macOS 11 compatibility
+        run: node scripts/verification/macos-min-system.mjs desktop/target/release/bundle
       - name: Generate platform update manifest
         run: node scripts/desktop-manifest.mjs desktop/target/release/bundle ${{ matrix.target }} desktop-manifest-${{ matrix.target }}.json "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4

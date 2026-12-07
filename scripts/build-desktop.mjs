@@ -41,7 +41,7 @@ if (!skipFrontend) run(pnpm, ['--dir', 'frontend', 'build'], { shell: process.pl
 const binaries = path.join(desktop, 'binaries')
 mkdirSync(binaries, { recursive: true })
 const service = path.join(binaries, `farm-${target}${executableSuffix}`)
-run('go', ['build', ...(verifyNative ? ['-tags=desktopverify'] : []), '-trimpath', '-ldflags=-s -w', '-o', service, '.'], {
+run(process.execPath, ['scripts/go-build.mjs', ...(verifyNative ? ['-tags=desktopverify'] : []), '-trimpath', '-ldflags=-s -w', '-o', service], {
   env: { ...process.env, GOOS: goos, GOARCH: goarch, CGO_ENABLED: '0' },
 })
 if (checkOnly) {

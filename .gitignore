@@ -43,6 +43,7 @@ internal/pibundle/payload/manifest.json
 /dependencies/
 .cache/pi-test/
 .cache/services/
+.cache/go-macos11/
 
 # Isolated Python SDK verification environment
 .cache/sdk-test/

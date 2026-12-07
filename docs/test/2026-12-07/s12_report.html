@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S12 测试与 macOS 11 修复验证 · 2026-12-07</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; padding: 32px 40px 64px; font: 15px/1.7 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; color: #1f2328; background: #fff; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #e5e7eb; }
+  .meta { color: #57606a; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 4px; font-size: 14px; }
+  th, td { border: 1px solid #e5e7eb; padding: 7px 10px; vertical-align: top; text-align: left; }
+  th { background: #f6f8fa; font-weight: 600; }
+  code { font: 13px/1.5 Menlo, monospace; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; }
+  .pass { color: #1a7f37; font-weight: 600; }
+  .fail { color: #b3261e; font-weight: 600; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag-pass { background: #dafbe1; color: #116329; }
+  .tag-fail { background: #ffebe9; color: #a40e26; }
+  figure { margin: 14px 0; }
+  figure img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; }
+  figcaption { color: #57606a; font-size: 13px; margin-top: 6px; }
+  ul { margin: 8px 0; padding-left: 22px; }
+</style>
+</head>
+<body>
+<h1>S12 测试与 macOS 11 修复验证</h1>
+<div class="meta">2026-12-07 · S12（macOS 11.7.6 / x86_64）· 基线 main <code>4b30d88</code> · 包 <code>v2026.12.4</code>（amd64 GUI DMG）</div>
+
+<h2>摘要</h2>
+<table>
+  <tr><th style="width:170px">项目</th><th>结果</th></tr>
+  <tr><td>阶段一：正式包同包复测</td><td><span class="tag tag-fail">不通过</span> 启动即被 dyld 终止，第 11 次复现 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a></td></tr>
+  <tr><td>根因</td><td>Go 1.25 的 darwin 产物 <code>minos=12.0</code>，且引用 macOS 12 才有的 <code>_SecTrustCopyCertificateChain</code>；<code>Info.plist</code> 却声明 10.13</td></tr>
+  <tr><td>修复</td><td>构建期替换标准库 darwin 证书链实现（旧 API）+ 改写 Mach-O <code>minos</code> 为 11.0 + CI 校验</td></tr>
+  <tr><td>阶段二：修复后 S12 实测</td><td><span class="tag tag-pass">通过</span> 启动、HTTPS、内置 ADB、设备、自动化、WS 投屏、WebRTC 出画全部正常</td></tr>
+  <tr><td>未覆盖</td><td>CI 新构建的正式 DMG（待发版）、arm64 macOS 11、USB→局域网 ADB 转换、应用内更新、MCP、macOS 10.13–10.15</td></tr>
+</table>
+
+<h2>阶段一：v2026.12.4 正式包替换安装</h2>
+<table>
+  <tr><th style="width:170px">检查项</th><th>结果</th></tr>
+  <tr><td>包与摘要</td><td>22,707,648 B · SHA-256 <code>a9803d3b…28dc3d4</code> 与 Release digest 一致；设备侧复核一致</td></tr>
+  <tr><td>替换安装</td><td class="pass">通过（attach/detach rc=0，bundle 2026.12.4，LSMinimumSystemVersion=10.13）</td></tr>
+  <tr><td>启动</td><td class="fail">open rc=0，但 12 秒内无进程、1989 未监听、<code>/api/desktop/health</code> http=000</td></tr>
+  <tr><td>farm 崩溃</td><td class="fail">EXC_CRASH(SIGABRT) · Termination Reason: DYLD, [0x4] Symbol missing · 缺 <code>_SecTrustCopyCertificateChain</code>（built for Mac OS X 12.0）</td></tr>
+  <tr><td>farm-gui 崩溃</td><td class="fail">EXC_CRASH(SIGABRT) · Rust panic 于 <code>tao::…::did_finish_launching</code></td></tr>
+  <tr><td>CLI 对照</td><td class="fail"><code>farm --no-gui</code> exit=134</td></tr>
+</table>
+<figure>
+  <img src="s12-evidence.png" alt="阶段一验收结论">
+  <figcaption>阶段一证据：设备与包信息、摘要校验、启动状态与根因</figcaption>
+</figure>
+<figure>
+  <img src="s12-crash-log.png" alt="崩溃报告关键行">
+  <figcaption>两份崩溃报告关键行、otool 最低系统与 CLI 退出码</figcaption>
+</figure>
+
+<h2>修复要点</h2>
+<ul>
+  <li><code>scripts/go-macos11.mjs</code>：用 <code>go build -overlay</code> 把 <code>crypto/x509</code> 的 darwin 证书链实现换回 <code>SecTrustGetCertificateCount</code> / <code>SecTrustGetCertificateAtIndex</code>（Go 1.24 实现），再把产物 <code>LC_BUILD_VERSION</code> 的 <code>minos</code> 改写为 11.0；标准库结构与预期不符时直接失败。</li>
+  <li><code>scripts/go-build.mjs</code>：darwin 目标统一入口，构建后断言产物不再引用 macOS 12 专属符号。</li>
+  <li><code>scripts/build.sh</code>、<code>scripts/build-desktop.mjs</code> 接入；<code>desktop/tauri.conf.json</code> 最低系统改为 11.0。</li>
+  <li><code>scripts/verification/macos-min-system.mjs</code> + macOS DMG / darwin CLI / desktop CI 步骤：App 的 <code>LSMinimumSystemVersion</code> 必须 11.0，<code>farm</code>/<code>farm-gui</code> minos 不得高于 11.0。</li>
+</ul>
+
+<h2>阶段二：修复后 S12 实测</h2>
+<table>
+  <tr><th style="width:170px">检查项</th><th>结果</th></tr>
+  <tr><td>构建产物</td><td class="pass">amd64 / arm64 均 <code>minos=11.0</code>；<code>SecTrustCopyCertificateChain</code> 引用 0 处</td></tr>
+  <tr><td>启动</td><td class="pass">farm-gui + farm 常驻，1989 LISTEN，endpoint 生成，<code>/api/desktop/health</code> ready</td></tr>
+  <tr><td>HTTPS / 系统证书链</td><td class="pass">内置 ADB 经 HTTPS 下载安装成功（ADB 1.0.41）；<code>/api/version/check</code> 200</td></tr>
+  <tr><td>设备</td><td class="pass">局域网设备 <code>device</code>（M2004J7AC），40 秒持续在线</td></tr>
+  <tr><td>自动化</td><td class="pass">observe 200（1080×2400）；act 200 完成 1/1，随后页面切换到 Settings</td></tr>
+  <tr><td>WS 投屏</td><td class="pass"><code>[ws] server 就绪 codec=h264 448x1024</code>；唤醒并滑动后两帧差异 24,670 像素</td></tr>
+  <tr><td>WebRTC</td><td class="pass">offer H264 448×1024，answer ok，connected，<code>framesDecoded</code> 0→75，<code>bytesReceived</code> 239 KB</td></tr>
+  <tr><td>ADB 重启 / 局域网开关</td><td class="pass"><code>/api/adb/restart</code> {"ok":true} 后设备不断线；<code>/api/adb/lan</code> {"enabled":false,"port":5555}</td></tr>
+</table>
+<figure>
+  <img src="s12-fixed-home.png" alt="修复后 App 主窗口">
+  <figcaption>修复后：App 在 S12 正常运行，自带播放窗出画，任务面板显示 settings/home 任务</figcaption>
+</figure>
+<figure>
+  <img src="s12-fixed-player-ws.png" alt="播放页 WS 投屏">
+  <figcaption>浏览器播放页：WS 投屏 448×1024，画面为设备设置页（已唤醒并滑动）</figcaption>
+</figure>
+
+<h2>观察项</h2>
+<ul>
+  <li>内置 ADB 安装完成后来源仍是 <code>system</code>，需要把 <code>adb.source</code> 切到 <code>builtin</code> 才生效。</li>
+  <li>新机器的 <code>~/.android/adbkey</code> 未授权会让设备停在 <code>unauthorized</code>；复制已授权密钥并 <code>POST /api/adb/restart</code> 即恢复。</li>
+  <li>设备熄屏时播放页显示“设备屏幕已熄灭”，两帧零差异不代表没出帧；先 <code>keyevent 224</code> 唤醒。</li>
+  <li>本机 Chrome 的 <code>--headless=new --screenshot</code> 会挂住，取证改用 <code>open</code> + <code>screencapture</code>；<code>open -a "Google Chrome" "file:///…"</code> 需传纯路径。</li>
+</ul>
+</body>
+</html>

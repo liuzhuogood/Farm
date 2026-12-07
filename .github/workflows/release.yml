@@ -78,6 +78,10 @@ jobs:
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
         run: node scripts/verification/cli-mode.mjs farm-${{ matrix.suffix }}
 
+      - name: Verify macOS 11 compatibility
+        if: matrix.goos == 'darwin'
+        run: node scripts/verification/macos-min-system.mjs "$BINARY_NAME"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

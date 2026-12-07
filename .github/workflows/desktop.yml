@@ -52,7 +52,9 @@ jobs:
           python -m pip install ./packages/python-sdk
           go test ./...
       - name: Test release version synchronization
-        run: node --test scripts/sync-version.test.mjs
+        run: |
+          node --test scripts/sync-version.test.mjs
+          node --test scripts/go-macos11.test.mjs
       - name: Build desktop and installers
         if: runner.os == 'Windows'
         shell: pwsh
@@ -73,6 +75,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify desktop service lifecycle
         run: node scripts/verification/desktop-service.mjs
+      - name: Verify macOS 11 compatibility
+        if: runner.os == 'macOS'
+        run: node scripts/verification/macos-min-system.mjs desktop/target/release/bundle
       - name: Verify release manifest contracts
         run: node scripts/verification/release-manifest.mjs
       - name: Check Rust

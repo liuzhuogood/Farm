@@ -1,0 +1,183 @@
+S12 测试与修复验证日志（2026-12-07）
+====================================
+
+一、环境与基线
+--------------
+$ date
+2026年12月 7日 星期一 10时01分06秒 CST
+
+$ ssh 10.0.0.12 'sw_vers; uname -m; sysctl -n machdep.cpu.brand_string'
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+Model Identifier: MacBookPro11,3
+
+$ git fetch origin && git pull --ff-only && git rev-parse HEAD origin/main
+Already up to date.
+4b30d88a9f1201c86f513306087f5d362db71ab0
+4b30d88a9f1201c86f513306087f5d362db71ab0
+
+$ git diff --name-only f5b4be4..HEAD -- . ':!docs'
+(空：上一轮 S12 测试后无源码改动)
+
+$ curl -s https://api.github.com/repos/liuzhuogood/Farm/releases/latest | jq -r .tag_name
+v2026.12.4   (published 2026-12-04T16:05:01Z)
+farm-v2026.12.4-macos-amd64-gui.dmg  22707648  sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+
+二、阶段一：同包替换安装复测（崩溃复现）
+----------------------------------------
+$ shasum -a 256 farm-v2026.12.4-macos-amd64-gui.dmg
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+（S12 侧复核一致，文件大小 22,707,648）
+
+$ defaults read /Applications/Farm.app/Contents/Info.plist CFBundleShortVersionString
+2026.12.4
+$ defaults read /Applications/Farm.app/Contents/Info.plist LSMinimumSystemVersion
+10.13
+
+$ open -a /Applications/Farm.app ; echo open_rc=$?
+open_rc=0
+t=2s pids={}
+t=4s pids={}
+...（12 秒内 6 次轮询均无 Farm 进程）
+$ lsof -nP -iTCP:1989 -sTCP:LISTEN
+（无输出）
+$ curl -s -o /dev/null -w 'http=%{http_code}\n' http://127.0.0.1:1989/api/desktop/health
+http=000
+$ ls ~/Library/Application\ Support/com.farm.desktop/
+desktop.log  desktop-gui.log（未生成 desktop-endpoint.json）
+
+崩溃报告：
+farm-gui_2026-12-07-100203_1234deMacBook-Pro.crash
+  Process: farm-gui [54555]  Identifier: com.farm.desktop  Version: 2026.12.4
+  Exception Type: EXC_CRASH (SIGABRT)
+  std::panicking::rust_panic_with_hook
+  core::panicking::panic_cannot_unwind
+  tao::platform_impl::platform::app_delegate::did_finish_launching
+farm_2026-12-07-100203_1234deMacBook-Pro.crash
+  Process: farm [54559]  OS Version: macOS 11.7.6 (20G1231)
+  Exception Type: EXC_CRASH (SIGABRT)
+  Termination Reason: DYLD, [0x4] Symbol missing
+  dyld: Symbol not found: _SecTrustCopyCertificateChain
+    Referenced from: /Applications/Farm.app/Contents/MacOS/farm
+    (which was built for Mac OS X 12.0)
+    Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+CLI 对照：
+$ /Applications/Farm.app/Contents/MacOS/farm --no-gui
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+cli_exit=134
+
+二进制最低系统：
+farm     : LC_BUILD_VERSION minos 12.0 (sdk 12.0)
+farm-gui : LC_VERSION_MIN_MACOSX version 10.13 (sdk 15.5)
+Info.plist LSMinimumSystemVersion = 10.13
+macOS 11 的 Security.framework 中该符号数量：0
+
+三、修复构建与静态校验
+----------------------
+$ node --test scripts/go-macos11.test.mjs
+# pass 6 / fail 0
+
+$ GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 node scripts/go-build.mjs -trimpath -ldflags="-s -w" -o /tmp/farm-amd64-fixed
+[构建] macOS 11 兼容标准库补丁: .cache/go-macos11/go1.26.2/overlay.json
+[构建] /tmp/farm-amd64-fixed minOS 11.0（声明 11.0）
+{"kind":"LC_BUILD_VERSION","minOS":"11.0","sdk":"12.0"}
+SecTrustCopyCertificateChain 引用：0
+旧 API（SecTrustGetCertificateCount）引用：3
+
+$ GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 node scripts/go-build.mjs -o /tmp/farm-arm64-fixed
+[构建] /tmp/farm-arm64-fixed minOS 11.0（声明 11.0）
+SecTrustCopyCertificateChain 引用：0
+
+$ bash scripts/build.sh -trimpath -ldflags="-s -w -X main.distributionMode=cli" -o /tmp/farm-cli-buildtest
+（前端 + Go 构建 7.7s）
+[构建] /tmp/farm-cli-buildtest minOS 11.0（声明 11.0）
+
+$ node scripts/verification/macos-min-system.mjs /tmp/farm-amd64-fixed
+farm-amd64-fixed minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+
+$ node scripts/verification/macos-min-system.mjs /tmp/farm-orig-2026.12.4
+AssertionError: minos=12.0 高于声明的 11.0
+
+四、阶段二：修复后 S12 实测
+--------------------------
+$ cp /Applications/Farm.app/Contents/MacOS/farm /tmp/s12-test-1207/farm-2026.12.4-orig
+$ cp /tmp/s12-test-1207/farm-amd64-fixed /Applications/Farm.app/Contents/MacOS/farm
+$ codesign --force --deep -s - /Applications/Farm.app && codesign --verify --deep --strict /Applications/Farm.app
+ok
+
+$ open -a /Applications/Farm.app
+t=3s pids={56626 56628}
+...（24 秒内持续存活）
+56626 /Applications/Farm.app/Contents/MacOS/farm-gui
+56628 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir .../com.farm.desktop --desktop-ready .../desktop-ready-56626.json
+farm    56628 liuzhuo   14u  IPv4 ...  TCP 127.0.0.1:1989 (LISTEN)
+desktop-endpoint.json 已生成
+
+$ curl -H "Authorization: Bearer <desktop-ready-56626 token>" http://127.0.0.1:1989/api/desktop/health
+{"status":"ready"}
+$ curl http://127.0.0.1:1989/api/version/health
+{"version":"v2026.12.4"}
+
+内置 ADB 安装（HTTPS，系统证书链）：
+$ POST /api/dependencies/install {"id":"adb","accept_license":true}
+202 → 后台下载解压；日志 [Dependencies] 安装结束 id=adb error=<nil>
+$ PUT /api/dependencies/config {"schema":2,"adb":{"source":"builtin"},"python":{"source":"system"}}
+204
+$ GET /api/dependencies
+adb True .../dependencies/adb/adb Android Debug Bridge version 1.0.41
+
+版本检查（GitHub API over HTTPS）：
+$ GET /api/version/check
+200 {"current_version":"v2026.12.4","latest_version":"v2026.12.4","channel":"stable",...}
+
+设备：
+$ POST /api/devices {"serial":"10.0.0.30:5555","alias":"Redmi-S12验证"}
+201 state=connecting
+（初连 unauthorized：新机器 adbkey 未授权）
+$ scp ~/.android/adbkey* 10.0.0.12:~/.android/ && POST /api/adb/restart
+{"ok":true}
+t=5s [('10.0.0.30:5555','device','M2004J7AC')]
+...（40 秒内持续 device）
+$ GET /api/automation/devices
+设备 "Redmi-S12验证" · serial "10.0.0.30:5555" · 在线
+
+自动化：
+$ GET /api/automation/observe?serial=10.0.0.30:5555&formats=ref&diff=false&settle_ms=300
+200 screen 1080x2400 · app: SystemUI (com.android.systemui)
+$ POST /api/automation/act?serial=...&title=settings  (体: adb shell monkey -p com.android.settings 1)
+200 状态 已完成 完成 1/1
+$ GET /api/automation/observe?...
+screen 1080x2400 · app: Settings (com.android.settings)
+
+WS 投屏：
+[ws] 客户端连接 serial=10.0.0.30:5555
+[ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+播放页 canvas 448x1024；keyevent 224 唤醒 + 两次滑动后两帧差异 24,670 像素（bbox 8,0-871,748）
+
+WebRTC：
+[webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a
+[webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f
+[webrtc] 已生成 offer ... 448x1024
+[webrtc] 协商完成 m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+[webrtc] 开始推流 ... 首帧 pts=16463706154us
+[webrtc] 连接状态 ... state=connected
+客户端 stats 采样（2.5s 间隔）：
+  framesDecoded 0 → 0 → 0 → 0 → 11 → 16 → 29 → 33 → 44 → 52 → 70 → 75
+  bytesReceived 0 → 36,282 → 71,525 → 110,543 → 145,001 → 185,055 → 239,266 → 239,401
+  frameWidth/Height 448x1024，connectionState=connected
+
+$ GET /api/adb/lan
+{"enabled":false,"port":5555}
+
+五、取证方式
+------------
+- 崩溃摘要与二进制信息：S12 上渲染大字号 HTML，`open -a "Google Chrome" /tmp/.../evidence.html` 后
+  `sudo launchctl asuser 502 sudo -u liuzhuo /usr/sbin/screencapture -x <png>`（rc=0）。
+- 修复后 UI：`open -a /Applications/Farm.app` 置前后整屏截图（s12-fixed-home.png）。
+- 播放页：S12 Chrome 138 `--remote-debugging-port=9222 --app=…/player?serial=…`，本机 `ssh -L 19222:127.0.0.1:9222`，
+  用 node（内置 WebSocket）调 CDP `Page.captureScreenshot` / `Runtime.evaluate`。
