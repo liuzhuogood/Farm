@@ -1,0 +1,223 @@
+==== Farm 桌面端日志（尾部 160 行，已过滤 mdns 噪声）====
+﻿2026/12/07 05:58:35 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 104 次（10.0.0.30:5555）
+2026/12/07 05:58:35 [Device] adb disconnect 失败 serial=10.0.0.30:5555: exit status 1: error: protocol fault (couldn't read status): connection reset
+2026/12/07 05:58:38 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/07 05:58:38 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/07 05:59:00 [Device] adb connect 失败 serial=10.0.0.30:5555: exit status 1: 
+2026/12/07 05:59:00 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=107
+2026/12/07 05:59:40 [Device] adb connect 失败 serial=10.0.0.30:5555: exit status 1: 
+2026/12/07 05:59:40 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=111
+2026/12/07 06:00:10 [Device] adb connect 失败 serial=10.0.0.30:5555: exit status 1: 
+2026/12/07 06:00:10 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=114
+2026/12/07 06:00:40 [Device] adb connect 失败 serial=10.0.0.30:5555: exit status 1: 
+2026/12/07 06:00:40 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=117
+2026/12/07 06:00:45 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 117 次（10.0.0.30:5555）
+2026/12/07 06:00:47 [Device] ADB 服务已重启
+2026/12/07 06:00:47 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/07 06:11:05 [IdleScreen] 空闲超时已熄屏 serial=10.0.0.30:5555 idle=10m0s
+2026/12/08 00:02:39 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/08 00:02:39 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/08 00:02:39 模板存储目录: data\templates
+2026/12/08 00:02:39 adb 路径: @farm/adb
+2026/12/08 00:02:39 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/08 00:03:29 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/08 00:04:52 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/08 00:04:54 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/08 00:05:15 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:05:15 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/08 00:05:16 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=959ms skippedPush=true size=448x1024
+2026/12/08 00:05:16 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:05:56 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:05:56 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:05:57 [VisionFrames] 首帧上传 serial=10.0.0.30:5555 448x1024
+2026/12/08 00:06:12 [ws] control write failed serial=10.0.0.30:5555: expired
+2026/12/08 00:06:12 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:06:13 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:06:13 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:07:02 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:07:02 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/08 00:07:02 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/08 00:07:50 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:07:50 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/08 00:07:50 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/08 00:08:21 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659670066573700 state=closed
+2026/12/08 00:08:21 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=515
+2026/12/08 00:08:22 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659670066573700 发送=0 丢弃=0
+2026/12/08 00:08:22 [webrtc] 建立桥接失败 serial=10.0.0.30:5555 err=ICE 候选收集超时
+2026/12/08 00:08:22 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=1133
+2026/12/08 00:08:22 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659617954899500 发送=0 丢弃=0
+2026/12/08 00:08:22 [webrtc] 建立桥接失败 serial=10.0.0.30:5555 err=ICE 候选收集超时
+2026/12/08 00:08:22 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659617954899500 state=closed
+2026/12/08 00:08:30 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:08:30 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/08 00:08:30 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/08 00:08:38 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659710717042200 448x1024
+2026/12/08 00:09:39 [webrtc] 回收空闲会话 id=10.0.0.30:5555-1796659710717042200
+2026/12/08 00:09:39 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/08 00:09:40 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/08 00:09:40 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/08 00:09:41 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=1112
+2026/12/08 00:09:41 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659710717042200 发送=0 丢弃=0
+2026/12/08 00:09:41 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659710717042200 state=closed
+2026/12/08 00:09:45 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 448x1024
+2026/12/08 00:09:45 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/08 00:09:47 [webrtc] 已开始推流 id=10.0.0.30:5555-1796659779803819100
+2026/12/08 00:09:47 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 首帧 pts=25750627522us
+2026/12/08 00:09:47 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 state=connecting
+sender_interceptor WARNING: 2026/12/08 00:09:49 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:49 failed sending: the DTLS transport has not started yet
+mux WARNING: 2026/12/08 00:09:50 Warning: mux: no endpoint for packet starting with 22, adding to queue size(0)
+mux WARNING: 2026/12/08 00:09:50 Warning: mux: no endpoint for packet starting with 22, adding to queue size(1)
+mux WARNING: 2026/12/08 00:09:50 Warning: mux: no endpoint for packet starting with 22, adding to queue size(2)
+mux WARNING: 2026/12/08 00:09:50 Warning: mux: no endpoint for packet starting with 22, adding to queue size(3)
+sender_interceptor WARNING: 2026/12/08 00:09:50 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:51 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:52 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:53 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:54 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:55 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/08 00:09:57 failed sending: the DTLS transport has not started yet
+2026/12/08 00:09:58 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 state=connected
+2026/12/08 00:09:58 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/08 00:09:59 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/08 00:10:23 [ws] 会话结束 serial=10.0.0.30:5555
+pc WARNING: 2026/12/08 00:10:23 Failed to accept RTP stream is already closed
+pc WARNING: 2026/12/08 00:10:23 Failed to accept RTCP stream is already closed
+2026/12/08 00:10:23 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 state=closed
+2026/12/08 00:10:42 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:62504 settle_ms=300
+2026/12/08 00:10:42 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/08 00:10:43 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=385 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/08 00:10:43 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/08 00:10:46 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3139 xml_bytes=46058 error=<nil>
+2026/12/08 00:10:46 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3897 source=uiautomator stage=fetch_ui_xml xml_bytes=46058
+2026/12/08 00:10:47 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=57 focus_ref=57 stage=parse_hierarchy
+2026/12/08 00:10:47 [StreamKeeper] 启动视频流自主保活 serial=10.0.0.30:5555 ttl=15m0s
+2026/12/08 00:10:47 [StreamKeeper] 未找到系统 ffmpeg，将由匹配服务 worker 或客户端补充推帧 serial=10.0.0.30:5555
+2026/12/08 00:10:57 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/08 00:10:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/08 00:10:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/08 00:10:59 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=57 next_ocr=0 output_bytes=2066 output_lines=58
+2026/12/08 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Home elapsed_ms=16899 orientation=portrait package=com.miui.home screen=1080x2400
+2026/12/08 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=16900 output_bytes=2066 output_lines=58
+2026/12/08 00:10:59 [Automation] automation.error serial= title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/08 00:10:59 [Automation] automation.request serial=bad title="" 收到统一感知请求 diff=false formats=ref remote_addr=127.0.0.1:62504 settle_ms=300
+2026/12/08 00:10:59 [Automation] automation.observe serial=bad title="" 感知请求开始 diff=false formats=ref settle_ms=300
+2026/12/08 00:10:59 [Companion] snapshot serial=bad elapsed_ms=151 xml_bytes=0 error=adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: 
+2026/12/08 00:10:59 [Companion] falling back serial=bad error=adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: 
+2026/12/08 00:11:00 [Automation] automation.error serial=bad title="" 获取 Accessibility 快照失败 error=companion failed (adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: ); cannot safely prepare dump: adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found:  stage=fetch_ui_xml
+2026/12/08 00:11:00 [Automation] automation.error serial=bad title="" fetch ui xml: companion failed (adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: ); cannot safely prepare dump: adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found:  elapsed_ms=994
+2026/12/08 00:11:11 [Automation] automation.error serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/08 00:11:11 [Automation] automation.error serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/08 00:11:32 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_b5b91af5cda738e88e42ba1d total=1
+2026/12/08 00:11:33 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_b5b91af5cda738e88e42ba1d total=1
+2026/12/08 00:11:40 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_4dc4456172a8b734ef80be15 total=1
+2026/12/08 00:11:40 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_4dc4456172a8b734ef80be15 total=1
+2026/12/08 00:11:42 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_a9d6c039cbab35b900b2fde7 total=1
+2026/12/08 00:11:42 [Automation] automation.observe serial=10.0.0.30:5555 title="windows11-1208-verify" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:43 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=355 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/08 00:11:43 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/08 00:11:46 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2953 xml_bytes=7349 error=<nil>
+2026/12/08 00:11:46 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3693 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_a9d6c039cbab35b900b2fde7 xml_bytes=7349
+2026/12/08 00:11:47 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" Accessibility 树解析完成 elements=8 focus_ref=3 stage=parse_hierarchy step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:51 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/08 00:11:53 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.diff serial=10.0.0.30:5555 title="windows11-1208-verify" 全量渲染完成 is_diff=false mode=full next_elements=8 next_ocr=0 output_bytes=585 output_lines=9 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 感知响应完成 app=Gallery elapsed_ms=10743 orientation=portrait package=com.miui.gallery screen=1080x2400 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a9d6c039cbab35b900b2fde7 total=1
+2026/12/08 00:11:53 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63473->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63471->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63472->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:63455: use of closed network connection
+2026/12/08 00:11:53 [webrtc] 设备视频流结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100
+2026/12/08 00:11:53 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=0
+2026/12/08 00:11:53 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 发送=1156 丢弃=0
+2026/12/08 00:11:53 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:11:53 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/08 00:11:54 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:56 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+)，强制重新 push jar 并重试
+2026/12/08 00:11:56 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:11:57 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/08 00:11:57 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/08 00:11:57 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:57 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:11:58 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:58 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:12:00 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:12:00 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/08 00:12:01 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.149s skippedPush=true size=976x2176
+2026/12/08 00:12:01 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:12:45 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/08 00:12:45 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:13:36 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:13:36 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:13:38 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:13:38 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:14:14 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:61896: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:14:14 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:14:15 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/08 00:14:15 [ws] 会话结束 serial=10.0.0.30:5555
+
+
+==== 通道关键日志（ws / rtc / webrtc / LanADB / Automation）====
+﻿2026/12/08 00:10:23 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 state=closed
+2026/12/08 00:10:42 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:62504 settle_ms=300
+2026/12/08 00:10:42 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/08 00:10:46 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3897 source=uiautomator stage=fetch_ui_xml xml_bytes=46058
+2026/12/08 00:10:47 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=57 focus_ref=57 stage=parse_hierarchy
+2026/12/08 00:10:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/08 00:10:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/08 00:10:59 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=57 next_ocr=0 output_bytes=2066 output_lines=58
+2026/12/08 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Home elapsed_ms=16899 orientation=portrait package=com.miui.home screen=1080x2400
+2026/12/08 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=16900 output_bytes=2066 output_lines=58
+2026/12/08 00:10:59 [Automation] automation.error serial= title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/08 00:10:59 [Automation] automation.request serial=bad title="" 收到统一感知请求 diff=false formats=ref remote_addr=127.0.0.1:62504 settle_ms=300
+2026/12/08 00:10:59 [Automation] automation.observe serial=bad title="" 感知请求开始 diff=false formats=ref settle_ms=300
+2026/12/08 00:11:00 [Automation] automation.error serial=bad title="" 获取 Accessibility 快照失败 error=companion failed (adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: ); cannot safely prepare dump: adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found:  stage=fetch_ui_xml
+2026/12/08 00:11:00 [Automation] automation.error serial=bad title="" fetch ui xml: companion failed (adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found: ); cannot safely prepare dump: adb shell settings get secure enabled_accessibility_services: exit status 1: adb.exe: device 'bad' not found:  elapsed_ms=994
+2026/12/08 00:11:11 [Automation] automation.error serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/08 00:11:11 [Automation] automation.error serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/08 00:11:32 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_b5b91af5cda738e88e42ba1d total=1
+2026/12/08 00:11:33 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_b5b91af5cda738e88e42ba1d total=1
+2026/12/08 00:11:40 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_4dc4456172a8b734ef80be15 total=1
+2026/12/08 00:11:40 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_4dc4456172a8b734ef80be15 total=1
+2026/12/08 00:11:42 [Automation] automation.request serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次开始 task_id=task_a9d6c039cbab35b900b2fde7 total=1
+2026/12/08 00:11:42 [Automation] automation.observe serial=10.0.0.30:5555 title="windows11-1208-verify" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:46 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3693 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_a9d6c039cbab35b900b2fde7 xml_bytes=7349
+2026/12/08 00:11:47 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" Accessibility 树解析完成 elements=8 focus_ref=3 stage=parse_hierarchy step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="windows11-1208-verify" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.diff serial=10.0.0.30:5555 title="windows11-1208-verify" 全量渲染完成 is_diff=false mode=full next_elements=8 next_ocr=0 output_bytes=585 output_lines=9 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 感知响应完成 app=Gallery elapsed_ms=10743 orientation=portrait package=com.miui.gallery screen=1080x2400 step_index=1 task_id=task_a9d6c039cbab35b900b2fde7
+2026/12/08 00:11:53 [Automation] automation.response serial=10.0.0.30:5555 title="windows11-1208-verify" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a9d6c039cbab35b900b2fde7 total=1
+2026/12/08 00:11:53 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63473->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63471->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:63472->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:11:53 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:63455: use of closed network connection
+2026/12/08 00:11:53 [webrtc] 设备视频流结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100
+2026/12/08 00:11:53 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=0
+2026/12/08 00:11:53 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796659779803819100 发送=1156 丢弃=0
+2026/12/08 00:11:53 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:11:53 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/08 00:11:54 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:56 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+2026/12/08 00:11:56 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:11:57 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:57 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:11:58 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:11:58 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/08 00:12:00 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:12:00 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/08 00:12:01 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.149s skippedPush=true size=976x2176
+2026/12/08 00:12:01 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:12:45 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/08 00:12:45 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:13:36 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:13:36 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:13:38 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/08 00:13:38 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/08 00:14:14 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:61896: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/08 00:14:14 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/08 00:14:15 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/08 00:14:15 [ws] 会话结束 serial=10.0.0.30:5555
