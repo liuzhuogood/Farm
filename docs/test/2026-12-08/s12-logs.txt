@@ -1,0 +1,496 @@
+# S12 测试日志（2026-12-08）
+
+## 环境
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+MacBookPro11,3
+2026年12月 8日 星期二 10时07分13秒 CST
+
+## 下载与摘要（开发机）
+-rw-r--r--@ 1 <user>  wheel  22707648 12月  8 10:00 farm-v2026.12.4-macos-amd64-gui.dmg
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+Release digest: sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+
+## 设备侧摘要复核
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  /tmp/s12-test-1208/farm-v2026.12.4-macos-amd64-gui.dmg
+
+## step1-mount.txt
++ D=/tmp/s12-test-1208
++ rm -rf /tmp/s12-test-1208/mnt
++ mkdir -p /tmp/s12-test-1208/mnt
++ hdiutil attach -nobrowse -readonly -mountpoint /tmp/s12-test-1208/mnt /tmp/s12-test-1208/farm-v2026.12.4-macos-amd64-gui.dmg
+正在检查“Protective Master Boot Record (MBR : 0)”的校验和…
+Protective Master Boot Record (MBR :：已验证CRC32 $275CA650
+正在检查“GPT Header (Primary GPT Header : 1)”的校验和…
+ GPT Header (Primary GPT Header : 1)：已验证CRC32 $A654454C
+正在检查“GPT Partition Data (Primary GPT Table : 2)”的校验和…
+GPT Partition Data (Primary GPT Tabl：已验证CRC32 $148A77C5
+正在检查“ (Apple_Free : 3)”的校验和…
+                    (Apple_Free : 3)：已验证CRC32 $00000000
+正在检查“disk image (Apple_HFS : 4)”的校验和…
+          disk image (Apple_HFS : 4)：已验证CRC32 $A426E01E
+正在检查“ (Apple_Free : 5)”的校验和…
+                    (Apple_Free : 5)：已验证CRC32 $00000000
+正在检查“GPT Partition Data (Backup GPT Table : 6)”的校验和…
+GPT Partition Data (Backup GPT Table：已验证CRC32 $148A77C5
+正在检查“GPT Header (Backup GPT Header : 7)”的校验和…
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $01BE898E
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1208/mnt
+attach_rc=0
++ echo attach_rc=0
++ ls /tmp/s12-test-1208/mnt
+Applications
+Farm.app
+解决打开报错指引.txt
++ test -d /tmp/s12-test-1208/mnt/Farm.app
+MOUNT_OK
++ echo MOUNT_OK
++ defaults read /tmp/s12-test-1208/mnt/Farm.app/Contents/Info.plist CFBundleShortVersionString
+2026.12.4
++ defaults read /tmp/s12-test-1208/mnt/Farm.app/Contents/Info.plist LSMinimumSystemVersion
+10.13
++ otool -l /tmp/s12-test-1208/mnt/Farm.app/Contents/MacOS/farm
++ grep -A4 -m2 'LC_BUILD_VERSION\|LC_VERSION_MIN'
++ head -12
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+      sdk 12.0
++ shasum -a 256 /tmp/s12-test-1208/mnt/Farm.app/Contents/MacOS/farm /tmp/s12-test-1208/mnt/Farm.app/Contents/MacOS/farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /tmp/s12-test-1208/mnt/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /tmp/s12-test-1208/mnt/Farm.app/Contents/MacOS/farm-gui
+
+## step2-install.txt
++ D=/tmp/s12-test-1208
++ test -d /tmp/s12-test-1208/mnt/Farm.app
++ osascript -e 'tell application "Farm" to quit'
++ sleep 1
++ pkill -f /Applications/Farm.app/Contents/MacOS
++ sleep 1
++ rm -rf /Applications/Farm.app
++ echo rm_rc=0
+rm_rc=0
++ cp -R /tmp/s12-test-1208/mnt/Farm.app /Applications/Farm.app
+cp_rc=0
++ echo cp_rc=0
++ xattr -dr com.apple.quarantine /Applications/Farm.app
+xattr_rc=0
++ echo xattr_rc=0
++ hdiutil detach /tmp/s12-test-1208/mnt
+"disk2" ejected.
+detach_rc=0
++ echo detach_rc=0
++ defaults read /Applications/Farm.app/Contents/Info.plist CFBundleShortVersionString
+2026.12.4
++ defaults read /Applications/Farm.app/Contents/Info.plist LSMinimumSystemVersion
+10.13
++ shasum -a 256 /Applications/Farm.app/Contents/MacOS/farm /Applications/Farm.app/Contents/MacOS/farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
+
+## step3-launch.txt
++ date
+2026年12月 8日 星期二 10时01分03秒 CST
++ caffeinate -u -t 3
++ sleep 1
++ ls /Users/<user>/Library/Logs/DiagnosticReports/
++ grep -i farm
++ tail -3
+farm_2026-12-07-100203_<s12>.crash
+farm_2026-12-07-100223-1_<s12>.crash
+farm_2026-12-07-100223_<s12>.crash
++ open -a /Applications/Farm.app
++ echo open_rc=0
+open_rc=0
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 1 (10:01:10)
++ echo '--- poll 1 (10:01:10)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 2 (10:01:12)
++ echo '--- poll 2 (10:01:12)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 3 (10:01:14)
++ echo '--- poll 3 (10:01:14)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 4 (10:01:16)
++ echo '--- poll 4 (10:01:16)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 5 (10:01:18)
++ echo '--- poll 5 (10:01:18)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ for i in 1 2 3 4 5 6
++ sleep 2
+++ date +%H:%M:%S
+--- poll 6 (10:01:20)
++ echo '--- poll 6 (10:01:20)'
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
+no farm process
++ echo 'no farm process'
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -2
++ curl -s -m 2 -o /dev/null -w 'desktop_health_http=%{http_code}\n' http://<ip>/health
+desktop_health_http=000
++ ls -l '/Users/<user>/Library/Application Support/com.farm.desktop/'
++ tail -6
+total 56
+drwxr-xr-x  6 <user>  staff    192 12  7 23:56 data
+drwx------  7 <user>  staff    224 12  7 10:29 dependencies
+-rw-r--r--  1 <user>  staff   2140 12  8 10:01 desktop-gui.log
+-rw-r--r--  1 <user>  staff  23827 12  8 10:01 desktop.log
++ ls /Users/<user>/Library/Logs/DiagnosticReports/
++ grep -i farm
++ tail -4
+farm_2026-12-07-100203_<s12>.crash
+farm_2026-12-07-100223-1_<s12>.crash
+farm_2026-12-07-100223_<s12>.crash
+farm_2026-12-08-100109_<s12>.crash
+
+## step4-crash.txt
++ ls /Users/<user>/Library/Logs/DiagnosticReports/
++ grep -i farm
++ grep 2026-12-08
+farm-gui_2026-12-08-100110_<s12>.crash
+farm_2026-12-08-100109_<s12>.crash
+++ ls /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
+===== /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash
++ for f in '$(ls ~/Library/Logs/DiagnosticReports/farm*2026-12-08*.crash 2>/dev/null)'
++ echo '===== /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash'
++ grep -m3 -E '^(Process|Identifier|Version|OS Version)' /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash
+Process:               farm-gui [79637]
+Identifier:            com.farm.desktop
+Version:               2026.12.4 (2026.12.4)
++ grep -m2 -E 'Termination|Exception Type|Crashed Thread|_SecTrustCopyCertificateChain' /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash
+Crashed Thread:        0  main  Dispatch queue: com.apple.main-thread
+Exception Type:        EXC_CRASH (SIGABRT)
++ grep -m2 -E 'built for Mac OS X|Symbol missing|DYLD' /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash
++ grep -m1 -A6 'Application Specific Information' /Users/<user>/Library/Logs/DiagnosticReports/farm-gui_2026-12-08-100110_<s12>.crash
+Application Specific Information:
++ for f in '$(ls ~/Library/Logs/DiagnosticReports/farm*2026-12-08*.crash 2>/dev/null)'
+===== /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
++ echo '===== /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash'
++ grep -m3 -E '^(Process|Identifier|Version|OS Version)' /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
+Process:               farm [79639]
+Identifier:            farm
+Version:               ???
++ grep -m2 -E 'Termination|Exception Type|Crashed Thread|_SecTrustCopyCertificateChain' /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
+Crashed Thread:        0
+Exception Type:        EXC_CRASH (SIGABRT)
++ grep -m2 -E 'built for Mac OS X|Symbol missing|DYLD' /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
++ grep -m1 -A6 'Application Specific Information' /Users/<user>/Library/Logs/DiagnosticReports/farm_2026-12-08-100109_<s12>.crash
+Application Specific Information:
+===== desktop.log tail
++ echo '===== desktop.log tail'
++ tail -25 '/Users/<user>/Library/Application Support/com.farm.desktop/desktop.log'
+2026/12/07 10:45:51 [scrcpy:<ip>] server 进程退出: signal: killed
+2026/12/07 10:55:56 [IdleScreen] 空闲超时已熄屏 serial=<ip> idle=10m0s
+2026/12/07 17:00:25 [Device] adb connect 失败 serial=<ip>: signal: killed: 
+2026/12/07 17:00:25 [Device] 自动重连未恢复 serial=<ip> 连续失败=1
+2026/12/07 17:00:50 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 3 次（<ip>）
+2026/12/07 17:00:55 [Device] adb connect 失败 serial=<ip>: signal: killed: * daemon not running; starting now at tcp:5037
+* daemon started successfully
+2026/12/07 17:00:55 [Device] 自动重连未恢复 serial=<ip> 连续失败=4
+2026/12/07 17:01:10 [Device] adb kill-server 未成功，继续启动服务: signal: killed: 
+2026/12/07 17:01:10 [Device] adb server 未在 3s 内释放 <ip>，仍尝试启动
+2026/12/07 17:01:10 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/07 17:01:10 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/07 17:11:21 [IdleScreen] 空闲超时已熄屏 serial=<ip> idle=10m0s
+2026/12/07 19:03:40 [Device] adb connect 未成功 serial=<ip>: failed to connect to '<ip>': Host is down
+2026/12/07 19:03:40 [Device] 自动重连未恢复 serial=<ip> 连续失败=1
+2026/12/07 19:04:10 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 3 次（<ip>）
+2026/12/07 19:04:10 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/07 19:04:10 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/07 19:04:13 [Device] adb connect 未成功 serial=<ip>: failed to connect to '<ip>': Host is down
+2026/12/07 19:04:13 [Device] 自动重连未恢复 serial=<ip> 连续失败=4
+2026/12/07 19:14:30 [IdleScreen] 空闲超时已熄屏 serial=<ip> idle=10m0s
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+===== desktop-gui.log tail
++ echo '===== desktop-gui.log tail'
++ tail -20 '/Users/<user>/Library/Application Support/com.farm.desktop/desktop-gui.log'
+[1795744991] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795745353] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795745370] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795745446] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795745500] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795745549] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795831364] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1795917738] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796004098] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796004159] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796004321] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796176967] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796263421] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796349715] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796436139] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796485231] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796522554] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796608923] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796610290] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+[1796695269] [Desktop] 桌面外壳启动 data=/Users/<user>/Library/Application Support/com.farm.desktop
+
+## step5-cli.txt
++ /Applications/Farm.app/Contents/MacOS/farm --no-gui --help
+bash: line 2: 79718 Abort trap: 6           /Applications/Farm.app/Contents/MacOS/farm --no-gui --help > /tmp/s12-test-1208/cli-help.txt 2>&1
+cli_help_rc=134
++ echo cli_help_rc=134
++ tail -3 /tmp/s12-test-1208/cli-help.txt
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
++ timeout 15 /Applications/Farm.app/Contents/MacOS/farm --no-gui
+cli_run_rc=127
++ echo cli_run_rc=127
++ tail -5 /tmp/s12-test-1208/cli-run.txt
+bash: line 3: timeout: command not found
++ otool -l /Applications/Farm.app/Contents/MacOS/farm
++ grep -A4 LC_BUILD_VERSION
++ head -6
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+      sdk 12.0
++ otool -l /Applications/Farm.app/Contents/MacOS/farm-gui
++ grep -A4 -m1 'LC_BUILD_VERSION\|LC_VERSION_MIN'
++ head -6
+      cmd LC_VERSION_MIN_MACOSX
+
+## step7-api.txt
+port=1989 token_len=64
+{
+  "url": "http://<ip>",
+  "port": 1989,
+  "pid": 79779
+}
+=== /api/desktop/health -> 200
+{"status":"ready"}
+
+=== /api/version/health -> 200
+{"version":"v2026.12.4"}
+
+=== /api/version/status -> 200
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+=== /api/devices -> 200
+[{"serial":"<ip>","state":"offline","source":"manual","alias":"Redmi-S12验证","identifier":"Redmi-S12验证","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"cpu_temp_supported":false,"identity":"","identity_source":"pending","active_kind":"","connections":[{"kind":"wifi","serial":"<ip>","address":"<ip>","state":"offline","online":false,"active":false,"last_seen_at":0}]}]
+
+=== /api/dependencies -> 200
+{"tools":[{"id":"adb","name":"ADB","purpose":"设备连接与控制","installed":true,"path":"/Users/<user>/Library/Application Support/com.farm.desktop/dependencies/adb/adb","version":"Android Debug Bridge version 1.0.41","error":"","download_url":"https://developer.android.com/tools/releases/platform-tools"},{"id":"python","name":"Python","purpose":"自动化脚本","installed":true,"path":"/usr/local/bin/python3","version":"Python 3.15.2","error":"","download_url":"https://www.python.org/downloads/"},{"id":"scrcpy-server","name":"scrcpy-server","purpose":"设备投屏","installed":true,"pa
+=== /api/adb/lan -> 200
+{"enabled":false,"port":5555}
+
+route / -> 200
+route /tasks -> 200
+route /api -> 200
+route /ai-integration -> 200
+route /api/openapi.json -> 200
+route /fram.skill -> 200
+route /api/webrtc/poc -> 404
+## step8-adb-restart.txt
+--- POST /api/adb/restart
+http=200 time=3.047753
+{"ok":true}
+
+--- GET /api/devices (after restart)
+[{"serial":"<ip>","state":"offline","source":"manual","alias":"Redmi-S12验证","identifier":"Redmi-S12验证","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"cpu_temp_supported":false,"identity":"","identity_source":"pending","active_kind":""
+--- adb devices (builtin)
+List of devices attached
+
+--- adb host fingerprint
+adbkey_pub_sha256_prefix <adbkey-fp>
+
+## 修复后二进制（dev 机构建）
+b8a43022b1bf2c3562c8664171d70c0490ff1fdf7418143aa246890973f7e3e9  farm-amd64
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 11.0
+      sdk 12.0
+## step6-patch-launch.txt
++ D=/tmp/s12-test-1208
++ cp -p /Applications/Farm.app/Contents/MacOS/farm /tmp/s12-test-1208/farm-2026.12.4-orig
++ cp -p /tmp/s12-test-1208/farm-amd64 /Applications/Farm.app/Contents/MacOS/farm
++ chmod +x /Applications/Farm.app/Contents/MacOS/farm
++ codesign --force --deep -s - /Applications/Farm.app
++ tail -3
+/Applications/Farm.app: replacing existing signature
+codesign_rc=0
++ echo codesign_rc=0
++ shasum -a 256 /Applications/Farm.app/Contents/MacOS/farm
+f891eb19beee9c812cf7d5034f08d66285741220aa4b4b9407b33c7685fcc174  /Applications/Farm.app/Contents/MacOS/farm
++ otool -l /Applications/Farm.app/Contents/MacOS/farm
++ grep -A4 -m1 LC_BUILD_VERSION
++ head -5
+      cmd LC_BUILD_VERSION
++ caffeinate -u -t 3
++ open -a /Applications/Farm.app
+open_rc=0
++ echo open_rc=0
+++ seq 1 10
+--- poll 1
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 2
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 3
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 4
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 5
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 6
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 7
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 8
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 9
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
+server_up
++ echo server_up
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
+--- poll 10
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm-gui
+gui_up
+server_up
++ echo gui_up
++ pgrep -f /Applications/Farm.app/Contents/MacOS/farm
++ echo server_up
+farm    79779 <user>    7u  IPv4 0x32293d788ea874ab      0t0  TCP <ip> (LISTEN)
++ lsof -nP -iTCP:1989 -sTCP:LISTEN
++ tail -1
++ pgrep -fl /Applications/Farm.app/Contents/MacOS
++ head
+79776 /Applications/Farm.app/Contents/MacOS/farm-gui
+79779 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen <ip> --data-dir /Users/<user>/Library/Application Support/com.farm.desktop --desktop-ready /Users/<user>/Library/Application Support/com.farm.desktop/desktop-ready-79776.json
++ ls -l '/Users/<user>/Library/Application Support/com.farm.desktop/'
++ grep -E 'endpoint|ready'
++ tail -4
+-rw-r--r--  1 <user>  staff     68 12  8 10:01 desktop-endpoint.json
+-rw-------  1 <user>  staff    118 12  8 10:01 desktop-ready-79776.json
+
+## /api/version/check（HTTPS 证书链验证）
+version_check_http=200 time=0.219936
+{"runtime_mode":"desktop","update_method":"app","update_reason":"请在 App 内使用完整应用更新","can_upgrade":false,"digest":"sha256:a8000c5deeb140557865a8a0d63662bb8226781bca5ffc286d2f1eb28d2ae04e","channel":"stable","current_version":"v2026.12.4","l
