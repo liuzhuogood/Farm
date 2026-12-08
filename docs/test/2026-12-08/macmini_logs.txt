@@ -1,0 +1,182 @@
+# Mac mini 测试证据 · 2026-12-08
+
+## 环境
+$ date
+2026-12-08 09:17:36 CST
+$ sysctl hw.model; sw_vers -productVersion; uname -m
+Mac16,10
+26.7.1
+arm64
+
+## 代码状态
+$ git rev-parse --short HEAD; git status --short
+dc7843b
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+VERSION=v2026.12.4
+releases/latest=v2026.12.4
+
+## 产物
+$ shasum -a 256 farm-v2026.12.4-macos-arm64-gui.dmg
+cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d  farm-v2026.12.4-macos-arm64-gui.dmg
+-rw-r--r--@ 1 liuzhuo  wheel  21159007 12月  8 09:02 farm-v2026.12.4-macos-arm64-gui.dmg
+Release digest: sha256:cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d
+
+## 安装
+$ PlistBuddy CFBundleShortVersionString /Applications/Farm.app
+2026.12.4
+$ shasum -a 256 /Applications/Farm.app/Contents/MacOS/{farm,farm-gui}
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+
+## 校验脚本（12-07 新增）
+$ node --test scripts/go-macos11.test.mjs
+✔ 识别 macOS 12 专属符号引用 (0.046417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.553958
+
+$ node scripts/go-build.mjs -o /tmp/farm-test-2026-12-08/farm-arm64 .
+[构建] macOS 11 兼容标准库补丁: /Users/liuzhuo/code/Farm/.cache/go-macos11/go1.26.2/overlay.json
+[构建] ../../../../tmp/farm-test-2026-12-08/farm-arm64 minOS 11.0（声明 11.0）
+$ node scripts/verification/macos-min-system.mjs /tmp/farm-test-2026-12-08/farm-arm64
+farm-arm64 minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+
+$ node scripts/verification/macos-min-system.mjs /tmp/farm-test-2026-12-08/verify   # 目录形式：v2026.12.4 正式包
+AssertionError [ERR_ASSERTION]: /tmp/farm-test-2026-12-08/verify/Farm.app LSMinimumSystemVersion=10.13 与构建目标 11.0 不一致
+
+$ node scripts/verification/macos-min-system.mjs /tmp/farm-test-2026-12-08/verify/Farm.app  # .app 形式：报未找到
+AssertionError [ERR_ASSERTION]: 未找到可校验的 .app 或二进制
+
+## 启动与接口
+$ curl /api/version/health
+{"version":"v2026.12.4"}
+$ curl /api/version/status
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+$ curl /api/devices
+10.0.0.30:5555 offline atom
+emulator-5554 device sdk_gphone64_arm64
+$ curl /api/adb/lan
+{"enabled":false,"port":5555}
+$ pgrep -fl Farm.app
+2623 /Applications/Farm.app/Contents/MacOS/farm-gui
+2625 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-2623.json
+
+## 界面与投屏（headless Chrome 158 + CDP 9222，真实点击/截图）
+设备列表页：title="Farm - 设备列表"，卡片含 emulator-5554、底部「操作/视图/设备」按钮
+设置页：title="Farm - 通用设置"，#lan-adb role=switch
+  click#1 data-state=unchecked→checked，GET /api/adb/lan {"enabled":true,"port":5555}
+  click#2 data-state=checked→unchecked，GET /api/adb/lan {"enabled":false,"port":5555}
+任务记录页：title="Farm - 任务记录"，历史任务与状态渲染（textlen 1882）
+API 页：title="Farm - API"（textlen 627）
+AI 集成页：title="Farm - AI 集成"（textlen 2286）
+路由：/ 200 /tasks 200 /api 200 /ai-integration 200 /api/openapi.json 200 /api-docs.html 200
+      /fram.skill 200 /api/automation/devices 200 /api/version/status 200 /api/webrtc/poc 404
+
+浮动小窗（点击卡片打开）：canvas 稳定后 620,110 360×801；视频流 920×2048
+WS 秒表动画 3 s 前后画面差异 changed=4268/288360 bbox=(71,22,318,768)
+镜像点击：页面(656,884) → 设备(108,2320)「Alarms」标签；observe 差异
+  - [3] text "04:23.06" @540,472
+  + [3] button "Alarm Monday to Friday 8:30 AM ..." @540,490
+  - [6] button "Alarms" @108,2253
+
+## 自动化接口
+POST /api/automation/act?serial=emulator-5554&title=macmini回归  正文 "check Alarms"
+  任务 ID task_85c15b8485306205298fc596 / 状态 已完成 / 第 1 行 check：命中（1/1）
+  目标 "Alarms" / 匹配来源 tree:uiautomator / HTTP 200
+同上缺 title → HTTP 400 missing_title: "title query parameter is required"
+GET /api/automation/observe → 200，1080x2400 Deskclock，元素 20 个；diff 模式相同画面输出仅表头
+  （日志： automation.diff ... is_diff=true prev_elements=20 next_elements=20 output_lines=1）
+GET /api/automation/devices → 设备 "google" · serial "emulator-5554" · 在线
+
+## WebRTC 出画与媒体端口
+offer：codec=h264 920x2048，sdp 含 sprop-parameter-sets；answer 200
+时序（首轮 09:07:54）：connected → framesDecoded 0→11（09:08:04），bytesReceived 72,453，
+  readyState=4，videoWidth=920；服务端 发送=91 丢弃=0；DELETE /api/webrtc/session → 204
+同一镜像会话重复 offer（09:12:47 → 09:13:06）：frames 0→11（约 15 s 首帧），bytes 86,431
+重开镜像会话后 offer（09:13:14 → 09:13:19）：frames 139，bytes 620,370
+静态桌面画面 offer（09:13:38 → 09:14:43）：frames 51→559，bytes 1,954,124→7,756,915（无卡死）
+媒体端口（会话存活期 lsof -nP -iUDP -a -p <farm pid>）：
+  UDP socket 共 27 个，其中 24 个落在 50000-50099；段外 *:5353 ×2、*:53682
+
+## ADB 重启
+POST /api/adb/restart → {"ok":true} HTTP 200 time=0.585 s
+12 × 8 s 轮询（96 s）：emulator-5554=device 全程；10.0.0.30:5555=offline（主机不可达）
+adb 主机密钥指纹 sha256 前缀 56d556f62ea3362a（与上一轮一致）
+
+## 局域网 ADB 持久化
+PUT {"enabled":true} → system_configs.lan_adb={"enabled":true}
+退出并重启桌面端（新 pid 2623/2625）→ GET /api/adb/lan {"enabled":true,"port":5555}
+收尾 PUT {"enabled":false} → 库 {"enabled":false}
+非法入参：{} / {"enabled":"yes"} / {"enabled":true,"x":1} / [1,2] 均 400 "enabled 必须为布尔值"
+
+## 设备侧环境
+10.0.0.30:5555：ping Host is down、nc 5555 超时、adb connect Operation timed out → 设备侧离线，非 Farm 缺陷
+
+## desktop.log 摘录（WS / WebRTC / 自动化）
+2026/12/08 09:06:43 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/08 09:06:43 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=22
+2026/12/08 09:07:18 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:07:18 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=26
+2026/12/08 09:07:33 [ws] 客户端连接 serial=emulator-5554
+2026/12/08 09:07:33 [scrcpy:emulator-5554] startSession 就绪耗时=511ms skippedPush=true size=920x2048
+2026/12/08 09:07:33 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/08 09:07:44 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2500 output_bytes=860 output_lines=21
+2026/12/08 09:07:48 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:07:48 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=29
+2026/12/08 09:07:51 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2331 output_bytes=110 output_lines=1
+2026/12/08 09:07:54 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+2026/12/08 09:07:54 [webrtc] 设备 SPS serial=emulator-5554 profile=42c02a sps=19B pps=6B
+2026/12/08 09:07:54 [webrtc] 已生成 offer serial=emulator-5554 id=emulator-5554-1796692074727034000 920x2048
+2026/12/08 09:07:54 [webrtc] 协商完成 serial=emulator-5554 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/08 09:07:54 [webrtc] 已开始推流 id=emulator-5554-1796692074727034000
+2026/12/08 09:07:54 [webrtc] 开始推流 serial=emulator-5554 id=emulator-5554-1796692074727034000 首帧 pts=518706488045us
+2026/12/08 09:07:54 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692074727034000 state=connecting
+2026/12/08 09:07:54 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692074727034000 state=connected
+2026/12/08 09:08:02 [rtc] 已请求关键帧（RESET_VIDEO） serial=emulator-5554
+2026/12/08 09:08:06 [rtc] 会话已关闭 serial=emulator-5554 dropped=0
+2026/12/08 09:08:06 [webrtc] 桥接结束 serial=emulator-5554 id=emulator-5554-1796692074727034000 发送=91 丢弃=0
+2026/12/08 09:08:06 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692074727034000 state=closed
+2026/12/08 09:08:20 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2289 output_bytes=110 output_lines=1
+2026/12/08 09:08:28 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:08:28 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=33
+2026/12/08 09:08:58 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:08:58 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=36
+2026/12/08 09:09:02 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2297 output_bytes=552 output_lines=15
+2026/12/08 09:09:27 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2369 output_bytes=783 output_lines=18
+2026/12/08 09:09:33 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2304 output_bytes=110 output_lines=1
+2026/12/08 09:09:42 [Automation] automation.response serial=emulator-5554 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=2267 output_bytes=110 output_lines=1
+2026/12/08 09:09:43 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/08 09:09:43 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=40
+2026/12/08 09:09:57 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+2026/12/08 09:10:01 [webrtc] 未在超时内取到 config 包，SDP 使用默认 profile-level-id serial=emulator-5554
+2026/12/08 09:10:01 [webrtc] 未取到 SPS，SDP 使用默认 profile serial=emulator-5554
+2026/12/08 09:10:01 [webrtc] 已生成 offer serial=emulator-5554 id=emulator-5554-1796692197142309000 920x2048
+2026/12/08 09:10:01 [webrtc] 协商完成 serial=emulator-5554 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/08 09:10:01 [webrtc] 已开始推流 id=emulator-5554-1796692197142309000
+2026/12/08 09:10:01 [webrtc] 等待首个关键帧，暂丢弃 delta serial=emulator-5554 id=emulator-5554-1796692197142309000
+2026/12/08 09:10:01 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692197142309000 state=connecting
+2026/12/08 09:10:01 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692197142309000 state=connected
+2026/12/08 09:10:13 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/08 09:10:13 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=43
+2026/12/08 09:10:48 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:10:48 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=47
+2026/12/08 09:11:28 [Device] adb connect 未成功 serial=10.0.0.30:5555: failed to connect to '10.0.0.30:5555': Host is down
+2026/12/08 09:11:28 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=51
+2026/12/08 09:11:33 [webrtc] 连接状态 serial=emulator-5554 id=emulator-5554-1796692197142309000 state=closed
+2026/12/08 09:11:33 [rtc] 会话已关闭 serial=emulator-5554 dropped=116
+2026/12/08 09:11:33 [webrtc] 桥接结束 serial=emulator-5554 id=emulator-5554-1796692197142309000 发送=0 丢弃=273
+2026/12/08 09:12:13 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/08 09:12:13 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=55
+2026/12/08 09:12:37 [ws] 客户端连接 serial=emulator-5554
+2026/12/08 09:12:37 [ws] server 就绪 serial=emulator-5554 codec=h264 920x2048
+2026/12/08 09:12:40 [rtc] 会话已打开 serial=emulator-5554 codec=h264 920x2048
+2026/12/08 09:12:40 [webrtc] 设备 SPS serial=emulator-5554 profile=42c02a sps=19B pps=6B
+2026/12/08 09:12:40 [webrtc] 已生成 offer serial=emulator-5554 id=emulator-5554-1796692360429620000 920x2048
+2026/12/08 09:12:40 [webrtc] 协商完成 serial=emulator-5554 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
