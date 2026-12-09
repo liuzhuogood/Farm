@@ -66,8 +66,22 @@ watch(() => props.open, async () => {
 .split-layout-resizer::after { content: ''; position: absolute; inset: 0 2px; background: transparent; border-radius: 2px; transition: background .15s; }
 .split-layout-resizer:hover::after, .split-layout-dragging .split-layout-resizer::after { background: var(--primary); }
 @media (max-width: 820px) {
-  .split-layout { display: flex; flex-direction: column; overflow: auto; }
-  .split-layout-side { width: 100%; flex: 0 0 min(52vh, 520px); border-top: 1px solid var(--border); }
+  /* 手机端：右侧抽屉改为底部浮层，投屏画面保持满高，不再被挤压。 */
+  .split-layout { display: block; position: relative; overflow: hidden; }
+  .split-layout-main { position: absolute; inset: 0; height: auto; }
+  .split-layout-side {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 30;
+    width: 100%;
+    height: min(56vh, 560px);
+    max-height: calc(100% - 3rem);
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, .18);
+    overflow: hidden;
+    background: var(--background);
+  }
   .split-layout-resizer { display: none; }
 }
 </style>

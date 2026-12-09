@@ -23,6 +23,7 @@ import {
   Tv,
 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref, watch, nextTick } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import Sortable from 'sortablejs'
 import DeviceContextMenu from './DeviceContextMenu.vue'
 import DashTile from '@/components/dashboard/DashTile.vue'
@@ -66,9 +67,16 @@ const emit = defineEmits<{
 
 const deviceStore = useDeviceStore()
 const { homePhoneScale } = usePlayerSettings()
-const cardWidth = computed(() => Math.round(HOME_PHONE_BASE_WIDTH * homePhoneScale.value / 100))
-const cardHeight = computed(() => Math.round(cardWidth.value * 1.88))
 const containerRef = ref<HTMLElement | null>(null)
+// 手机等窄屏下卡片不得超出容器宽度，避免横向溢出；桌面端保持原尺寸。
+const { width: containerWidth } = useElementSize(containerRef)
+const cardWidth = computed(() => {
+  const base = Math.round(HOME_PHONE_BASE_WIDTH * homePhoneScale.value / 100)
+  if (!containerWidth.value)
+    return base
+  return Math.max(120, Math.min(base, Math.floor(containerWidth.value)))
+})
+const cardHeight = computed(() => Math.round(cardWidth.value * 1.88))
 let sortable: Sortable | undefined
 const sorting = ref(false)
 let dragSerials: string[] = []

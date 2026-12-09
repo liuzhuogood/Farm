@@ -140,6 +140,9 @@ function handleHeaderMouseDown(e: MouseEvent) {
       data-tauri-drag-region
       class="flex w-full items-center gap-2 transition-all sm:gap-3"
       :class="[
+        compactToolbar || embedded
+          ? 'max-md:overflow-x-auto max-md:flex-nowrap'
+          : 'max-md:h-auto max-md:min-h-11 max-md:flex-wrap max-md:gap-y-1 max-md:py-1.5',
         embedded
           ? 'h-11 px-2.5 cursor-move'
           : isMacDesktop
@@ -220,7 +223,7 @@ function handleHeaderMouseDown(e: MouseEvent) {
           <!-- 副标题/状态徽标 -->
           <span
             v-if="subtitle || deviceCountText"
-            class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md bg-slate-200/70 text-slate-600 border border-slate-300/60 dark:bg-white/5 dark:text-slate-300 dark:border-white/10"
+            class="inline-flex min-w-0 max-w-[46vw] items-center gap-1.5 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md bg-slate-200/70 text-slate-600 border border-slate-300/60 dark:bg-white/5 dark:text-slate-300 dark:border-white/10"
           >
             {{ subtitle || deviceCountText }}
           </span>

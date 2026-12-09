@@ -86,6 +86,7 @@ import AudioControl from '@/components/player/AudioControl.vue'
 import { usePlayerWindows } from '@/composables/usePlayerWindows'
 import { connectionModeLabel } from '@/scrcpy/connection'
 import { usePlayerSettings } from '@/composables/usePlayerSettings'
+import { useIsMobile } from '@/composables/useIsMobile'
 import { useFloatingPlayers } from '@/composables/useFloatingPlayers'
 import TemplatePanel from '@/template/TemplatePanel.vue'
 import { useTemplateMatches } from '@/template/useTemplateMatches'
@@ -166,7 +167,9 @@ const captureOpen = ref(false)
 const shellOpen = ref(false)
 const filesOpen = ref(false)
 const settingsOpen = ref(false)
-const taskPanelOpen = ref(!props.embedded)
+// 手机端默认不展开右侧（底部）任务面板，先保证投屏画面可见；桌面端保持默认展开。
+const isMobile = useIsMobile()
+const taskPanelOpen = ref(!props.embedded && !isMobile.value)
 const sizeOpen = ref(false)
 const connectionExpanded = ref(false)
 const mobileTool = ref<'recording' | 'screenshots' | null>(null)
@@ -1080,8 +1083,8 @@ defineExpose({ handleEscape })
 }
 @media (max-width: 820px) {
   .task-layout.split-layout-open { overflow: hidden; }
-  .task-layout :deep(.split-layout-main) { height: auto; min-height: 180px; flex: 1 1 45%; }
-  .task-layout :deep(.split-layout-side) { height: auto; min-height: 180px; flex: 1 1 55%; }
+  /* 底部抽屉浮层：任务面板略高一些，画面仍保留完整高度。 */
+  .task-layout :deep(.split-layout-side) { height: min(62vh, 620px); }
 }
 .toolbar-compact .toolbar-optional, .toolbar-compact .toolbar-secondary { display: none !important; }
 </style>

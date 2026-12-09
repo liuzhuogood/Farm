@@ -284,7 +284,7 @@ function handleDeviceClick(serial: string) {
 </script>
 
 <template>
-  <div class="fixed bottom-0 left-0 right-0 pointer-events-none z-50 flex flex-col items-center justify-end pb-5 px-4">
+  <div class="fixed bottom-0 left-0 right-0 pointer-events-none z-50 flex flex-col items-center justify-end px-3 pb-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] md:px-4 md:pb-5">
     <!-- iOS 风格浮动弹层卡片 (Floating Sheet Card) -->
     <Transition
       enter-active-class="transition duration-250 ease-out"

@@ -90,12 +90,13 @@ const countText = computed(() => {
 })
 
 const tileWidth = computed(() => {
-  // 三档投屏屏幕宽度；高度由画面比例真实自适应撑开
+  // 三档投屏屏幕宽度；手机端先按两列等分，宽度足够后再用原固定宽度。
+  const mobile = 'w-[calc(50%-0.5rem)]'
   if (size.value === 'small')
-    return 'w-48'
+    return `${mobile} sm:w-48`
   if (size.value === 'medium')
-    return 'w-80'
-  return 'w-[32rem]'
+    return `${mobile} sm:w-80`
+  return `w-full sm:w-[32rem]`
 })
 
 const gridStyle = computed(() => {

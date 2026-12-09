@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm v2026.12.9 手机端适配测试报告</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --green: #059669;
+    --amber: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 72px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header.hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb 55%, #0ea5e9);
+    color: #fff;
+    border-radius: 20px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 18px 40px rgba(37, 99, 235, .22);
+  }
+  header.hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; }
+  header.hero p { margin: 0; opacity: .9; font-size: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .meta span {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 12px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 24px; letter-spacing: -.02em; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  .stat.ok b { color: var(--green); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 20px; }
+  h2 { font-size: 18px; margin: 0 0 12px; letter-spacing: -.01em; }
+  h3 { font-size: 14px; margin: 22px 0 10px; color: var(--muted); font-weight: 600; }
+  p { margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: #f8fafc; white-space: nowrap; }
+  code { background: #f1f5f9; border-radius: 5px; padding: 1px 5px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pass { color: var(--green); font-weight: 600; white-space: nowrap; }
+  .note { color: var(--amber); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+  figure { margin: 0; background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; background: #fff; }
+  figcaption { padding: 9px 11px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  figcaption b { display: block; color: var(--ink); font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+  .wide img { max-height: 520px; object-fit: cover; object-position: top left; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding-top: 8px; }
+  @media (max-width: 640px) {
+    body { padding: 18px 12px 56px; }
+    section { padding: 18px 16px; }
+    header.hero { padding: 20px 18px; }
+    table { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Farm v2026.12.9 · 手机端适配测试报告</h1>
+    <p>对全部页面与主要面板进行手机端适配后的逐页验收，保留 51 张截图证据。</p>
+    <div class="meta">
+      <span>测试日期 2026-12-09</span>
+      <span>Chromium 158（设备模拟）</span>
+      <span>浏览器 http://127.0.0.1:5173（Vite）+ 后端 127.0.0.1:8080（Go）</span>
+      <span>设备 emulator-5554 / Pixel 7a</span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>13</b><small>覆盖路由页面</small></div>
+    <div class="stat"><b>51</b><small>截图证据</small></div>
+    <div class="stat ok"><b>0</b><small>横向溢出页面</small></div>
+    <div class="stat ok"><b>0</b><small>阻断级缺陷</small></div>
+  </div>
+
+  <section>
+    <h2>一、结论</h2>
+    <p>
+      手机端此前的主要问题是 236px 宽的左侧主导航在 390px 视口中占用 60% 宽度，页面内容被压缩到不可用。
+      本版引入手机端外壳（隐藏侧栏、底部标签栏、安全区），并逐页修正固定宽度、表格列与浮层位置。
+      现除横屏 ≥768px 仍按桌面侧栏布局（视为平板）外，全部页面在 390×844、360×800 与 844×390 下均无横向溢出、可滚动、可点击，
+      投屏触摸与 ADB 终端在手机端可正常操作；桌面端 1440×900 布局与改动前一致。
+    </p>
+  </section>
+
+  <section>
+    <h2>二、适配方案</h2>
+    <table>
+      <thead>
+        <tr><th>区域</th><th>手机端行为</th><th>主要文件</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>整体外壳</td>
+          <td>&lt;768px 隐藏左侧菜单，改用底部标签栏（设备 / 任务 / AI / API / 设置），内容区预留标签栏高度与 <code>env(safe-area-inset-bottom)</code></td>
+          <td><code>composables/useIsMobile.ts</code><br><code>components/layout/MobileTabBar.vue</code><br><code>components/layout/AppShell.vue</code></td>
+        </tr>
+        <tr>
+          <td>顶栏</td>
+          <td>普通页面允许换行（标题与操作按钮不再互相挤压）；投屏紧凑工具栏保持单行并横向滚动；序列号胶囊截断</td>
+          <td><code>components/layout/AppHeader.vue</code></td>
+        </tr>
+        <tr>
+          <td>首页</td>
+          <td>手机视图卡片宽度按容器收敛；iOS 悬浮底栏抬高到底部标签栏之上</td>
+          <td><code>components/home/HomePhoneView.vue</code><br><code>components/home/HomeIosDockBar.vue</code></td>
+        </tr>
+        <tr>
+          <td>投屏详情</td>
+          <td>右侧抽屉改为底部浮层，投屏画面保持满高；任务面板默认收起，由工具栏「任务情况」打开</td>
+          <td><code>components/layout/SplitLayout.vue</code><br><code>components/player/DevicePlayer.vue</code></td>
+        </tr>
+        <tr>
+          <td>文件管理</td>
+          <td>隐藏类型 / 大小 / 修改时间列，名称下方补「大小 · 时间」副信息；操作列允许换行；上传队列自适应宽度并避开标签栏</td>
+          <td><code>views/FilesView.vue</code></td>
+        </tr>
+        <tr>
+          <td>大屏监控</td>
+          <td>小 / 中 / 大三档卡片在手机端按两列等分，铺满模式不变</td>
+          <td><code>views/DashboardView.vue</code></td>
+        </tr>
+        <tr>
+          <td>任务记录</td>
+          <td>任务详情由右栏改为全屏覆盖层，底部保留标签栏</td>
+          <td><code>views/TaskRecordsView.vue</code></td>
+        </tr>
+        <tr>
+          <td>设置</td>
+          <td>新增横向二级标签（通用 / 服务 / 依赖 / 反馈 / 关于）替代左侧菜单中的设置分组</td>
+          <td><code>components/system/SettingsPage.vue</code></td>
+        </tr>
+        <tr>
+          <td>初始化指引</td>
+          <td>步骤只显示序号徽标，收紧内边距，隐藏底部「完成当前步骤后继续」提示</td>
+          <td><code>components/onboarding/OnboardingWizard.vue</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>三、用例矩阵</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>页面 / 场景</th><th>入口</th><th>视口</th><th>检查点</th><th>结果</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>设备列表（卡片视图）</td><td><code>/</code></td><td>390×844</td><td>无侧栏挤压、卡片单列铺满、底部标签栏可用</td><td class="pass">通过</td></tr>
+        <tr><td>2</td><td>首页底栏「视图」卡片</td><td><code>/</code></td><td>390×844</td><td>视图切换、卡片尺寸/码率/清晰度滑杆可操作</td><td class="pass">通过</td></tr>
+        <tr><td>3</td><td>首页手机视图</td><td><code>/</code></td><td>390×844</td><td>实时画面等宽铺满、无横向滚动</td><td class="pass">通过</td></tr>
+        <tr><td>4</td><td>首页底栏「操作」卡片</td><td><code>/</code></td><td>390×844</td><td>批量动作按钮不换行错位、位于标签栏上方</td><td class="pass">通过</td></tr>
+        <tr><td>5</td><td>首页底栏「设备」卡片</td><td><code>/</code></td><td>390×844</td><td>编号网格、离线/已选开关、分组区可点</td><td class="pass">通过</td></tr>
+        <tr><td>6</td><td>添加设备弹窗（地址）</td><td><code>/</code> → 添加设备</td><td>390×844</td><td>IP/端口/别名不溢出，保存按钮可点</td><td class="pass">通过</td></tr>
+        <tr><td>7</td><td>首次安装指引</td><td><code>/?onboarding</code></td><td>390×844</td><td>步骤徽标不挤压、按钮完整、无文字重叠</td><td class="pass">通过</td></tr>
+        <tr><td>8</td><td>投屏详情（默认）</td><td><code>/player?serial=…</code></td><td>390×844</td><td>工具栏单行、画面满高、任务面板默认收起</td><td class="pass">通过</td></tr>
+        <tr><td>9</td><td>投屏 · 任务情况浮层</td><td>工具栏「任务情况」</td><td>390×844</td><td>底部浮层可开关，内容可滚动</td><td class="pass">通过</td></tr>
+        <tr><td>10</td><td>投屏 · 更多菜单</td><td>工具栏「更多」</td><td>390×844</td><td>16 项菜单完整显示，不被裁切</td><td class="pass">通过</td></tr>
+        <tr><td>11</td><td>投屏 · 文件管理浮层</td><td>更多 → 文件管理</td><td>390×844</td><td>表格列收敛、可滚动、上传按钮可用</td><td class="pass">通过</td></tr>
+        <tr><td>12</td><td>投屏 · 设置浮层</td><td>更多 → 设置</td><td>390×844</td><td>开关行不换行、点击区域充足</td><td class="pass">通过</td></tr>
+        <tr><td>13</td><td>任务记录列表</td><td><code>/tasks</code></td><td>390×844</td><td>筛选胶囊与搜索框换行正常，列表单列</td><td class="pass">通过</td></tr>
+        <tr><td>14</td><td>任务详情</td><td>列表点击任务</td><td>390×844</td><td>全屏覆盖层、关闭按钮可点、下方标签栏保留</td><td class="pass">通过</td></tr>
+        <tr><td>15</td><td>API 页</td><td><code>/api</code></td><td>390×844</td><td>文档卡片单列、示例代码可横向滚动</td><td class="pass">通过</td></tr>
+        <tr><td>16</td><td>AI 集成（接入指引）</td><td><code>/ai-integration</code></td><td>390×844</td><td>助手卡片单列、步骤与按钮可点</td><td class="pass">通过</td></tr>
+        <tr><td>17</td><td>技能市场</td><td><code>/ai-integration</code> 底部</td><td>390×844</td><td>技能卡片单列、操作按钮不溢出</td><td class="pass">通过</td></tr>
+        <tr><td>18</td><td>安装技能弹窗</td><td>技能卡片「安装」</td><td>390×844</td><td>目标选择、确认/取消按钮完整</td><td class="pass">通过</td></tr>
+        <tr><td>19</td><td>技能详情</td><td><code>/ai-integration/skills/…</code></td><td>390×844</td><td>双栏降为单列、正文与侧栏面板顺序合理</td><td class="pass">通过</td></tr>
+        <tr><td>20</td><td>设置 · 通用</td><td><code>/settings/general</code></td><td>390×844</td><td>主题三宫格、开关行、二级标签可见</td><td class="pass">通过</td></tr>
+        <tr><td>21</td><td>设置 · 服务</td><td><code>/settings/service</code></td><td>390×844</td><td>输入框单列、保存按钮固定右下可点</td><td class="pass">通过</td></tr>
+        <tr><td>22</td><td>设置 · 依赖</td><td><code>/settings/dependencies</code></td><td>390×844</td><td>长路径换行不溢出、下拉与检测按钮可点</td><td class="pass">通过</td></tr>
+        <tr><td>23</td><td>设置 · 反馈</td><td><code>/settings/feedback</code></td><td>390×844</td><td>表单单列、提交按钮完整</td><td class="pass">通过</td></tr>
+        <tr><td>24</td><td>设置 · 关于</td><td><code>/settings/about</code></td><td>390×844</td><td>版本信息、链接列表可点</td><td class="pass">通过</td></tr>
+        <tr><td>25</td><td>文件管理独立页</td><td><code>/files?serial=…</code></td><td>390×844</td><td>名称 + 操作两列，副信息补充大小时间</td><td class="pass">通过</td></tr>
+        <tr><td>26</td><td>大屏监控</td><td><code>/dashboard</code></td><td>390×844</td><td>顶栏换行、设备卡片两列</td><td class="pass">通过</td></tr>
+        <tr><td>27</td><td>全量接口文档</td><td><code>/api-docs.html</code></td><td>390×844</td><td>静态页自适应，接口行换行不溢出</td><td class="pass">通过</td></tr>
+        <tr><td>28</td><td>自动化接口文档</td><td><code>/fram.skill</code></td><td>390×844</td><td>纯文本接口契约自动折行</td><td class="pass">通过</td></tr>
+        <tr><td>29</td><td>深色模式首页</td><td><code>/</code>（主题 dark）</td><td>390×844</td><td>深色玻璃顶栏、底栏卡片与标签栏协调</td><td class="pass">通过</td></tr>
+        <tr><td>30</td><td>窄屏首页</td><td><code>/</code></td><td>360×800</td><td>卡片铺满 328px 内容宽、无溢出</td><td class="pass">通过</td></tr>
+        <tr><td>31</td><td>窄屏投屏</td><td><code>/player?serial=…</code></td><td>360×800</td><td>工具栏单行横向滚动、画面等比</td><td class="pass">通过</td></tr>
+        <tr><td>32–37</td><td>窄屏文件 / 大屏 / 任务 / 设置 / API / AI</td><td>对应路由</td><td>360×800</td><td>逐页无横向溢出</td><td class="pass">通过</td></tr>
+        <tr><td>38–40</td><td>横屏首页 / 投屏 / 大屏</td><td>对应路由</td><td>844×390</td><td>≥768px 走桌面侧栏布局，画面与卡片不裁切</td><td class="pass">通过</td></tr>
+        <tr><td>41</td><td>投屏 · 检查器</td><td>更多 → 检查</td><td>390×844</td><td>浮层内标签页与内容可用</td><td class="pass">通过</td></tr>
+        <tr><td>42</td><td>投屏 · ADB 终端</td><td>更多 → ADB Shell</td><td>390×844</td><td>终端占满浮层，可聚焦</td><td class="pass">通过</td></tr>
+        <tr><td>43</td><td>添加设备 · 扫码配对</td><td>添加设备 → 扫码配对</td><td>390×844</td><td>二维码、停止/取消按钮完整</td><td class="pass">通过</td></tr>
+        <tr><td>44</td><td>添加设备 · 范围扫描</td><td>添加设备 → 范围扫描</td><td>390×844</td><td>四段 IP 输入不换行溢出、开始扫描可点</td><td class="pass">通过</td></tr>
+        <tr><td>45</td><td>ADB 终端输入</td><td>终端输入命令</td><td>390×844</td><td><code>getprop ro.product.model</code> 返回 <code>sdk_gphone64_arm64</code></td><td class="pass">通过</td></tr>
+        <tr><td>46</td><td>触摸链路</td><td>点击画面 62%×79%</td><td>390×844</td><td>设备侧 <code>mCurrentFocus</code> 变为 Chrome，坐标映射正确</td><td class="pass">通过</td></tr>
+        <tr><td>47–51</td><td>桌面端回归</td><td>首页 / 投屏 / 文件 / 大屏 / 设置</td><td>1440×900</td><td>侧栏、右侧抽屉、表格全列保持原样</td><td class="pass">通过</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>四、截图证据</h2>
+
+    <h3>A. 首页与底栏（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/01-home-card.png" alt="首页卡片视图"><figcaption><b>01 首页 · 卡片视图</b>侧栏被底部标签栏替代，设备卡片单列铺满。</figcaption></figure>
+      <figure><img src="shots/03-home-phone-view.png" alt="首页手机视图"><figcaption><b>03 首页 · 手机视图</b>实时画面等宽铺满，卡片宽度按容器收敛。</figcaption></figure>
+      <figure><img src="shots/02-home-dock-view.png" alt="视图卡片"><figcaption><b>02 底栏「视图」</b>视图模式与三项滑杆在窄屏下完整可操作。</figcaption></figure>
+      <figure><img src="shots/04-home-dock-actions.png" alt="操作卡片"><figcaption><b>04 底栏「操作」</b>批量指令与群控开关位于底部标签栏上方。</figcaption></figure>
+      <figure><img src="shots/05-home-dock-devices.png" alt="设备卡片"><figcaption><b>05 底栏「设备」</b>编号网格、离线/已选开关、分组入口。</figcaption></figure>
+    </div>
+
+    <h3>B. 弹窗与引导（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/06-add-device-dialog.png" alt="添加设备"><figcaption><b>06 添加设备 · 地址</b>IP、端口、别名与按钮不溢出。</figcaption></figure>
+      <figure><img src="shots/43-add-device-qr.png" alt="扫码配对"><figcaption><b>43 扫码配对</b>二维码与停止/取消按钮完整。</figcaption></figure>
+      <figure><img src="shots/44-add-device-scan.png" alt="范围扫描"><figcaption><b>44 范围扫描</b>四段 IP 输入保持一行。</figcaption></figure>
+      <figure><img src="shots/07-onboarding.png" alt="初始化指引"><figcaption><b>07 初始化指引</b>步骤徽标化后不再挤压，无文字重叠。</figcaption></figure>
+    </div>
+
+    <h3>C. 投屏详情与抽屉面板（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/08-player.png" alt="投屏详情"><figcaption><b>08 投屏详情</b>工具栏单行，画面满高，任务面板默认收起。</figcaption></figure>
+      <figure><img src="shots/09-player-tasks-sheet.png" alt="任务浮层"><figcaption><b>09 任务情况</b>底部浮层覆盖画面下沿，可关闭。</figcaption></figure>
+      <figure><img src="shots/10-player-more-menu.png" alt="更多菜单"><figcaption><b>10 更多菜单</b>原有 16 项功能在手机端全部可达。</figcaption></figure>
+      <figure><img src="shots/11-player-files-sheet.png" alt="文件管理浮层"><figcaption><b>11 文件管理</b>列收敛 + 名称副信息，仍可上传/删除。</figcaption></figure>
+      <figure><img src="shots/12-player-settings-sheet.png" alt="设置浮层"><figcaption><b>12 投屏设置</b>开关行不换行，触控区域充足。</figcaption></figure>
+      <figure><img src="shots/41-player-inspector.png" alt="检查器"><figcaption><b>41 检查器</b>取色 / XML / OCR / 页面 / 日志标签可用。</figcaption></figure>
+      <figure><img src="shots/42-player-terminal.png" alt="ADB 终端"><figcaption><b>42 ADB Shell</b>终端占满浮层并自动适配尺寸。</figcaption></figure>
+      <figure><img src="shots/45-player-terminal-input.png" alt="终端输入"><figcaption><b>45 终端输入</b><code>getprop ro.product.model</code> → <code>sdk_gphone64_arm64</code>。</figcaption></figure>
+      <figure><img src="shots/46-player-touch-tap.png" alt="触摸点击"><figcaption><b>46 触摸链路</b>点击画面后设备打开 Chrome（坐标映射正确）。</figcaption></figure>
+    </div>
+
+    <h3>D. 任务记录（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/13-tasks.png" alt="任务记录"><figcaption><b>13 任务记录</b>筛选与搜索换行正常，列表单列。</figcaption></figure>
+      <figure><img src="shots/14-tasks-detail.png" alt="任务详情"><figcaption><b>14 任务详情</b>全屏覆盖层，底部标签栏保留。</figcaption></figure>
+    </div>
+
+    <h3>E. API 与接口文档（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/15-api.png" alt="API 页"><figcaption><b>15 API 页</b>文档卡片单列，示例代码块可横向滚动。</figcaption></figure>
+      <figure><img src="shots/27-api-docs.png" alt="全量接口文档"><figcaption><b>27 全量接口文档</b>静态页自适应，接口行折行显示。</figcaption></figure>
+      <figure><img src="shots/28-fram-skill.png" alt="自动化接口文档"><figcaption><b>28 自动化接口文档</b>纯文本契约自动折行，无横向滚动。</figcaption></figure>
+    </div>
+
+    <h3>F. AI 集成与技能（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/16-ai-integration.png" alt="AI 集成"><figcaption><b>16 AI 集成</b>助手卡片与接入步骤单列展示。</figcaption></figure>
+      <figure><img src="shots/17-ai-skill-market.png" alt="技能市场"><figcaption><b>17 技能市场</b>分类筛选与技能卡片单列。</figcaption></figure>
+      <figure><img src="shots/18-ai-install-dialog.png" alt="安装弹窗"><figcaption><b>18 安装技能</b>目标多选与确认按钮完整。</figcaption></figure>
+      <figure><img src="shots/19-skill-detail.png" alt="技能详情"><figcaption><b>19 技能详情</b>双栏降为单列，正文在操作面板之前。</figcaption></figure>
+    </div>
+
+    <h3>G. 设置（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/20-settings-general.png" alt="通用设置"><figcaption><b>20 通用</b>横向二级标签 + 主题三宫格。</figcaption></figure>
+      <figure><img src="shots/21-settings-service.png" alt="服务设置"><figcaption><b>21 服务</b>端口与 AI 决策服务单列表单。</figcaption></figure>
+      <figure><img src="shots/22-settings-dependencies.png" alt="依赖设置"><figcaption><b>22 依赖</b>长路径换行，检测与安装按钮可点。</figcaption></figure>
+      <figure><img src="shots/23-settings-feedback.png" alt="反馈"><figcaption><b>23 反馈</b>表单单列，提交按钮完整。</figcaption></figure>
+      <figure><img src="shots/24-settings-about.png" alt="关于"><figcaption><b>24 关于</b>版本与链接列表在窄屏可读。</figcaption></figure>
+    </div>
+
+    <h3>H. 文件与大屏（390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/25-files.png" alt="文件管理"><figcaption><b>25 文件管理</b>仅「名称 + 操作」两列，副信息显示大小与时间。</figcaption></figure>
+      <figure><img src="shots/26-dashboard.png" alt="大屏监控"><figcaption><b>26 大屏监控</b>顶栏换行后标题保持一行，卡片两列。</figcaption></figure>
+    </div>
+
+    <h3>I. 深色模式、窄屏与横屏</h3>
+    <div class="grid">
+      <figure><img src="shots/29-home-dark.png" alt="深色首页"><figcaption><b>29 深色模式首页</b>玻璃顶栏、底栏卡片与标签栏同为深色体系。</figcaption></figure>
+      <figure><img src="shots/30-narrow-home.png" alt="360 首页"><figcaption><b>30 窄屏 360×800 · 首页</b>内容宽 328px 卡片等比收窄。</figcaption></figure>
+      <figure><img src="shots/31-narrow-player.png" alt="360 投屏"><figcaption><b>31 窄屏 360×800 · 投屏</b>工具栏单行，画面等比。</figcaption></figure>
+      <figure><img src="shots/32-narrow-files.png" alt="360 文件"><figcaption><b>32 窄屏 · 文件管理</b>无横向溢出。</figcaption></figure>
+      <figure><img src="shots/33-narrow-dashboard.png" alt="360 大屏"><figcaption><b>33 窄屏 · 大屏监控</b>两张卡片并排。</figcaption></figure>
+      <figure><img src="shots/34-narrow-tasks.png" alt="360 任务"><figcaption><b>34 窄屏 · 任务记录</b>筛选胶囊换行正常。</figcaption></figure>
+      <figure><img src="shots/35-narrow-settings.png" alt="360 设置"><figcaption><b>35 窄屏 · 通用设置</b>开关行「检查更新」允许两行。</figcaption></figure>
+      <figure><img src="shots/36-narrow-api.png" alt="360 API"><figcaption><b>36 窄屏 · API 页</b>卡片单列。</figcaption></figure>
+      <figure><img src="shots/37-narrow-ai.png" alt="360 AI"><figcaption><b>37 窄屏 · AI 集成</b>助手卡片单列。</figcaption></figure>
+      <figure><img src="shots/38-landscape-home.png" alt="横屏首页"><figcaption><b>38 横屏 844×390 · 首页</b>≥768px 走桌面侧栏布局。</figcaption></figure>
+      <figure><img src="shots/39-landscape-player.png" alt="横屏投屏"><figcaption><b>39 横屏 · 投屏</b>画面与工具栏不被裁切。</figcaption></figure>
+      <figure><img src="shots/40-landscape-dashboard.png" alt="横屏大屏"><figcaption><b>40 横屏 · 大屏监控</b>卡片并排自适应。</figcaption></figure>
+    </div>
+
+    <h3>J. 桌面端回归（1440×900）</h3>
+    <div class="grid wide">
+      <figure><img src="shots/47-desktop-home.png" alt="桌面首页"><figcaption><b>47 桌面 · 首页</b>左侧菜单与悬浮底栏保持原样。</figcaption></figure>
+      <figure><img src="shots/48-desktop-player.png" alt="桌面投屏"><figcaption><b>48 桌面 · 投屏</b>右侧固定抽屉（非浮层）不变。</figcaption></figure>
+      <figure><img src="shots/49-desktop-files.png" alt="桌面文件"><figcaption><b>49 桌面 · 文件管理</b>类型 / 大小 / 修改时间全列保留。</figcaption></figure>
+      <figure><img src="shots/50-desktop-dashboard.png" alt="桌面大屏"><figcaption><b>50 桌面 · 大屏监控</b>卡片固定宽度档位不变。</figcaption></figure>
+      <figure><img src="shots/51-desktop-settings.png" alt="桌面设置"><figcaption><b>51 桌面 · 通用设置</b>无横向二级标签，原布局不变。</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、验证方法</h2>
+    <ul>
+      <li><b>视口模拟</b>：Chromium CDP <code>Emulation.setDeviceMetricsOverride</code> + <code>setTouchEmulationEnabled</code>，主视口 390×844 @2×，复测 360×800 @2× 与 844×390 @2×。</li>
+      <li><b>溢出断言</b>：每页执行 <code>document.documentElement.scrollWidth === window.innerWidth</code>，并扫描越界元素；13 条路由全部通过（仅装饰性背景光斑与可横向滚动的设置标签栏越出容器，均在 <code>overflow: hidden</code> / <code>overflow-x: auto</code> 内，不影响页面宽度）。</li>
+      <li><b>交互验证</b>：底栏四个 Sheet、投屏 6 个抽屉面板、添加设备三档、安装弹窗、任务详情覆盖层均实际点击打开并截图。</li>
+      <li><b>功能链路</b>：ADB 终端输入命令返回设备型号；在投屏画面按设备坐标点击后 <code>adb shell dumpsys window | grep mCurrentFocus</code> 由 Launcher 变为 <code>com.android.chrome/.Main</code>。</li>
+      <li><b>回归</b>：1440×900 桌面端逐页截图比对，桌面布局与改动前一致；<code>pnpm --dir frontend build</code>（vue-tsc + vite）通过。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>六、已知边界与未覆盖</h2>
+    <ul>
+      <li>横屏宽度 ≥768px 视为平板，仍使用桌面侧栏布局，未做平板专属布局。</li>
+      <li>桌面专属入口「恢复所有小窗」「重启 ADB 服务」位于桌面左侧菜单底部，手机端不提供。</li>
+      <li>本轮为 Chromium 设备模拟，未在真实 iOS Safari / Android Chrome 真机验收（含软键盘弹出、地址栏收放、<code>100dvh</code> 实际表现）。</li>
+      <li>未覆盖：文件预览大图、上传队列真实传输进度、录像/回放面板的完整流程、外接键盘与横屏游戏场景。</li>
+      <li>审批页 <code>/approval</code> 本身为空容器（弹窗由全局 <code>ApprovalPopup</code> 承载），截图不在本次范围内。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>七、变更文件</h2>
+    <div class="split">
+      <ul>
+        <li><code>frontend/src/composables/useIsMobile.ts</code>（新增）</li>
+        <li><code>frontend/src/components/layout/MobileTabBar.vue</code>（新增）</li>
+        <li><code>frontend/src/components/layout/AppShell.vue</code></li>
+        <li><code>frontend/src/components/layout/AppHeader.vue</code></li>
+        <li><code>frontend/src/components/layout/SplitLayout.vue</code></li>
+        <li><code>frontend/src/components/player/DevicePlayer.vue</code></li>
+      </ul>
+      <ul>
+        <li><code>frontend/src/components/home/HomePhoneView.vue</code></li>
+        <li><code>frontend/src/components/home/HomeIosDockBar.vue</code></li>
+        <li><code>frontend/src/components/system/SettingsPage.vue</code></li>
+        <li><code>frontend/src/components/onboarding/OnboardingWizard.vue</code></li>
+        <li><code>frontend/src/views/FilesView.vue</code> · <code>TaskRecordsView.vue</code> · <code>DashboardView.vue</code></li>
+        <li><code>docs/versions/v2026.12.9-feature/</code> · <code>docs/glossary.md</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Farm v2026.12.9 · 手机端适配测试报告 · 截图原图见同目录 shots/</footer>
+</div>
+</body>
+</html>

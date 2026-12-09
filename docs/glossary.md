@@ -39,6 +39,10 @@
 | macOS 托盘图标 | 菜单栏图标、状态栏图标、托盘 | `desktop/src/menu.rs` 的 `main-tray`；macOS 使用独立 `desktop/icons/tray-white.png`，纯白图形、透明背景，无包围外框；保留原有托盘菜单和点击行为 |
 | 桌面原生菜单栏 | 菜单栏、文件编辑菜单、窗口菜单 | `desktop/src/menu.rs` 的 `install_app_menu`；仅 macOS 安装原生主菜单（Farm、编辑、视图、窗口），Windows/Linux 不安装菜单栏，仅保留系统托盘菜单 |
 | 左侧菜单 | 侧边菜单、侧栏、主导航、菜单栏 | `frontend/src/components/layout/AppSidebar.vue`；主导航设备列表 / 任务记录 / AI 集成 / API，底部设置可展开；可收起并持久化宽度状态 |
+| 手机端底部标签栏 | 底部标签栏、手机导航、底部导航、手机底栏 | `frontend/src/components/layout/MobileTabBar.vue`；视口宽度 <768px 时不渲染左侧菜单，改用底部设备 / 任务 / AI / API / 设置五格，含安全区；桌面与 ≥768px 横屏仍用左侧菜单 |
+| 手机端断点 | 移动端断点、手机端判定 | `frontend/src/composables/useIsMobile.ts`；`MOBILE_MAX_WIDTH = 767`，与 Tailwind `md` 一致；页面据此切换单列 / 底部浮层等手机端布局 |
+| 手机端设置标签 | 设置二级标签、设置横向标签 | `frontend/src/components/system/SettingsPage.vue` 内的横向标签条（通用 / 服务 / 依赖 / 反馈 / 关于），仅手机端显示，替代左侧菜单中的设置分组 |
+| 底部抽屉浮层 | 手机端抽屉、底部抽屉、面板浮层 | `frontend/src/components/layout/SplitLayout.vue` 在 ≤820px 时把右侧面板改为底部浮层 `min(56vh,560px)`，投屏画面保持满高；投屏详情页的任务、文件、检查、终端、设置等面板共用 |
 | 顶栏 | header、顶部导航 | `frontend/src/components/layout/AppHeader.vue`；仅投屏、文件、大屏等非主菜单页面保留；首页、任务记录、AI 集成、API 与设置页不再显示顶部操作栏 |
 | 小窗顶栏 | 小窗工具条、投屏工具栏、收边条、指示灯 | `frontend/src/components/player/DevicePlayer.vue` 内的工具栏；小窗默认收起，顶部把手（含连接指示灯）仅在指针进入窗口顶部 24px 热区时出现，平时完全隐藏以免遮挡画面，悬停或点击把手时展开工具条，顶部其余区域不唤出；展开后移出工具条延时收起，使用菜单期间保持展开；恢复小窗快捷键或菜单“视图 → 恢复所有小窗”保留 |
 | 小窗窗口设置 | 透明度菜单、鼠标穿透菜单、窗口效果 | `frontend/src/components/player/WindowEffectsPanel.vue`；原生小窗的透明度、鼠标穿透与恢复，在“更多”菜单内就地展开，菜单本身即操作层，不再嵌套小图标触发器 |

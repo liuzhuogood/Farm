@@ -4,8 +4,12 @@ import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useRoute } from 'vue-router'
 import AppSidebar from './AppSidebar.vue'
+import MobileTabBar from './MobileTabBar.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
 
 const route = useRoute()
+// 手机端隐藏左侧菜单，改用底部标签栏导航。
+const isMobile = useIsMobile()
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPod|iPad/i.test(navigator.userAgent || navigator.platform)
 const showDragRegion = computed(() => isTauri() && isMac && route.meta.pageHeader !== true)
 let lastToggleTime = 0
@@ -41,8 +45,11 @@ function handleDragDoubleClick(event: MouseEvent) {
 
 <template>
   <div class="flex h-dvh w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-    <AppSidebar />
-    <div class="relative min-w-0 flex-1 overflow-hidden">
+    <AppSidebar v-if="!isMobile" />
+    <div
+      class="relative min-w-0 flex-1 overflow-hidden"
+      :class="isMobile ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))]' : ''"
+    >
       <div
         v-if="showDragRegion"
         data-tauri-drag-region
@@ -55,5 +62,6 @@ function handleDragDoubleClick(event: MouseEvent) {
         <slot />
       </div>
     </div>
+    <MobileTabBar v-if="isMobile" />
   </div>
 </template>

@@ -288,7 +288,7 @@ onMounted(() => {
     >
       <template #actions>
         <CopyValueButton v-if="serial" :value="serial" label="设备地址" />
-        <span class="text-xs text-muted-foreground" aria-live="polite">{{ storageText }}</span>
+        <span class="hidden text-xs text-muted-foreground sm:inline" aria-live="polite">{{ storageText }}</span>
       </template>
     </AppHeader>
 
@@ -391,9 +391,9 @@ onMounted(() => {
             <TableRow>
               <TableHead class="w-10"><span class="sr-only">选择</span></TableHead>
               <TableHead>名称</TableHead>
-              <TableHead>类型</TableHead>
-              <TableHead class="text-right">大小</TableHead>
-              <TableHead>修改时间</TableHead>
+              <TableHead class="hidden md:table-cell">类型</TableHead>
+              <TableHead class="hidden text-right sm:table-cell">大小</TableHead>
+              <TableHead class="hidden lg:table-cell">修改时间</TableHead>
               <TableHead class="text-right">操作</TableHead>
             </TableRow>
           </TableHeader>
@@ -418,12 +418,16 @@ onMounted(() => {
                   </button>
                 </div>
                 <p v-if="f.query.value" class="truncate font-mono text-[11px] text-muted-foreground">{{ item.path }}</p>
+                <!-- 手机端被隐藏的列改为名称下方副信息 -->
+                <p v-else class="text-[11px] text-muted-foreground sm:hidden">
+                  {{ item.kind === 'folder' ? '文件夹' : formatBytes(item.size) }} · {{ formatTime(item.modified) }}
+                </p>
               </TableCell>
-              <TableCell class="whitespace-nowrap text-muted-foreground">{{ kindLabel(item) }}</TableCell>
-              <TableCell class="whitespace-nowrap text-right tabular-nums">{{ item.kind === 'folder' ? '—' : formatBytes(item.size) }}</TableCell>
-              <TableCell class="whitespace-nowrap text-muted-foreground">{{ formatTime(item.modified) }}</TableCell>
+              <TableCell class="hidden text-muted-foreground md:table-cell">{{ kindLabel(item) }}</TableCell>
+              <TableCell class="hidden whitespace-nowrap text-right tabular-nums sm:table-cell">{{ item.kind === 'folder' ? '—' : formatBytes(item.size) }}</TableCell>
+              <TableCell class="hidden whitespace-nowrap text-muted-foreground lg:table-cell">{{ formatTime(item.modified) }}</TableCell>
               <TableCell>
-                <div class="flex justify-end gap-0.5">
+                <div class="flex flex-wrap justify-end gap-0.5">
                   <Button v-if="getPreviewType(item)" variant="ghost" size="icon" class="h-8 w-8" title="预览" :aria-label="`预览 ${item.name}`" @click="openPreview(item)">
                     <Eye class="h-4 w-4" />
                   </Button>
@@ -452,7 +456,7 @@ onMounted(() => {
     </main>
 
     <!-- 上传队列 -->
-    <div v-if="f.uploads.value.length > 0" class="fixed bottom-4 right-4 w-80 rounded-xl border bg-card p-3 shadow-lg" role="status" aria-label="上传队列">
+    <div v-if="f.uploads.value.length > 0" class="fixed right-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+0.75rem)] w-[calc(100vw-1.5rem)] max-w-80 rounded-xl border bg-card p-3 shadow-lg md:right-4 md:bottom-4 md:w-80" role="status" aria-label="上传队列">
       <div class="mb-2 flex items-center gap-2">
         <strong class="text-sm">上传队列{{ uploadingCount ? `（${uploadingCount} 项上传中）` : '' }}</strong>
         <Button variant="ghost" size="sm" class="ml-auto" @click="f.clearFinishedUploads()">清除已完成</Button>

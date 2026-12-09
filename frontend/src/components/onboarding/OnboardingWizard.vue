@@ -158,7 +158,7 @@ function next() {
         aria-labelledby="onboarding-title"
       >
         <div :class="GLASS_CARD_SURFACE" class="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden">
-          <header class="shrink-0 border-b border-slate-200/70 px-6 pb-5 pt-6 dark:border-white/10">
+          <header class="shrink-0 border-b border-slate-200/70 px-4 pt-5 pb-4 sm:px-6 sm:pb-5 sm:pt-6 dark:border-white/10">
             <div class="flex items-start justify-between gap-4">
               <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">首次使用</p>
@@ -178,7 +178,7 @@ function next() {
               <li v-for="(item, index) in steps" :key="item.title">
                 <button
                   type="button"
-                  class="flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left transition-colors"
+                  class="flex w-full items-center justify-center gap-2 rounded-2xl border px-2 py-2 text-left transition-colors sm:justify-start sm:px-3"
                   :class="step === index
                     ? 'border-blue-500/50 bg-blue-50/80 dark:border-blue-400/40 dark:bg-blue-500/10'
                     : 'border-slate-200/70 bg-white/50 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'"
@@ -195,7 +195,7 @@ function next() {
                     <Check v-if="stepDone[index]" class="h-3.5 w-3.5" />
                     <template v-else>{{ index + 1 }}</template>
                   </span>
-                  <span class="min-w-0">
+                  <span class="hidden min-w-0 sm:block">
                     <span class="block truncate text-xs font-semibold text-slate-800 dark:text-slate-100">{{ item.title }}</span>
                     <span class="block truncate text-[10px] text-slate-400">{{ item.subtitle }}</span>
                   </span>
@@ -204,7 +204,7 @@ function next() {
             </ol>
           </header>
 
-          <div class="min-h-[280px] flex-1 overflow-y-auto px-6 py-6">
+          <div class="min-h-[280px] flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
             <div v-if="!w.status.value && !w.error.value" class="flex h-full min-h-[220px] items-center justify-center gap-2 text-sm text-slate-500">
               <Loader2 class="h-4 w-4 animate-spin" />
               正在检测运行环境…
@@ -325,10 +325,10 @@ function next() {
             </template>
           </div>
 
-          <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/70 px-6 py-4 dark:border-white/10">
+          <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200/70 px-4 py-3 sm:px-6 sm:py-4 dark:border-white/10">
             <Button variant="ghost" :disabled="step === 0" @click="step -= 1">上一步</Button>
             <div class="flex items-center gap-2">
-              <span v-if="!allDone" class="text-[11px] text-slate-400">完成当前步骤后继续</span>
+              <span v-if="!allDone" class="hidden text-[11px] text-slate-400 sm:inline">完成当前步骤后继续</span>
               <Button
                 class="bg-blue-600 text-white hover:bg-blue-700"
                 :disabled="!currentDone"

@@ -235,7 +235,11 @@ onUnmounted(() => {
       </main>
     </div>
 
-    <aside v-if="selected" class="flex w-full max-w-[440px] shrink-0 flex-col border-l bg-white dark:bg-slate-950 lg:w-[420px]">
+    <!-- 手机端详情改为全屏覆盖层，避免挤压任务列表 -->
+    <aside
+      v-if="selected"
+      class="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 flex w-full flex-col border-l bg-white dark:bg-slate-950 md:static md:inset-auto md:bottom-auto md:max-w-[440px] md:shrink-0 lg:w-[420px]"
+    >
       <header class="flex items-start gap-2 border-b px-4 py-3">
         <div class="min-w-0 flex-1">
           <h2 class="truncate text-sm font-semibold">{{ selected.title || '未命名任务' }}</h2>
