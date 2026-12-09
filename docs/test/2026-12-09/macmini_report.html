@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-09</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-09 · main <code>8bda1cf</code> · 本机 Mac mini（macOS 26.7.1 · arm64 · <code>Mac16,10</code>）· headless Chrome 158 + CDP</p>
+  <p><span class="badge">同包替换安装回归通过</span><span class="badge">WS / WebRTC / 自动化全部通过</span><span class="badge warn">WebRTC config 包超时 1 次（仍出画）</span><span class="badge fail">已知工具缺陷 #7 复现</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>DMG SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>安装与启动</small><strong>Bundle 2026.12.4</strong><small>health <code>v2026.12.4</code>，端口 1989</small></div>
+    <div class="metric"><small>WS 出帧</small><strong>20,811 px 差异</strong><small>canvas 360×801 · 流 920×2048</small></div>
+    <div class="metric"><small>WebRTC</small><strong>frames 0 → 83</strong><small>471,944 B · 画面取证 frames=11</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>3.05 s</strong><small>96 s 轮询全程 <code>device</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（<code>cb7780fa…2e6d</code>）、替换安装（<code>farm-gui</code> / <code>farm</code> 摘要与 DMG 内一致）、<code>codesign --verify</code>、启动与 <code>/api/version/health</code>、<code>status=idle</code>、令牌鉴权、路由矩阵、设备发现（模拟器在线）、设备列表 / 通用设置 / 任务记录 / API / AI 集成页渲染、WS 投屏、镜像点击下传、WebRTC 出画（getStats + 画面）、固定媒体端口、局域网 ADB 开关与持久化、自动化 observe/act、ADB 重启、原生窗口截图。</td></tr>
+    <tr><th>接口矩阵</th><td><code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/ai-integration</code>、<code>/api/openapi.json</code>、<code>/api-docs.html</code>、<code>/fram.skill</code>、<code>/api/automation/devices</code>、<code>/api/version/status</code>、<code>/api/adb/lan</code> 全部 <code>200</code>；<code>/api/webrtc/poc</code> <code>404</code>（PoC 默认关闭）。</td></tr>
+    <tr><th>鉴权边界</th><td><code>/api/desktop/health</code>、<code>/api/desktop/config</code> 无令牌 <code>401</code>、坏令牌 <code>401</code>、带令牌 <code>200</code>；<code>/api/devices</code>、<code>/api/adb/lan</code>、<code>/api/automation/*</code> 本机直连免令牌（与源代码一致，非缺陷）。</td></tr>
+    <tr><th>新功能回归</th><td><span class="pass">局域网 ADB 转换</span>：<code>#lan-adb</code> <code>role=switch</code>，CDP 真实点击两次，<code>data-state</code> <code>unchecked→checked→unchecked</code>，<code>GET /api/adb/lan</code> 每次同步；参数非法 4 例均 <code>400</code>；<code>PUT true</code> 后重启桌面端仍为 <code>true</code>，库 <code>system_configs.lan_adb</code> 一致。<br><span class="pass">固定媒体端口</span>：会话存活期 <code>lsof</code> 25 个 UDP socket，21 个在 <code>50000-50099</code>，段外仅 mDNS 与 2 个非媒体 socket。</td></tr>
+    <tr><th>12-07 构建工具</th><td><code>node --test scripts/go-macos11.test.mjs</code> 6/6 通过；<code>v2026.12.4</code> 包按预期报 <code>LSMinimumSystemVersion=10.13</code> 与 <code>minos=12.0</code>（该包尚未含修复）。</td></tr>
+    <tr><th>不通过</th><td><span class="fail">校验脚本入参</span>：<code>macos-min-system.mjs</code> 直接传 <code>.app</code> 报「未找到可校验的 .app 或二进制」。已在 12-08 登记 <a href="https://github.com/liuzhuogood/Farm/issues/7">#7</a>，今日复现，不重复提交。</td></tr>
+    <tr><th>未执行</th><td>Redmi（<code>10.0.0.30</code> 主机不可达）相关用例、USB→局域网 ADB 转换真机路径（本机无 USB 通道设备）、多并发观看端端口容量、应用内更新、S5 Docker 实例、Windows / macOS 11 解码路径、小窗旋转适配（相关改动仍在工作区未提交）。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>8bda1cf</code>；自上一轮 Mac mini 测试（<code>7247ed3</code>）以来 1 个提交（s12 测试文档），无运行时功能改动；<code>VERSION</code> 与 <code>releases/latest</code> 均为 <code>v2026.12.4</code>，digest 未变；工作区未提交改动（<code>links.rs</code>、<code>FloatingPlayer.vue</code>）保持原样</td></tr>
+    <tr><th>安装摘要</th><td>DMG 21,159,007 B sha256 <code>cb7780fa…2e6d</code> = Release digest；安装后 Bundle <code>2026.12.4</code>，<code>LSMinimumSystemVersion=10.13</code>（旧构建），<code>codesign --verify --deep --strict</code> 通过</td></tr>
+    <tr><th>启动</th><td><code>/api/version/health → {"version":"v2026.12.4"}</code>；<code>status=idle</code>；<code>[webrtc] … 媒体 UDP 50000-50099</code>；pid 27855/27857，持久化复测重启后 28963/28965</td></tr>
+    <tr><th>设备</th><td>模拟器 <code>emulator-5554</code>（Android 14 / sdk 34）全程 <code>device</code>；<code>10.0.0.30:5555</code> 主机 <code>Host is down</code>（设备侧离线，非 Farm 缺陷）</td></tr>
+    <tr><th>WS 出画</th><td>canvas <code>360×801</code>，视频流 <code>920×2048</code>；秒表计时 3 s 两帧差异 <code>20,811</code> 像素（bbox 469,327-811,474）；ADB 重启后重开小窗复测 <code>12,668</code> 像素</td></tr>
+    <tr><th>触控下传</th><td>页面 (576,834) → 设备 (108,2320)「Alarms」，设备切到闹钟列表，<code>observe</code> 出现 <code>Alarm Monday to Friday 8:30 AM…</code>、<code>Add alarm</code></td></tr>
+    <tr><th>WebRTC</th><td>offer <code>codec=h264 920×2048</code> → answer <code>200</code> → <code>connected</code>；<code>inbound-rtp framesDecoded 0→83</code>、<code>bytesReceived=471,944</code>；画面取证 <code>framesDecoded=11</code>、<code>bytes=82,444</code>、<code>readyState=4</code>；<code>DELETE /api/webrtc/session → 204</code>；服务端 <code>桥接结束 发送=182 丢弃=0</code></td></tr>
+    <tr><th>媒体端口</th><td>会话存活期 <code>lsof -nP -iUDP -a -p 27857</code>：25 个 UDP socket，21 个在 <code>50000-50099</code>，段外 <code>*:5353</code>×2、<code>*:59724</code>、<code>*:49622</code></td></tr>
+    <tr><th>自动化</th><td><code>observe</code> 200（1080×2400，13 元素，2.33 s）；<code>act</code> 正文 <code>check Alarms</code> 命中 1/1（<code>tree:uiautomator</code>，任务 <code>task_11d4122c…</code>）；缺 <code>title</code> → <code>400 missing_title</code></td></tr>
+    <tr><th>ADB 重启</th><td><code>POST /api/adb/restart → {"ok":true}</code>（3.05 s），12 × 8 s 轮询 96 s 全程 <code>device</code>；<code>[Device] ADB 服务已重启</code>、<code>adbkey.pub sha256=040a877a…</code></td></tr>
+    <tr><th>12-07 构建工具</th><td><code>go-macos11.test.mjs</code> 6/6 PASS；<code>macos-min-system.mjs &lt;含 .app 的目录&gt;</code> → <code>LSMinimumSystemVersion=10.13 与 11.0 不一致</code>（预期）；包内 <code>farm</code> → <code>minos=12.0 高于 11.0</code>（预期）；<code>&lt;.app&gt;</code> → 「未找到可校验的 .app 或二进制」（#7）</td></tr>
+    <tr><th>收尾</th><td>headless Chrome 已关闭；<code>lan_adb=false</code>；桌面端 <code>v2026.12.4</code> 继续运行（pid 28963/28965，端口 1989），模拟器在线</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="macmini_01-ui-home.png"><img src="macmini_01-ui-home.png" alt="设备列表"></a><figcaption>浏览器打开本机服务：模拟器卡片、遥测与底部操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_02-settings-lanadb-on.png"><img src="macmini_02-settings-lanadb-on.png" alt="局域网 ADB 开关开启"></a><figcaption>设置 → 通用设置 → 设备与电源：「局域网 ADB 转换」开启，接口同步 <code>enabled=true</code>。</figcaption></figure>
+    <figure class="shot"><a href="macmini_03-settings-lanadb-off.png"><img src="macmini_03-settings-lanadb-off.png" alt="局域网 ADB 开关关闭"></a><figcaption>再次点击关闭，接口同步 <code>enabled=false</code>。</figcaption></figure>
+    <figure class="shot"><a href="macmini_04-ui-float-open.png"><img src="macmini_04-ui-float-open.png" alt="浮动小窗"></a><figcaption>点击模拟器卡片打开浮动小窗，WS 通道 <code>codec=h264 920x2048</code> 就绪。</figcaption></figure>
+    <figure class="shot"><a href="macmini_05-ui-float-ws-stopwatch.png"><img src="macmini_05-ui-float-ws-stopwatch.png" alt="WS 出帧"></a><figcaption>秒表计时中（06:37.94），3 s 前后画面差异 20,811 像素，WS 帧在流动。</figcaption></figure>
+    <figure class="shot"><a href="macmini_06-webrtc-video.png"><img src="macmini_06-webrtc-video.png" alt="WebRTC 出画"></a><figcaption>WebRTC 远端流挂到页面 <code>video</code>：<code>framesDecoded=11</code>、<code>readyState=4</code>，画面实时解码。</figcaption></figure>
+    <figure class="shot"><a href="macmini_07-ui-tasks.png"><img src="macmini_07-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页：今日 <code>macmini回归</code> / <code>macmini恢复回归</code> 两条已完成任务。</figcaption></figure>
+    <figure class="shot"><a href="macmini_08-ui-api.png"><img src="macmini_08-ui-api.png" alt="API 页"></a><figcaption>API 页：服务地址、技能文档与接口文档入口正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_09-ui-ai.png"><img src="macmini_09-ui-ai.png" alt="AI 集成页"></a><figcaption>AI 集成页：接入指引与技能目录渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_10-native-app.png"><img src="macmini_10-native-app.png" alt="原生窗口"></a><figcaption>原生窗口（id 759，1280×820）单窗截图：设备卡片与操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="macmini_11-ui-float-tap-alarms.png"><img src="macmini_11-ui-float-tap-alarms.png" alt="镜像点击下传"></a><figcaption>镜像区点击设备 (108,2320)「Alarms」，设备随即显示闹钟列表。</figcaption></figure>
+    <figure class="shot"><a href="macmini_12-emulator-adb-auth.png"><img src="macmini_12-emulator-adb-auth.png" alt="模拟器 ADB 授权弹窗"></a><figcaption>测试机侧事故取证：模拟器「Allow USB debugging?」弹窗（emulator console 截图），勾选常允许后点击 Allow 恢复。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>处置与说明</h2>
+  <ul>
+    <li><strong>测试机侧事故（非产品缺陷）</strong>：09:06 我在测试机执行 <code>adb keygen ~/.android/adbkey</code>，覆盖了模拟器已授权密钥，导致该次 <code>/api/adb/restart</code> 后 96 s 全部 <code>unauthorized</code>。改用 emulator console 的 <code>screenrecord screenshot</code> 取证、<code>event mouse &lt;x&gt; &lt;y&gt; 0 1/0</code> 勾选「Always allow from this computer」并点击 Allow，再 <code>adb kill-server &amp;&amp; adb start-server</code> 恢复；09:09 重新执行 ADB 重启测试全程在线。已回写避坑指南。</li>
+    <li><strong>WebRTC config 包超时</strong>：09:04 首次 offer 因 WS 镜像会话已消费 config 包，日志 <code>未在超时内取到 config 包</code>、<code>未取到 SPS</code>，SDP 无 <code>sprop-parameter-sets</code>，仍 <code>framesDecoded 0→83</code> 正常出画；09:13 复测取到 <code>设备 SPS profile=42c02a</code>。与 12-08 观察一致，未新建 issue。</li>
+    <li><strong>动画期间自动化感知失败</strong>：秒表运行中 <code>observe</code> 报 <code>fetch ui xml: invalid UI XML</code>（elapsed 11.1 s）；停表并 Reset 后恢复 <code>200</code>（13 元素）。属既有避坑条目，不计为缺陷。</li>
+    <li><strong>鉴权边界澄清</strong>：今天实测只有 <code>/api/desktop/*</code>（及依赖/校验接口）强制 Bearer，其他 <code>/api/*</code> 本机直连可访问；避坑指南原「只有 /api/* 要 Bearer」表述不准确，已补一行说明。</li>
+    <li><strong>Redmi 不可达</strong>：<code>ping</code> 丢包、<code>nc</code> <code>Host is down</code>，判定设备侧离线；本轮用模拟器覆盖投屏、触控、WebRTC 与自动化主路径。</li>
+    <li><strong>构建修复未进包</strong>：<code>v2026.12.4</code> 仍是旧构建（minos 12.0、声明 10.13），12-07 修复需随 <code>v2026.12.5</code> 发布，再用正式 DMG 在 S12 复测替换安装。</li>
+    <li><strong>结论</strong>：v2026.12.4 同包替换安装回归通过，模拟器主路径全部通过，未发现产品新缺陷；证据保存在 <code>docs/test/2026-12-09/</code>。</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
