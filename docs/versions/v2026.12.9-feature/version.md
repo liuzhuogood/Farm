@@ -28,7 +28,8 @@
 - 触摸输入链路：在 390px 视口的投屏画面上按设备坐标点击 Chrome 图标，设备 `mCurrentFocus` 变为 `com.android.chrome/com.google.android.apps.chrome.Main`，证明窄屏画面坐标映射与指针事件可用。
 - ADB 终端：手机端底部浮层内输入 `getprop ro.product.model` 返回 `sdk_gphone64_arm64`。
 - 桌面端回归：1440×900 下首页、投屏、文件、大屏、设置布局与改动前一致（左侧菜单、右侧固定抽屉）。
-- 截图与 HTML 报告：`docs/test/2026-12-09/mobile/mobile-report.html`（51 张截图，原始文件在同目录 `shots/`）。
+- 生产构建：`go build` 内嵌 `web/dist` 的产物在 390×844 下渲染一致（底部标签栏、抽屉浮层、无横向溢出）。
+- 截图与 HTML 报告：`docs/test/2026-12-09/mobile/mobile-report.html`（54 张截图，原始文件在同目录 `shots/`）。
 
 ## 已知边界
 

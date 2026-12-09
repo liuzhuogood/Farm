@@ -80,7 +80,7 @@
 
   <header class="hero">
     <h1>Farm v2026.12.9 · 手机端适配测试报告</h1>
-    <p>对全部页面与主要面板进行手机端适配后的逐页验收，保留 51 张截图证据。</p>
+    <p>对全部页面与主要面板进行手机端适配后的逐页验收，保留 54 张截图证据。</p>
     <div class="meta">
       <span>测试日期 2026-12-09</span>
       <span>Chromium 158（设备模拟）</span>
@@ -91,7 +91,7 @@
 
   <div class="stats">
     <div class="stat"><b>13</b><small>覆盖路由页面</small></div>
-    <div class="stat"><b>51</b><small>截图证据</small></div>
+    <div class="stat"><b>54</b><small>截图证据</small></div>
     <div class="stat ok"><b>0</b><small>横向溢出页面</small></div>
     <div class="stat ok"><b>0</b><small>阻断级缺陷</small></div>
   </div>
@@ -209,6 +209,7 @@
         <tr><td>45</td><td>ADB 终端输入</td><td>终端输入命令</td><td>390×844</td><td><code>getprop ro.product.model</code> 返回 <code>sdk_gphone64_arm64</code></td><td class="pass">通过</td></tr>
         <tr><td>46</td><td>触摸链路</td><td>点击画面 62%×79%</td><td>390×844</td><td>设备侧 <code>mCurrentFocus</code> 变为 Chrome，坐标映射正确</td><td class="pass">通过</td></tr>
         <tr><td>47–51</td><td>桌面端回归</td><td>首页 / 投屏 / 文件 / 大屏 / 设置</td><td>1440×900</td><td>侧栏、右侧抽屉、表格全列保持原样</td><td class="pass">通过</td></tr>
+        <tr><td>52–54</td><td>生产构建（Go 内嵌 web/dist）</td><td>首页 / 投屏 / 设置</td><td>390×844</td><td>产物内嵌前端同样渲染底部标签栏、抽屉浮层，无溢出</td><td class="pass">通过</td></tr>
       </tbody>
     </table>
   </section>
@@ -298,7 +299,14 @@
       <figure><img src="shots/40-landscape-dashboard.png" alt="横屏大屏"><figcaption><b>40 横屏 · 大屏监控</b>卡片并排自适应。</figcaption></figure>
     </div>
 
-    <h3>J. 桌面端回归（1440×900）</h3>
+    <h3>J. 生产构建验证（Go 内嵌 web/dist，390×844）</h3>
+    <div class="grid">
+      <figure><img src="shots/52-prodbuild-home.png" alt="生产构建首页"><figcaption><b>52 生产构建 · 首页</b>内嵌产物渲染底部标签栏与设备卡片。</figcaption></figure>
+      <figure><img src="shots/53-prodbuild-player.png" alt="生产构建投屏"><figcaption><b>53 生产构建 · 投屏</b>抽屉浮层与工具栏行为与开发服务器一致。</figcaption></figure>
+      <figure><img src="shots/54-prodbuild-settings.png" alt="生产构建设置"><figcaption><b>54 生产构建 · 通用设置</b>手机端二级标签正常。</figcaption></figure>
+    </div>
+
+    <h3>K. 桌面端回归（1440×900）</h3>
     <div class="grid wide">
       <figure><img src="shots/47-desktop-home.png" alt="桌面首页"><figcaption><b>47 桌面 · 首页</b>左侧菜单与悬浮底栏保持原样。</figcaption></figure>
       <figure><img src="shots/48-desktop-player.png" alt="桌面投屏"><figcaption><b>48 桌面 · 投屏</b>右侧固定抽屉（非浮层）不变。</figcaption></figure>
@@ -352,7 +360,7 @@
     </div>
   </section>
 
-  <footer>Farm v2026.12.9 · 手机端适配测试报告 · 截图原图见同目录 shots/</footer>
+  <footer>Farm v2026.12.9 · 手机端适配测试报告 · 54 张截图 · 原图见同目录 shots/</footer>
 </div>
 </body>
 </html>

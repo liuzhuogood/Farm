@@ -23,6 +23,7 @@
 - [x] 触摸点击投屏画面在设备侧打开 Chrome（`mCurrentFocus` 变更）。
 - [x] 手机端 ADB 终端输入命令返回 `sdk_gphone64_arm64`。
 - [x] 桌面端 1440×900 首页 / 投屏 / 文件 / 大屏 / 设置回归截图，无布局变化。
+- [x] `go build` 内嵌 `web/dist` 的生产产物在 390×844 下复测（底部标签栏、抽屉浮层、无溢出）。
 - [x] 产出 HTML 报告：`docs/test/2026-12-09/mobile/mobile-report.html`。
 
 ## 发布
