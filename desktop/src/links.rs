@@ -181,6 +181,29 @@ pub fn open_main_device_detail(app: AppHandle, serial: String) -> Result<(), Str
 
 pub const CLICK_SCRIPT: &str = include_str!("links.js");
 
+/// 计算小窗画面适配后的目标尺寸（逻辑像素）。
+///
+/// 保持当前画面面积不变：设备旋转只改变视频宽高比，若保留窗口宽度再按新比例
+/// 重算高度，竖屏转横屏后画面就会缩成一条（面积骤降）。改成由面积和比例反解
+/// 尺寸后，竖屏与横屏的画面大小基本一致，再受屏幕可用区域约束。
+fn player_fit_size(
+    current: (f64, f64),
+    ratio: f64,
+    extra_height: f64,
+    screen: Option<(f64, f64)>,
+) -> (f64, f64) {
+    let video_height = (current.1 - extra_height).max(1.0);
+    let area = current.0 * video_height;
+    let mut width = (area * ratio).sqrt();
+    if let Some((screen_width, screen_height)) = screen {
+        let max_width = (screen_width - 40.0).max(1.0);
+        let max_video_height = (screen_height - 100.0 - extra_height).max(1.0);
+        width = width.min(max_width).min(max_video_height * ratio);
+    }
+    let width = width.max(1.0);
+    (width.round(), (width / ratio).round() + extra_height)
+}
+
 #[tauri::command]
 pub fn fit_player_window(window: tauri::WebviewWindow, video_width: f64, video_height: f64, extra_height: Option<f64>) -> Result<(), String> {
     if !window.label().starts_with("player-") { return Err("仅设备小窗支持画面适配".into()); }
@@ -189,15 +212,39 @@ pub fn fit_player_window(window: tauri::WebviewWindow, video_width: f64, video_h
     let scale = window.scale_factor().map_err(|e| e.to_string())?;
     let current = window.inner_size().map_err(|e| e.to_string())?.to_logical::<f64>(scale);
     let ratio = video_width / video_height;
-    let mut width = current.width;
-    if let Some(monitor) = window.current_monitor().map_err(|e| e.to_string())? {
-        let screen = monitor.size().to_logical::<f64>(monitor.scale_factor());
-        width = width.min(screen.width - 40.0).min((screen.height - 100.0 - extra_height) * ratio);
-    }
-    let height = (width / ratio).round() + extra_height;
+    let screen = window.current_monitor().map_err(|e| e.to_string())?.map(|monitor| {
+        let size = monitor.size().to_logical::<f64>(monitor.scale_factor());
+        (size.width, size.height)
+    });
+    let (width, height) = player_fit_size((current.width, current.height), ratio, extra_height, screen);
     if (current.width - width).abs() >= 1.0 || (current.height - height).abs() >= 1.0 {
         window.set_size(tauri::LogicalSize::new(width, height)).map_err(|e| e.to_string())?;
-        eprintln!("[Desktop] 小窗 {} 适配视频 {}x{} -> {:.0}x{:.0}", window.label(), video_width, video_height, width, height);
+        crate::diag::log(format!(
+            "[Desktop] 小窗 {} 适配视频 {}x{} -> {:.0}x{:.0} (原 {:.0}x{:.0})",
+            window.label(), video_width, video_height, width, height, current.width, current.height
+        ));
+        // 横屏会明显变宽，窗口若已靠在屏幕右侧/底部就会被裁掉，重新夹回可视区。
+        clamp_window_into_monitor(&window, scale, width, height)?;
+    }
+    Ok(())
+}
+
+fn clamp_window_into_monitor(
+    window: &tauri::WebviewWindow,
+    scale: f64,
+    width: f64,
+    height: f64,
+) -> Result<(), String> {
+    let Some(monitor) = window.current_monitor().map_err(|e| e.to_string())? else { return Ok(()); };
+    let position = window.outer_position().map_err(|e| e.to_string())?;
+    let origin = monitor.position();
+    let screen = monitor.size();
+    let max_x = origin.x + screen.width as i32 - (width * scale).round() as i32;
+    let max_y = origin.y + screen.height as i32 - (height * scale).round() as i32;
+    let x = position.x.clamp(origin.x, max_x.max(origin.x));
+    let y = position.y.clamp(origin.y, max_y.max(origin.y));
+    if x != position.x || y != position.y {
+        window.set_position(tauri::PhysicalPosition::new(x, y)).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -251,4 +298,67 @@ fn open_approval_window_internal(app: &AppHandle, approval_id: String) -> Result
     }
     eprintln!("[Desktop] 安全审核小窗已创建 always_on_top={}", window.is_always_on_top().map_err(|e| e.to_string())?);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::player_fit_size;
+
+    const PORTRAIT: f64 = 976.0 / 2176.0;
+    const LANDSCAPE: f64 = 2176.0 / 976.0;
+    const SCREEN: (f64, f64) = (1512.0, 900.0);
+
+    #[test]
+    fn rotation_keeps_picture_area() {
+        let (portrait_w, portrait_h) = player_fit_size((380.0, 780.0), PORTRAIT, 0.0, Some(SCREEN));
+        let (landscape_w, landscape_h) = player_fit_size((portrait_w, portrait_h), LANDSCAPE, 0.0, Some(SCREEN));
+        assert!(landscape_w > portrait_w * 2.0, "横屏宽度应明显大于竖屏: {landscape_w} vs {portrait_w}");
+        let portrait_area = portrait_w * portrait_h;
+        let landscape_area = landscape_w * landscape_h;
+        assert!(
+            (portrait_area - landscape_area).abs() / portrait_area < 0.02,
+            "横竖屏面积应基本一致: {portrait_area} vs {landscape_area}"
+        );
+    }
+
+    #[test]
+    fn extra_height_does_not_drift() {
+        let first = player_fit_size((380.0, 780.0), PORTRAIT, 56.0, Some(SCREEN));
+        let second = player_fit_size(first, PORTRAIT, 56.0, Some(SCREEN));
+        assert_eq!(first, second);
+        assert!(first.1 >= 56.0);
+    }
+
+    #[test]
+    fn screen_bounds_limit_landscape() {
+        let (width, height) = player_fit_size((380.0, 780.0), LANDSCAPE, 0.0, Some((600.0, 400.0)));
+        assert!(width <= 600.0 - 40.0, "宽度受限: {width}");
+        assert!(width / height <= LANDSCAPE + 0.01);
+        assert!(height <= 400.0 - 100.0 + 1.0, "高度受限: {height}");
+    }
+
+    #[test]
+    fn mac_mini_player_window_rotation() {
+        // Mac mini 1920x1080：默认小窗 380x780，虚拟导航键额外占 56 高。
+        let start = (380.0, 903.0);
+        let screen = (1920.0, 1080.0);
+        let (landscape_w, landscape_h) = player_fit_size(start, LANDSCAPE, 56.0, Some(screen));
+        assert!(landscape_w > 700.0, "横屏宽度应接近画面面积上限: {landscape_w}");
+        assert!(landscape_h <= 1080.0 - 100.0, "横屏高度不得超出屏幕: {landscape_h}");
+        let landscape_video_area = landscape_w * (landscape_h - 56.0);
+        let portrait_video_area = start.0 * (start.1 - 56.0);
+        assert!(
+            (landscape_video_area - portrait_video_area).abs() / portrait_video_area < 0.02,
+            "面积应保持: {portrait_video_area} vs {landscape_video_area}"
+        );
+        let back = player_fit_size((landscape_w, landscape_h), PORTRAIT, 56.0, Some(screen));
+        assert_eq!(back, start);
+    }
+
+    #[test]
+    fn missing_screen_still_fits_ratio() {
+        let (width, height) = player_fit_size((380.0, 780.0), LANDSCAPE, 0.0, None);
+        assert!((width / height - LANDSCAPE).abs() < 0.01);
+        assert_eq!(player_fit_size((width, height), LANDSCAPE, 0.0, None), (width, height));
+    }
 }

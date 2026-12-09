@@ -24,12 +24,6 @@ const { width: winW, height: winH } = useWindowSize()
 // 视频原始比例（默认常用手机 9:19.5 ≈ 0.4615）
 const videoAspect = ref<number>(9 / 19.5)
 
-function onLayout(layout: { width: number, height: number }) {
-  if (layout.width > 0 && layout.height > 0) {
-    videoAspect.value = layout.width / layout.height
-  }
-}
-
 // 依据用户投屏设置配置默认初始宽度
 const initialWidth = computed(() => {
   if (settings.floatingSize.value === 'compact') return 300
@@ -53,6 +47,21 @@ const floatingHeight = computed(() => {
   const maxAvailableH = Math.max(240, winH.value - 40)
   return Math.min(contentH, maxAvailableH)
 })
+
+function onLayout(layout: { width: number, height: number }) {
+  if (layout.width <= 0 || layout.height <= 0)
+    return
+  const next = layout.width / layout.height
+  const previous = videoAspect.value
+  // 设备旋转只改变宽高比：保持画面面积反解新宽度，否则横屏后仍沿用竖屏宽度，
+  // 小窗会被压成一条（面积骤降）。
+  if (previous > 0 && Math.abs(next - previous) > 0.01) {
+    const area = currentWidth.value * (currentWidth.value / previous)
+    const maxWidth = Math.max(220, Math.min(winW.value - 32, (winH.value - 40) * next))
+    userWidth.value = Math.max(220, Math.min(Math.round(Math.sqrt(area * next)), maxWidth))
+  }
+  videoAspect.value = next
+}
 
 // 多小窗错开级联初始位置，并在屏幕中间居中
 const stagger = (props.offsetIndex % 6) * 28
