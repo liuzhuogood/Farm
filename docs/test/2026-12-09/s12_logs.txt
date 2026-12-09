@@ -1,0 +1,365 @@
+# S12 测试日志（2026-12-09）
+
+## 环境
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+MacBookPro11,3
+2026年12月 9日 星期三 10时08分55秒 CST
+
+## 代码与发布状态
+HEAD ff5b640 test(macmini): v2026.12.4 同包回归通过，补 ADB 密钥误覆盖恢复踩坑
+VERSION=v2026.12.4
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+
+## 10:00 启动前：屏幕停在登录窗口（锁屏）
+取证：sudo launchctl asuser 502 sudo -u liuzhuo /usr/sbin/screencapture -x（rc=0），画面为 liuzhuo「输入密码」+「取消」，SSH 下无法输入口令
+
+## 10:02 恢复桌面：sudo shutdown -r now 触发自动登录（autoLoginUser=liuzhuo）
+liuzhuo
+liuzhuo
+  353 /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock
+  357 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+  385 /System/Library/CoreServices/Dock.app/Contents/XPCServices/com.apple.dock.extra.xpc/Contents/MacOS/com.apple.dock.extra
+ 1860 /Applications/Farm.app/Contents/MacOS/farm-gui
+failed to connect to '10.0.0.30:5555': Host is down
+2026/12/09 10:08:34 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=4
+
+## 阶段一：官方 v2026.12.4 DMG 替换安装（10:03:43 - 10:04:14）
+## 0. 环境
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+MacBookPro11,3
+2026年12月 9日 星期三 10时03分43秒 CST
+## 1. 设备侧摘要复核
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  /tmp/s12-test-1209/farm-v2026.12.4-macos-amd64-gui.dmg
+-rw-r--r--  1 liuzhuo  wheel  22707648 12  9 10:03 /tmp/s12-test-1209/farm-v2026.12.4-macos-amd64-gui.dmg
+## 2. 退出运行中的 Farm
+  324 /Applications/Farm.app/Contents/MacOS/farm-gui
+  398 /Applications/Farm.app/Contents/MacOS/farm
+-- after quit --
+(no farm process)
+(port 1989 free)
+## 3. 挂载 DMG（固定挂载点）
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $01BE898E
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-test-1209/mnt
+attach_rc=0
+Applications
+Farm.app
+解决打开报错指引.txt
+MOUNT_OK
+## 4. 包内信息
+2026.12.4
+10.13
+-- farm LC_BUILD_VERSION --
+      cmd LC_BUILD_VERSION
+-- farm SecTrustCopyCertificateChain 引用 --
+1
+-- farm-gui LC_VERSION_MIN / BUILD --
+      cmd LC_VERSION_MIN_MACOSX
+## 5. 替换安装
+cp_rc=0
+detach_rc=0
+2026.12.4
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
+## 6. 启动并轮询
+open_rc=0
+poll1: procs=[none] health_http=000
+poll2: procs=[none] health_http=000
+poll3: procs=[none] health_http=000
+poll4: procs=[none] health_http=000
+poll5: procs=[none] health_http=000
+poll6: procs=[none] health_http=000
+poll7: procs=[none] health_http=000
+poll8: procs=[none] health_http=000
+poll9: procs=[none] health_http=000
+poll10: procs=[none] health_http=000
+-- 端口 --
+(1989 未监听)
+-- endpoint 文件 --
+(无 desktop-endpoint.json)
+## 7. 崩溃报告
+farm-gui_2026-12-09-100400_1234deMacBook-Pro.crash
+farm_2026-12-09-100355_1234deMacBook-Pro.crash
+adb_2026-12-09-091151_1234deMacBook-Pro.crash
+adb_2026-12-09-090941_1234deMacBook-Pro.crash
+adb-2026-12-09-084021.ips
+adb_2026-12-09-074001_1234deMacBook-Pro.crash
+=== farm-gui_2026-12-09-100400_1234deMacBook-Pro.crash ===
+Process:               farm-gui [967]
+Exception Type:        EXC_CRASH (SIGABRT)
+=== farm_2026-12-09-100355_1234deMacBook-Pro.crash ===
+Process:               farm [970]
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+## 8. CLI 对照
+/tmp/s12-test-1209/stage1-install.sh: line 82:  1091 Abort trap: 6           /Applications/Farm.app/Contents/MacOS/farm --no-gui --help > /tmp/s12t-cli.out 2>&1
+cli_rc=134
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+## 9. desktop.log 尾部
+2026/12/09 10:03:25 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 3 次（10.0.0.30:5555）
+2026/12/09 10:03:25 [Device] adb disconnect 失败 serial=10.0.0.30:5555: exit status 1: * daemon still not running
+error: cannot connect to daemon at tcp:5037: Connection refused
+2026/12/09 10:03:26 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/09 10:03:26 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/09 10:03:30 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: * daemon not running; starting now at tcp:5037
+* daemon started successfully
+2026/12/09 10:03:30 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=4
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+
+## 阶段一补充：官方包内 minos（从备份原件复核）与崩溃报告摘要
+ platform 1
+    minos 12.0
+      sdk 12.0
+-- 符号引用 --
+1
+-- farm-gui --
+  version 10.13
+      sdk 15.5
+-- 崩溃报告 --
+=== farm_2026-12-09-100355_1234deMacBook-Pro.crash
+Process:               farm [970]
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+=== farm-gui_2026-12-09-100400_1234deMacBook-Pro.crash
+Process:               farm-gui [967]
+Exception Type:        EXC_CRASH (SIGABRT)
+
+## 阶段二：当日 main 构建产物替换包内 farm（10:05 起）
+## 0. 构建产物
+-rwxr-xr-x  1 liuzhuo  wheel  40536768 12  9 10:05 /tmp/s12-test-1209/farm-amd64
+36f14edceef99667af4885c800d7ce33ab1831c0e70a751dd998ae435cb10d17  /tmp/s12-test-1209/farm-amd64
+    minos 11.0
+      sdk 12.0
+-- SecTrustCopyCertificateChain 引用数 --
+0
+## 1. 备份官方原件并替换
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /tmp/s12-test-1209/farm-2026.12.4-orig
+36f14edceef99667af4885c800d7ce33ab1831c0e70a751dd998ae435cb10d17  /Applications/Farm.app/Contents/MacOS/farm
+/Applications/Farm.app: replacing existing signature
+codesign_rc=0
+Executable=/Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier=com.farm.desktop
+Format=app bundle with Mach-O thin (x86_64)
+CodeDirectory v=20400 size=142345 flags=0x2(adhoc) hashes=4442+3 location=embedded
+## 2. 启动并轮询
+open_rc=0
+poll1: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll2: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll3: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll4: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll5: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll6: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll7: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll8: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll9: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+poll10: procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui ] health_http=000
+-- endpoint --
+
+## 3. 鉴权与接口矩阵
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+IndexError: list index out of range
+token_len=0
+cat: /Users/<user>/Library/Application Support/com.farm.desktop/desktop-endpoint.json: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;print(json.load(sys.stdin)["pid"])
+                          ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+endpoint_pid=
+--- /api/desktop/health => 
+
+--- /api/version/health => 
+
+--- /api/version/status => 
+
+--- /api/devices => 
+
+--- /api/dependencies => 
+
+--- /api/adb/lan => 
+
+route / => 000
+route /tasks => 000
+route /api => 000
+route /ai-integration => 000
+route /api/openapi.json => 000
+route /fram.skill => 000
+route /api/webrtc/poc => 000
+-- /api/devices 未带令牌 --
+code=000
+-- /api/desktop/health 未带令牌 --
+code=000
+## 4. version/check（HTTPS + 系统证书链）
+
+## 5. ADB 重启
+real         0.01
+user         0.00
+sys          0.00
+
+-- 重启后 devices --
+
+-- 内置 adb devices --
+List of devices attached
+
+## 6. desktop.log 尾部
+2026/12/09 10:02:45 [Desktop] 未能解析到 macOS 用户 Shell 环境变量
+2026/12/09 10:02:45 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/09 10:02:45 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/09 10:02:45 模板存储目录: data/templates
+2026/12/09 10:02:45 adb 路径: @farm/adb
+2026/12/09 10:02:45 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/09 10:03:00 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/09 10:03:00 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=1
+2026/12/09 10:03:25 [Device] 自动重启 ADB 服务: 全部设备离线且重连连续失败 3 次（10.0.0.30:5555）
+2026/12/09 10:03:25 [Device] adb disconnect 失败 serial=10.0.0.30:5555: exit status 1: * daemon still not running
+error: cannot connect to daemon at tcp:5037: Connection refused
+2026/12/09 10:03:26 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/09 10:03:26 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/09 10:03:30 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: * daemon not running; starting now at tcp:5037
+* daemon started successfully
+2026/12/09 10:03:30 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=4
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+
+-- 首轮启动 25 s：只有 farm-gui，无 sidecar、1989 未监听；屏幕上残留上一份包的「意外退出」报告与「重新打开窗口」弹窗 --
+poll1..10 procs=[1154:/Applications/Farm.app/Contents/MacOS/farm-gui] health_http=000（见上）
+
+-- cliclick 点「Don't Reopen」与崩溃报告「好」之后，sidecar 拉起 --
+2026/12/09 10:08:31 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/09 10:08:31 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/09 10:08:34 [Device] adb connect 未成功 serial=10.0.0.30:5555: * daemon not running; starting now at tcp:5037
+* daemon started successfully
+failed to connect to '10.0.0.30:5555': Host is down
+2026/12/09 10:08:34 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=4
+farm    1862 liuzhuo   19u  IPv4 0x29200bb67d91d16b      0t0  TCP 127.0.0.1:1989 (LISTEN)
+
+## 阶段三：接口与功能冒烟（10:06）
+2026年12月 9日 星期三 10时06分14秒 CST
+## 1. 进程与端口
+ 1154   01:04 /Applications/Farm.app/Contents/MacOS/farm-gui
+ 1324   00:22 /Applications/Farm.app/Contents/MacOS/farm
+COMMAND  PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    1324 liuzhuo    7u  IPv4 0x29200bb6860cb2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 1324
+}
+token_len=64
+## 2. 接口矩阵（带令牌）
+--- /api/desktop/health
+{"status":"ready"}
+
+--- /api/version/health
+{"version":"v2026.12.4"}
+
+--- /api/version/status
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+--- /api/dependencies
+{"tools":[{"id":"adb","name":"ADB","purpose":"设备连接与控制","installed":true,"path":"/Users/<user>/Library/Application Support/com.farm.desktop/dependencies/adb/adb","version":"Android Debug Bridge version 1.0.41","error":"","download_url":"https://developer.android.com/tools/releases/platform-tools"},{"id":"python","name":"Python","purpose":"自动化脚本","installed":true,"path":"/usr/local/bin/python3","version":"Python 3.15.2","error":"","download_url":"https://www.python.org/dow
+--- /api/adb/lan
+{"enabled":false,"port":5555}
+
+--- /api/devices
+[{"serial":"10.0.0.30:5555","state":"offline","source":"manual","alias":"Redmi-S12验证","identifier":"Redmi-S12验证","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"cpu_temp_supported":false,"identity":"","identity_source":"pending","active_kind":"","connections":[{"kind":"wifi","serial":"10.0.0.30:5555","address":"10.0.0.30:5555","state":"offline","online":false,"active":false,"last_seen_at":0}]}]
+
+## 3. 页面与静态路由
+route / => 200
+route /tasks => 200
+route /api => 200
+route /ai-integration => 200
+route /api/openapi.json => 200
+route /fram.skill => 200
+route /api/webrtc/poc => 404
+## 4. 令牌边界
+/api/desktop/health 无令牌 => 401
+/api/devices 无令牌 => 200
+## 5. version/check（HTTPS + 系统证书链）
+{"runtime_mode":"desktop","update_method":"app","update_reason":"请在 App 内使用完整应用更新","can_upgrade":false,"digest":"sha256:a8000c5deeb140557865a8a0d63662bb8226781bca5ffc286d2f1eb28d2ae04e","channel":"stable","current_version":"v2026.12.4","latest_version":"v2026.12.4","has_update":false,"release_notes":"# v2026.12.4：局域网 ADB 转换与固定 WebRTC 媒体端口\n\n## 变更\n\n- 设置 → 通用设置 → 设备与电源新增「局域网 ADB 转换」开关：开启后，USB 通道在线的设备每出现一次就执行一次 `adb -s \u003cserial\u003e tcpip 5555`，让该机同时监听局域网 ADB。按每轮 `adb devices` 刷新（约 2 秒）判断，同一设备在线期间只转换一次，拔掉重插会再转换；命令在独立 goroutine 执行，不阻塞刷新，失败 30 秒后重试。开关存 `system_configs`（key=`lan_adb`），端口固定 5555。\n- 新增 `GET /api/adb/lan`、`PUT /api/adb/lan`，并登记术语与 OpenAPI。\n- WebRTC 媒体 UDP 端口固定为 `50000-50099`（每个观看端 1 个端口，RTP/RTCP 复用，约 100 路并发），便于部署方按段放行入站 UDP。\n- 新增 `scripts/deploy/docker-compose.yml`（host 网络 + `/dev/bus/usb` 挂载）。\n\n## 验证\n\n- `go test ./internal/lanadb/ ./internal/device/ ./internal/devicertc/` 全绿；`go build ./...`、`go vet` 通过。\n- 新增用例覆盖：开关读写与持久化、USB 设备只转换一次、拔插后重转、失败冷却重试、媒体端口范围。\n\n## 发布\n\n- 详见 [tasks.md](./tasks.md)。\n","published_at":"2026-12-04T16:05:01Z","asset_name":"farm-macos-amd64-cli","asset_size":28508480,"download_url":"https://github.com/liuzhuogood/Farm/releases/download/v2026.12.4/farm-macos-amd64-cli"}
+real         1.42
+user         0.00
+sys          0.00
+
+## 6. ADB 重启
+{"ok":true}
+real         3.05
+user         0.00
+sys          0.00
+
+-- 内置 adb devices --
+List of devices attached
+
+-- /api/devices --
+[{"serial":"10.0.0.30:5555","state":"offline","source":"manual","alias":"Redmi-S12验证","identifier":"Redmi-S12验证","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"cpu_temp_supported":false,"identity":"","identity_source":"pending","active_kind":"","connections":[{"kind":"wifi","serial":"10.0.0.30:5555","address":"10.0.0.30:5555","state":"offline
+## 7. 设备可达性探测
+10.0.0.30 ping: --- 10.0.0.30 ping statistics ---
+10.0.0.30 tcp5555: closed
+## 8. desktop.log 尾部
+2026/12/09 10:03:30 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=4
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+2026/12/09 10:05:52 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+2026/12/09 10:05:52 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/09 10:05:52 模板存储目录: data/templates
+2026/12/09 10:05:52 adb 路径: @farm/adb
+2026/12/09 10:05:52 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/09 10:06:07 [Device] adb connect 失败 serial=10.0.0.30:5555: signal: killed: 
+2026/12/09 10:06:07 [Device] 自动重连未恢复 serial=10.0.0.30:5555 连续失败=1
+2026/12/09 10:06:19 [Device] ADB 服务已重启
+2026/12/09 10:06:19 [Device] adb 主机密钥 /Users/<user>/.android/adbkey.pub sha256=56d556f62ea3362a
+
+## UI 取证：S12 服务经 ssh -L 21989:127.0.0.1:1989 隧道，开发机 headless Chrome 158 --screenshot
+home 151827B、tasks 53196B、api 109663B、ai 220594B，rc 全 0；API 页显示的服务地址随隧道端口为 127.0.0.1:21989，属取证方式所致
+
+## 远端截屏异常（未解决，转隧道取证）
+10:07-10:08 S12 的 screencapture 连续返回同一帧（仅时钟位变化，App 重启后画面内容不变），为陈旧帧缓冲；不据此判定 UI 卡死
+
+## 收尾状态
+ 1860   01:05 /Applications/Farm.app/Contents/MacOS/farm-gui
+ 1862   01:05 /Applications/Farm.app/Contents/MacOS/farm
+2026.12.4
+f480fa3f4fb9a0cff5c1b2f5a97d2f033e35ed0b41b12f63261086a290ed4e09  /Applications/Farm.app/Contents/MacOS/farm
+drwxr-xr-x  2 liuzhuo  wheel        64 12  9 10:03 mnt
+-rwxr-xr-x  1 liuzhuo  wheel      3545 12  9 10:03 stage1-install.sh
+-rw-r--r--  1 liuzhuo  wheel      3183 12  9 10:05 stage2-patched.sh
+-rw-r--r--  1 liuzhuo  wheel      2339 12  9 10:06 stage3-api.sh

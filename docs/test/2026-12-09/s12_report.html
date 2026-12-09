@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-09</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-09 · main <code>ff5b640</code> · S12 MacBookPro11,3（macOS 11.7.6 · x86_64）· 正式包替换安装</p>
+  <p><span class="badge fail">正式包启动失败（#4 第 13 次）</span><span class="badge pass">修复后二进制启动与接口通过</span><span class="badge warn">Redmi 设备离线</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>与 12-08 同一份 DMG，摘要一致</small></div>
+    <div class="metric"><small>正式包启动</small><strong>dyld 缺符号</strong><small><code>farm</code> minos 12.0，包声明 10.13</small></div>
+    <div class="metric"><small>修复后二进制</small><strong>minos 11.0 · 就绪</strong><small>1989 监听，<code>/health</code> ready</small></div>
+    <div class="metric"><small>接口与页面</small><strong>6 路由全 200</strong><small><code>/api/webrtc/poc</code> 404</small></div>
+    <div class="metric"><small>当日代码变动</small><strong>仅测试文档</strong><small><code>ff5b640</code> 无功能改动</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（<code>a9803d3b…28dc3d4</code>，开发机与设备两侧一致）、固定挂载点挂载（rc=0）、替换安装 <code>/Applications/Farm.app</code>（<code>rm</code>/<code>cp</code>/<code>xattr</code>/<code>detach</code> 全 0）、包内版本与最低系统核对。</td></tr>
+    <tr><th>桌面恢复</th><td>10:00 屏幕停在登录窗口（12-08 误锁遗留），SSH 无法输入口令；<code>sudo -n shutdown -r now</code> 触发自动登录（<code>autoLoginUser=liuzhuo</code>），约 40 s 后桌面可用，<code>farm-gui</code>+<code>farm</code> 随登录自启。</td></tr>
+    <tr><th>修复路径回归</th><td><code>GOOS=darwin GOARCH=amd64 node scripts/go-build.mjs</code> → <code>minos 11.0</code>、<code>SecTrustCopyCertificateChain</code> 0 处、sha256 <code>36f14edc…cb10d17</code>；替换包内 <code>farm</code> 并重签名后 App 启动成功（<code>farm-gui</code>+<code>farm</code> 常驻，1989 LISTEN，<code>desktop-endpoint.json</code> 生成）。</td></tr>
+    <tr><th>接口</th><td><code>/api/desktop/health → ready</code>、<code>/api/version/health → v2026.12.4</code>、<code>/api/version/status → idle</code>、<code>/api/dependencies</code>（ADB 1.0.41 / Python 3.15.2 / scrcpy-server）、<code>/api/adb/lan → {"enabled":false,"port":5555}</code>、<code>/api/version/check → 200</code>（1.42 s，证书链走 HTTPS）；<code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/ai-integration</code>、<code>/api/openapi.json</code>、<code>/fram.skill</code> 全 200，<code>/api/webrtc/poc</code> 404。</td></tr>
+    <tr><th>不通过</th><td><span class="fail">正式包 <code>v2026.12.4</code> 启动即崩溃</span>：<code>open -a</code> rc=0 但 20 s 内无进程、1989 未监听、<code>/health</code> 000；崩溃报告 <code>farm_2026-12-09-100355</code> 报 <code>DYLD [0x4] Symbol missing: _SecTrustCopyCertificateChain</code>（<code>built for Mac OS X 12.0</code>），<code>farm-gui</code> 随之 SIGABRT；CLI <code>farm --no-gui --help</code> 同样 <code>rc=134</code>。已在 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 追评（第 13 次）。</td></tr>
+    <tr><th>未执行</th><td>WS 投屏、WebRTC 出画、镜像点击下传、自动化 observe/act、ADB 重启后设备在线复核（Redmi 侧不可达）；应用内更新、MCP、macOS 10.13–10.15。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>ff5b640</code>；12-08 10:00 起 1 个提交（<code>ff5b640</code>，只改测试文档与避坑指南），无功能/构建改动；<code>VERSION</code> 与 <code>releases/latest</code> 均为 <code>v2026.12.4</code>；工作区未提交改动（<code>links.rs</code>、<code>FloatingPlayer.vue</code>）保持原样</td></tr>
+    <tr><th>包内最低系统</th><td>DMG 内 <code>Farm.app</code> Bundle <code>2026.12.4</code>，<code>LSMinimumSystemVersion=10.13</code>；<code>farm</code> <code>LC_BUILD_VERSION minos 12.0 (sdk 12.0)</code>、专属符号引用 1 处；<code>farm</code> sha256 <code>c542f515…96d70c</code>、<code>farm-gui</code> <code>d70383a2…fd0317</code></td></tr>
+    <tr><th>崩溃摘要</th><td><code>Termination Reason: DYLD, [0x4] Symbol missing</code>；<code>Symbol not found: _SecTrustCopyCertificateChain</code>；<code>Referenced from: …/MacOS/farm (which was built for Mac OS X 12.0)</code>；系统弹窗「Farm 意外退出」显示 <code>farm-gui [967]</code> panic 在 <code>did_finish_launching</code></td></tr>
+    <tr><th>启动阻塞</th><td>首轮替换后 <code>open -a</code> 只起 <code>farm-gui</code>（1154），sidecar 未起：屏幕残留上一份包的「意外退出」报告与「重新打开窗口」弹窗；<code>cliclick</code> 关闭后 <code>farm</code>(1324) 拉起，日志 <code>[Desktop] 服务就绪: http://127.0.0.1:1989</code></td></tr>
+    <tr><th>设备与依赖</th><td>内置 ADB <code>1.0.41</code>、Python <code>3.15.2</code>、<code>scrcpy-server</code> 已装；设备仅 <code>10.0.0.30:5555</code>（<code>offline</code>，ping 全丢、<code>nc 5555</code> 拒绝）；<code>POST /api/adb/restart</code> 200 <code>{"ok":true}</code>（3.05 s），重启后内置 <code>adb devices</code> 为空（设备侧离线）</td></tr>
+    <tr><th>UI 取证</th><td>S12 服务经 <code>ssh -L 21989:127.0.0.1:1989</code> 隧道，开发机 headless Chrome 渲染：设备列表（未检测到在线设备）、任务记录（12-07 两条 Redmi 自动化记录）、API、AI 集成；原生窗口另有单独截图</td></tr>
+    <tr><th>截屏限制</th><td>S12 远端 <code>screencapture</code> 在 10:07–10:08 连续返回同一陈旧帧（仅时钟变化），故页面证据走隧道渲染；该现象已回写避坑指南</td></tr>
+    <tr><th>收尾</th><td>安装包内 <code>farm</code> 已换为 12-09 构建的 minos 11.0 版本（原件 <code>/tmp/s12-test-1209/farm-2026.12.4-orig</code>），桌面端保持运行</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="s12_01-locked-login.png"><img src="s12_01-locked-login.png" alt="10:00 设备停在登录窗口"></a><figcaption>测试开始时的 S12 屏幕：12-08 误锁遗留的登录窗口，SSH 下无法输入口令。</figcaption></figure>
+    <figure class="shot"><a href="s12_02-desktop-restored.png"><img src="s12_02-desktop-restored.png" alt="重启后自动登录的桌面"></a><figcaption><code>shutdown -r now</code> 后自动登录，桌面可用；<code>farm-gui</code>/<code>farm</code> 随登录自启（左侧为 Farm 窗口）。</figcaption></figure>
+    <figure class="shot"><a href="s12_03-official-crash-dialog.png"><img src="s12_03-official-crash-dialog.png" alt="正式包崩溃的系统弹窗"></a><figcaption>替换安装 <code>v2026.12.4</code> 后 <code>open -a</code>：系统「Farm 意外退出」报告，<code>farm-gui</code> panic 在 <code>did_finish_launching</code>，因 sidecar <code>farm</code> 被 dyld 终止。</figcaption></figure>
+    <figure class="shot"><a href="s12_04-native-after-dismiss.png"><img src="s12_04-native-after-dismiss.png" alt="替换修复后二进制后的原生窗口"></a><figcaption>换成 12-09 构建的 <code>minos 11.0</code> 服务、关闭系统弹窗后：原生窗口恢复渲染，设备列表空态「未检测到在线设备」。</figcaption></figure>
+    <figure class="shot"><a href="s12_05-ui-home.png"><img src="s12_05-ui-home.png" alt="设备列表页"></a><figcaption>设备列表页（S12 服务经隧道渲染）：无在线设备时的空态与操作栏正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_06-ui-tasks.png"><img src="s12_06-ui-tasks.png" alt="任务记录页"></a><figcaption>任务记录页：12-07 S12 验证留下的 <code>settings</code> / <code>home</code> 两条自动化任务，状态已完成。</figcaption></figure>
+    <figure class="shot"><a href="s12_07-ui-api.png"><img src="s12_07-ui-api.png" alt="API 页"></a><figcaption>API 页：服务地址（随隧道端口显示 <code>21989</code>）、<code>fram.skill</code> 与接口文档入口正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_08-ui-ai.png"><img src="s12_08-ui-ai.png" alt="AI 集成页"></a><figcaption>AI 集成页：Codex / Claude Code / WorkBuddy 接入卡片与技能目录渲染正常。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>处置与说明</h2>
+  <ul>
+    <li><strong>正式包仍不可用</strong>：<code>v2026.12.4</code> 与 12-08 是同一份包，包内 <code>farm</code> 为 Go 1.25 旧构建（minos 12.0 + macOS 12 专属符号），在 macOS 11.7.6 上 dyld 直接终止；这是 #4 的第 13 次复现。</li>
+    <li><strong>修复仍未发布</strong>：构建修复（<code>379a71d</code>）只在源码，<code>docs/versions/v2026.12.5-fix</code> 的「正式 DMG 发布后在 S12 复测替换安装」仍未完成；需先发 <code>v2026.12.5</code> 再跑一轮替换安装。</li>
+    <li><strong>弹窗会挡住下一次启动</strong>：官方包崩溃后残留的系统弹窗（「意外退出」报告 + 「重新打开窗口」）会让新实例只起 GUI 不起 sidecar；先关弹窗再启动，已回写避坑指南。</li>
+    <li><strong>Redmi 离线</strong>：手机侧不可达，本轮无法覆盖投屏 / WebRTC / 自动化；ADB 重启接口本身返回 200。</li>
+    <li><strong>结论</strong>：安装与摘要核验通过、修复路径当日回归通过，但正式包验收不通过；证据保存在 <code>docs/test/2026-12-09/</code>。</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
