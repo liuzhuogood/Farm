@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Windows 11 测试报告 · 2026-12-10</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Windows 11 测试报告</h1>
+  <p class="muted">2026-12-10 · main <code>c01b374</code> · 目标机 WIN11TEST（Windows 11 企业版评估版 LTSC · build 26100 · VMware 虚机 · guest <code>192.168.244.130</code>）· Edge 158.0.4370.61 · Redmi M2004J7AC / Android 12</p>
+  <p><span class="badge">同包替换安装复测通过</span><span class="badge">WS / WebRTC / 自动化无回退</span><span class="badge warn">v2026.12.9 未发布，新改动不在包内</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>上传包 / 已安装 / 备份摘要同为 Release digest</small></div>
+    <div class="metric"><small>安装与启动</small><strong>桌面 Farm.exe</strong><small>交互计划任务启动，<code>health=v2026.12.4</code></small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>false→true→false</strong><small>真实鼠标点击，与 API 双向一致</small></div>
+    <div class="metric"><small>WS 投屏</small><strong>448×1024 出帧</strong><small>秒表动画下两帧差异 1,336 像素</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>50051 · 49 帧</strong><small>端口落在 50000-50099</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>90 s 全程在线</strong><small>scrcpy 约 12 s 恢复出画</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（<code>9da03c9e…afa00</code>）、替换安装与交互会话启动、<code>/api/version/health</code>、<code>status=idle</code>、<code>/api/version/check</code>（<code>current=latest=v2026.12.4</code>、<code>has_update=false</code>）、<code>/api/desktop/health=ready</code>、PoC 路由 404、内置 ADB 依赖与设备发现（WiFi，<code>auto_reconnect=true</code>）、设备列表 / 任务记录 / API / AI 集成 / 依赖 / 关于页渲染、WS 出画、镜像点击下传、WebRTC offer/answer 与出画、自动化 observe/act、ADB 重启后保持授权、小窗打开、设备还原与锁屏。</td></tr>
+    <tr><th>接口矩阵</th><td><code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/fram.skill</code>、<code>/api/openapi.json</code>、<code>/api/automation/devices</code>、<code>/api/version/status</code>、<code>/api/adb/lan</code>、<code>/api/dependencies</code> 全部 <code>200</code>；<code>/api/webrtc/poc</code> <code>404</code>（PoC 默认关闭）。</td></tr>
+    <tr><th>功能回归</th><td><span class="pass">局域网 ADB 转换</span>：<code>#lan-adb role=switch</code>，CDP 真实鼠标点击两次，<code>aria-checked</code> <code>false→true→false</code> 与 <code>GET /api/adb/lan</code> 每次同步，无 <code>[role=alert]</code>。<br><span class="pass">固定媒体端口</span>：offer candidate <code>192.168.244.130:50051</code>，符合 <code>50000-50099</code>。<br><span class="pass">小窗</span>：设备卡片点击后浮出小窗，横屏画面 <code>2400×1072</code> 在 360×161 容器内比例一致。</td></tr>
+    <tr><th>自动化</th><td><code>observe</code> 200 返回 Home 页 57 行元素带 <code>@X,Y</code>；<code>act</code> <code>tap @413,902</code> 完成 1/1（焦点变为 <code>com.miui.gallery</code>）、<code>keyevent back</code>×2 回到桌面、<code>check 相册</code> 命中 1/1（<code>tree:uiautomator</code>）；未知 serial 的 <code>act</code> 返回 <code>404 device_unavailable</code>。</td></tr>
+    <tr><th>不通过</th><td>无。本轮未发现新增缺陷，不新建 issue、不追加评论。</td></tr>
+    <tr><th>未执行</th><td>昨日两条功能提交（小窗旋转适配、手机端窄屏重排）的 Windows 复核：<code>v2026.12.9</code> 未发布，Windows 包由 CI 的 MSVC 工具链产出，开发机无法交叉编译，需发版后用对应包复测。另未执行：USB 转换真机路径（虚机无 USB 直通设备）、应用内更新（guest 内 GitHub 不可达）、beta 通道隔离与 8081 实例、长时间稳定性、多设备群控。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>c01b374</code>，工作区干净；昨日提交 <code>6ac6a7d</code>（小窗旋转）、<code>a9f6a5c</code>（手机端窄屏）属 <code>v2026.12.9</code>（<code>VERSION</code> 已升级、<code>docs/versions/v2026.12.9-feature</code> 仍有 2 项未完成），发布侧 <code>releases/latest</code> 仍为 <code>v2026.12.4</code></td></tr>
+    <tr><th>安装摘要</th><td>上传包、已安装 <code>Desktop\Farm.exe</code>、备份 <code>Farm-2026.12.4-prev1210.exe.bak</code> 三者 SHA-256 均为 <code>9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00</code>；安装后 44,775,936 字节</td></tr>
+    <tr><th>启动</th><td>Farm 8596 + runtime 1836，<code>127.0.0.1:1989</code> 监听；<code>/api/version/health → {"version":"v2026.12.4"}</code>；<code>/api/version/status</code> <code>state=idle</code>；<code>/api/adb/lan → {"enabled":false,"port":5555}</code>；<code>/api/version/check</code>：<code>channel=stable</code>、<code>update_method=app</code>、<code>has_update=false</code></td></tr>
+    <tr><th>WS 出画</th><td>canvas <code>448×1024</code>（rect 321×733），秒表计时下两帧差异 1,336 像素（阈值 &gt;16）；ADB 重启后新会话 <code>976×2176</code>，两帧差异 1,205 像素</td></tr>
+    <tr><th>触控下传</th><td>镜像画面点击设备坐标 <code>996,136</code> → <code>mCurrentFocus</code> <code>DeskClockTabActivity</code> → <code>PopupWindow:f063920</code>（时钟「更多设置」菜单）</td></tr>
+    <tr><th>WebRTC</th><td>offer <code>codec=h264 448×1024</code>、<code>m=video 9 UDP/TLS/RTP/SAVPF 102</code>、candidate <code>192.168.244.130:50051</code>；answer <code>{"ok":true}</code>，<code>connected</code>；<code>inbound-rtp framesDecoded</code> 0→49、<code>bytesReceived</code> 42 KB→151 KB、探针 <code>readyState=4</code>、<code>currentTime=3.69</code>；服务端 <code>[webrtc] 桥接结束 发送=1160 丢弃=301</code></td></tr>
+    <tr><th>ADB 重启</th><td><code>POST /api/adb/restart</code> → 200；10×9 s 轮询首个采样 <code>offline</code>、其余全程 <code>state=device</code>；scrcpy 重连失败 3 次后约 12 s 恢复 <code>[ws] server 就绪 codec=h264 976x2176</code></td></tr>
+    <tr><th>还原复核</th><td><code>stay_on_while_plugged_in=0</code>、<code>screen_off_timeout=60000</code>（与基线一致），设备 <code>mWakefulness=Asleep</code>；关闭 Edge 后桌面端继续运行（Farm 2 个进程，<code>1989</code> 仍在监听）</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>证据截图</h2>
+  <div class="gallery">
+    <figure class="shot"><img src="windows11_01-ui-home.png" alt="设备列表"><figcaption>设备列表：Redmi 在线，卡片显示前台应用</figcaption></figure>
+    <figure class="shot"><img src="windows11_02-lanadb-before.png" alt="局域网 ADB 关闭"><figcaption>设置 → 通用设置：局域网 ADB 转换默认关闭</figcaption></figure>
+    <figure class="shot"><img src="windows11_03-lanadb-on.png" alt="局域网 ADB 开启"><figcaption>点击后开关打开，与 <code>/api/adb/lan</code> 同步</figcaption></figure>
+    <figure class="shot"><img src="windows11_04-lanadb-off.png" alt="局域网 ADB 关闭"><figcaption>再次点击恢复关闭，无错误提示</figcaption></figure>
+    <figure class="shot"><img src="windows11_05-player-ws.png" alt="WS 投屏"><figcaption>镜像页 WS 出画（448×1024，秒表计时中）</figcaption></figure>
+    <figure class="shot"><img src="windows11_06-player-tap.png" alt="点击下传"><figcaption>镜像画面点击「更多设置」，设备弹出菜单</figcaption></figure>
+    <figure class="shot"><img src="windows11_07-player-webrtc.png" alt="WebRTC"><figcaption>WebRTC 出画：画面随秒表更新，右侧任务情况面板同步</figcaption></figure>
+    <figure class="shot"><img src="windows11_08-ui-tasks.png" alt="任务记录"><figcaption>任务记录页：本轮自动化的步骤与耗时</figcaption></figure>
+    <figure class="shot"><img src="windows11_09-ui-api.png" alt="API 页"><figcaption>API 页：服务地址与接口入口</figcaption></figure>
+    <figure class="shot"><img src="windows11_10-ui-ai.png" alt="AI 集成页"><figcaption>AI 集成页渲染正常</figcaption></figure>
+    <figure class="shot"><img src="windows11_11-ui-dependencies.png" alt="依赖设置"><figcaption>依赖设置：内置 scrcpy-server 等依赖</figcaption></figure>
+    <figure class="shot"><img src="windows11_12-ui-about.png" alt="关于"><figcaption>关于：当前版本 v2026.12.4</figcaption></figure>
+    <figure class="shot"><img src="windows11_13-player-ws-after-adb-restart.png" alt="ADB 重启后投屏"><figcaption>ADB 重启后 WS 恢复出画（976×2176）</figcaption></figure>
+    <figure class="shot"><img src="windows11_14-ui-float-window.png" alt="小窗"><figcaption>设备卡片打开小窗：横屏画面比例未被压扁</figcaption></figure>
+    <figure class="shot"><img src="windows11_15-desktop-native.png" alt="原生窗口"><figcaption>收尾：Farm 桌面端与 Edge 窗口同在（交互会话截屏）</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>观察项</h2>
+  <ul>
+    <li>Windows 测试机上 OCR 服务未部署：<code>observe</code> 的 <code>automation.observe.stage</code> 报 <code>所有 OCR 服务均不可用</code>（<code>8031</code>、<code>8032</code>、<code>10.0.0.11:8000</code> 全部拒连），随后降级为纯 Accessibility 感知但仍返回 57 行；与 12-08 一致，属环境项。</li>
+    <li>WS 首连按 scrcpy 默认 <code>max_size=1024</code> 出 <code>448×1024</code>；ADB 重启后的新会话带画质参数出 <code>976×2176</code>；小窗打开时设备处于相册横屏，canvas 为 <code>2400×1072</code>。三种尺寸均正常出帧，不算缺陷。</li>
+    <li>PowerShell 控制台把接口返回的中文打印成 GBK 乱码（<code>è¯·å¨ App å†…</code>），用 curl + Python 复核 <code>release_notes</code> 为正确 UTF-8，不是接口编码缺陷。</li>
+    <li><code>desktop.log</code> 跨轮次追加，本轮按 <code>2026/12/10</code> 过滤后 204 行入档；通道日志另存 80 行。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <p class="muted">明细步骤见 <a href="windows11_steps.md">windows11_steps.md</a>，日志见 <a href="windows11_logs.txt">windows11_logs.txt</a>。</p>
+</section>
+</main></body></html>

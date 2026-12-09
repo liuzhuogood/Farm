@@ -1,0 +1,326 @@
+======== 接口矩阵（api.ps1，Bearer 令牌取 desktop-ready 文件） ========
+GET /api/version/health -> 200
+    {"version":"v2026.12.4"} 
+GET /api/version/status -> 200
+    {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"} 
+GET /api/devices -> 200
+    [{"serial":"10.0.0.30:5555","state":"device","source":"manual","identifier":"Redmi","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"brand":"Redmi","manufacturer":"Xiaomi","android_release":"12","sdk_version":31,"cpu_abi":"arm64-v8a","build_display_id":"SP1A.210812.016","battery_level":100,"battery_temp":13.2,"battery_charging":true,"cpu_temp":22.983,"...[truncated]
+GET /api/adb/lan -> 200
+    {"enabled":false,"port":5555} 
+GET /api/automation/devices -> 200
+    设备 "Redmi" · serial "10.0.0.30:5555" · 在线 
+GET /api/desktop/health -> 200
+    {"status":"ready"} 
+GET /api/version/check -> 200
+    {"runtime_mode":"desktop","update_method":"app","update_reason":"è¯·å¨ App å
+ä½¿ç¨å®æ´åºç¨æ´æ°","can_upgrade":false,"digest":"sha256:bc956f755b63ab5583540f22cbccd11efd2b9d45470e53ad8d8faa71944196d8","channel":"stable","current_version":"v2026.12.4","latest_version":"v2026.12.4","has_update":false,"release_notes":"# v2026.12.4ï¼å±åç½ ADB è½¬æ¢ä¸åºå® WebRTC åªä½ç«¯å£\n\n## åæ...[truncated]
+GET / -> 200
+    <!doctype html> <html lang="zh-CN">   <head>     <meta charset="UTF-8" />     <link rel="icon" type="image/png" href="/app-icon.png" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <script>       try {         const mode = localStorage.getItem('farm-theme') || 'auto';         document.documentElement.classList.toggle('dark', mode === 'dark' || mode === 'auto' &&...[truncated]
+GET /tasks -> 200
+    <!doctype html> <html lang="zh-CN">   <head>     <meta charset="UTF-8" />     <link rel="icon" type="image/png" href="/app-icon.png" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <script>       try {         const mode = localStorage.getItem('farm-theme') || 'auto';         document.documentElement.classList.toggle('dark', mode === 'dark' || mode === 'auto' &&...[truncated]
+GET /api -> 200
+    <!doctype html> <html lang="zh-CN">   <head>     <meta charset="UTF-8" />     <link rel="icon" type="image/png" href="/app-icon.png" />     <meta name="viewport" content="width=device-width, initial-scale=1.0" />     <script>       try {         const mode = localStorage.getItem('farm-theme') || 'auto';         document.documentElement.classList.toggle('dark', mode === 'dark' || mode === 'auto' &&...[truncated]
+GET /fram.skill -> 200
+    <!doctype html> <html lang="zh-CN"> <head>   <meta charset="utf-8">   <meta name="viewport" content="width=device-width, initial-scale=1">   <title>Farm AI 自动化接口</title>   <style>     body { margin: 24px auto; padding: 0 16px; max-width: 980px; color: #202124; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }     pre { margin: 0; white-space: pre-wrap; overflow-wrap: anyw...[truncated]
+GET /api/openapi.json -> 200
+    {   "openapi": "3.1.0",   "info": {     "title": "Farm API",     "version": "1.20.0",     "description": "Farm 提供的完整 HTTP 与 WebSocket 接口规范。涵盖设备管理、实时投屏、录像、截图、回放、ADB 命令与按键注入、文件管理、脚本管理、UI 布局抓取及 Vision 智能交互。服务默认无内建身份认证，请在受信任网络中部署与使用。"   },   "servers": [     {       "url": "/",       "description": "当前服务根路径"     }   ],   "paths": {     "/api/openapi.json": {       "get": {         "tags": [           ...[truncated]
+GET /api/webrtc/poc -> 404
+======== GET /api/automation/observe（Home 页，前 12 行） ========
+screen 1080x2400 · app: Home (com.miui.home) · portrait · keyboard hidden · focus [57]
+[1] item "workspace" @540,1143 scrollable
+[2] button "上午12点11分 12月10日 周四半夜 点击获取天气数据" @541,446
+[3] item "上午12点11分" @216,222
+[4] item "12月10日 周四半夜" @235,299
+[5] item "点击获取天气数据" @960,252
+[6] button "游戏中心" @157,902
+[7] icon "游戏中心" @157,844
+[8] text "游戏中心" @157,986
+[9] button "相册" @413,902
+[10] icon "相册" @413,844
+[11] text "相册" @413,986
+======== 通道日志 [ws]/[webrtc]/[rtc]/[scrcpy]（按需过滤，保留 80 行） ========
+2026/12/10 00:05:15 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=1332 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:05:15 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:05:19 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3268 xml_bytes=23980 error=<nil>
+2026/12/10 00:05:21 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.293s skippedPush=true size=448x1024
+2026/12/10 00:05:27 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:05:49 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:05:49 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:06:00 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=305 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:00 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:03 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2896 xml_bytes=18544 error=<nil>
+2026/12/10 00:06:10 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:06:12 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/10 00:06:14 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=255 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:14 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:17 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2813 xml_bytes=18544 error=<nil>
+2026/12/10 00:06:24 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:06:31 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=284 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:31 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:34 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2806 xml_bytes=12010 error=<nil>
+2026/12/10 00:06:40 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:07:06 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:07:06 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:07:38 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:07:43 [webrtc] 未在超时内取到 config 包，SDP 使用默认 profile-level-id serial=10.0.0.30:5555
+2026/12/10 00:07:43 [webrtc] 未取到 SPS，SDP 使用默认 profile serial=10.0.0.30:5555
+2026/12/10 00:08:11 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 448x1024
+2026/12/10 00:08:11 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/10 00:08:12 [webrtc] 已开始推流 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:08:12 [webrtc] 等待首个关键帧，暂丢弃 delta serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:08:12 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 首帧 pts=19298155384us
+2026/12/10 00:08:12 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=connecting
+2026/12/10 00:08:26 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=connected
+2026/12/10 00:08:27 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/10 00:08:37 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=closed
+2026/12/10 00:08:37 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:09:20 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64220->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64219->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64218->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [webrtc] 设备视频流结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:09:20 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=288
+2026/12/10 00:09:20 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 发送=1160 丢弃=301
+2026/12/10 00:09:20 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:53922: use of closed network connection
+2026/12/10 00:09:20 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:09:20 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/10 00:09:21 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:23 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+2026/12/10 00:09:23 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:24 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:24 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:25 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:25 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:34 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:35 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/10 00:09:35 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=879ms skippedPush=true size=976x2176
+2026/12/10 00:09:35 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:10:59 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:10:59 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:11:05 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/10 00:11:05 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:11:06 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:11:06 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:11:24 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=314 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:24 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:27 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2996 xml_bytes=46059 error=<nil>
+2026/12/10 00:11:31 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:11:44 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=277 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:44 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:47 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2893 xml_bytes=7342 error=<nil>
+2026/12/10 00:11:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:11:53 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=267 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:53 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:57 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3306 xml_bytes=7342 error=<nil>
+2026/12/10 00:12:00 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="测试：返回桌面并check相册" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:12:03 [Automation] automation.error serial=bad title="测试：未知序列号校验" 统一自动化批次完成 completed=0 failed_line=0 total=1
+2026/12/10 00:12:03 [Automation] automation.error serial=bad title="测试：未知序列号校验" 统一自动化批次完成 completed=0 failed_line=0 total=1
+2026/12/10 00:12:12 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:12:12 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 2400x1072
+2026/12/10 00:12:23 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:12:34 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:50346: use of closed network connection
+2026/12/10 00:12:34 [ws] 会话结束 serial=10.0.0.30:5555
+======== 桌面端日志 2026/12/10 全部 204 行（已排除更早日期） ========
+2026/12/10 00:03:29 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/10 00:03:29 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/10 00:03:29 模板存储目录: data\templates
+2026/12/10 00:03:29 adb 路径: @farm/adb
+2026/12/10 00:03:29 [Desktop] 服务就绪: http://127.0.0.1:1989
+2026/12/10 00:03:43 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:03:44 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/10 00:03:45 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.653s skippedPush=true size=448x1024
+2026/12/10 00:03:45 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:03:49 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/10 00:03:49 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:04:00 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/10 00:04:49 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:55212->127.0.0.1:27183: use of closed network connection
+2026/12/10 00:04:49 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:55213->127.0.0.1:27183: use of closed network connection
+2026/12/10 00:04:49 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:55214->127.0.0.1:27183: use of closed network connection
+2026/12/10 00:04:49 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/10 00:05:14 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/10 00:05:14 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:64157 settle_ms=0
+2026/12/10 00:05:14 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/10 00:05:15 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=1332 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:05:15 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:05:19 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3268 xml_bytes=23980 error=<nil>
+2026/12/10 00:05:19 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=5050 source=uiautomator stage=fetch_ui_xml xml_bytes=23980
+2026/12/10 00:05:20 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=12 focus_ref=0 stage=parse_hierarchy
+2026/12/10 00:05:21 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.293s skippedPush=true size=448x1024
+2026/12/10 00:05:21 [StreamKeeper] 启动视频流自主保活 serial=10.0.0.30:5555 ttl=15m0s
+2026/12/10 00:05:21 [StreamKeeper] 未找到系统 ffmpeg，将由匹配服务 worker 或客户端补充推帧 serial=10.0.0.30:5555
+2026/12/10 00:05:25 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:05:27 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:05:27 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:05:27 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=false is_diff=false mode=diff next_elements=12 next_ocr=0 output_bytes=693 output_lines=13 prev_elements=0
+2026/12/10 00:05:27 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=SystemUI elapsed_ms=12906 orientation=portrait package=com.android.systemui screen=1080x2400
+2026/12/10 00:05:27 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=12909 output_bytes=693 output_lines=13
+2026/12/10 00:05:49 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:05:49 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:06:00 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:53954 settle_ms=300
+2026/12/10 00:06:00 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/10 00:06:00 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=305 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:00 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:03 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2896 xml_bytes=18544 error=<nil>
+2026/12/10 00:06:03 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3448 source=uiautomator stage=fetch_ui_xml xml_bytes=18544
+2026/12/10 00:06:04 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=26 focus_ref=0 stage=parse_hierarchy
+2026/12/10 00:06:08 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:06:10 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:06:10 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:06:10 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=26 next_ocr=0 output_bytes=1089 output_lines=27
+2026/12/10 00:06:10 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=10188 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/10 00:06:10 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=10188 output_bytes=1089 output_lines=27
+2026/12/10 00:06:12 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/10 00:06:14 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:54025 settle_ms=300
+2026/12/10 00:06:14 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/10 00:06:14 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=255 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:14 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:17 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2813 xml_bytes=18544 error=<nil>
+2026/12/10 00:06:17 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3342 source=uiautomator stage=fetch_ui_xml xml_bytes=18544
+2026/12/10 00:06:18 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=26 focus_ref=0 stage=parse_hierarchy
+2026/12/10 00:06:22 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:06:24 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:06:24 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:06:24 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=26 next_ocr=0 output_bytes=1089 output_lines=27
+2026/12/10 00:06:24 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=10006 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/10 00:06:24 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=10006 output_bytes=1089 output_lines=27
+2026/12/10 00:06:27 [Automation] automation.request serial=10.0.0.30:5555 title="测试：打开时钟秒表页验证投屏动画" 统一自动化批次开始 task_id=task_a28ff479e63b387fb1e8fc36 total=1
+2026/12/10 00:06:28 [Automation] automation.response serial=10.0.0.30:5555 title="测试：打开时钟秒表页验证投屏动画" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a28ff479e63b387fb1e8fc36 total=1
+2026/12/10 00:06:30 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:54108 settle_ms=300
+2026/12/10 00:06:30 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/10 00:06:31 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=284 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:06:31 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:06:34 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2806 xml_bytes=12010 error=<nil>
+2026/12/10 00:06:34 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3409 source=uiautomator stage=fetch_ui_xml xml_bytes=12010
+2026/12/10 00:06:34 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=8 focus_ref=0 stage=parse_hierarchy
+2026/12/10 00:06:38 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:06:40 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:06:40 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:06:40 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=8 next_ocr=0 output_bytes=355 output_lines=9
+2026/12/10 00:06:40 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=10161 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/10 00:06:40 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=10161 output_bytes=355 output_lines=9
+2026/12/10 00:06:42 [Automation] automation.request serial=10.0.0.30:5555 title="测试：启动秒表制造投屏动态画面" 统一自动化批次开始 task_id=task_974a15f458750dd122b2c30b total=1
+2026/12/10 00:06:42 [Automation] automation.response serial=10.0.0.30:5555 title="测试：启动秒表制造投屏动态画面" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_974a15f458750dd122b2c30b total=1
+2026/12/10 00:06:59 [LanADB] 局域网 ADB 转换已设为 true
+2026/12/10 00:07:01 [LanADB] 局域网 ADB 转换已设为 false
+2026/12/10 00:07:06 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:07:06 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:07:07 [VisionFrames] 首帧上传 serial=10.0.0.30:5555 448x1024
+2026/12/10 00:07:35 [Automation] automation.request serial=10.0.0.30:5555 title="测试：关闭时钟更多设置弹窗" 统一自动化批次开始 task_id=task_2fab95a561ac733337a4479c total=1
+2026/12/10 00:07:35 [Automation] automation.response serial=10.0.0.30:5555 title="测试：关闭时钟更多设置弹窗" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_2fab95a561ac733337a4479c total=1
+2026/12/10 00:07:38 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/10 00:07:43 [webrtc] 未在超时内取到 config 包，SDP 使用默认 profile-level-id serial=10.0.0.30:5555
+2026/12/10 00:07:43 [webrtc] 未取到 SPS，SDP 使用默认 profile serial=10.0.0.30:5555
+mdns WARNING: 2026/12/10 00:08:05 [0xc0001a0098] failed to SetControlMessage(FlagInterface) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:05 [0xc0001a0098] failed to SetControlMessage(FlagDst) on multicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagInterface) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagDst) on multicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagInterface) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagDst) on unicast IPv4 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagInterface) on unicast IPv6 PacketConn: not implemented on windows/amd64
+mdns WARNING: 2026/12/10 00:08:06 [0xc0001a0098] failed to SetControlMessage(FlagDst) on unicast IPv6 PacketConn: not implemented on windows/amd64
+2026/12/10 00:08:11 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 448x1024
+2026/12/10 00:08:11 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/10 00:08:12 [webrtc] 已开始推流 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:08:12 [webrtc] 等待首个关键帧，暂丢弃 delta serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:08:12 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 首帧 pts=19298155384us
+2026/12/10 00:08:12 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=connecting
+sender_interceptor WARNING: 2026/12/10 00:08:13 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:13 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:15 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:16 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:17 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:18 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:19 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:19 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:22 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:23 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:23 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:24 failed sending: the DTLS transport has not started yet
+sender_interceptor WARNING: 2026/12/10 00:08:25 failed sending: the DTLS transport has not started yet
+2026/12/10 00:08:26 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=connected
+2026/12/10 00:08:27 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/10 00:08:37 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 state=closed
+pc WARNING: 2026/12/10 00:08:37 Failed to accept RTP stream is already closed
+pc WARNING: 2026/12/10 00:08:37 Incoming unhandled RTCP ssrc(3870407053), OnTrack will not be fired
+pc WARNING: 2026/12/10 00:08:37 Failed to accept RTCP stream is already closed
+2026/12/10 00:08:37 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:09:20 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64220->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64219->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:64218->127.0.0.1:27184: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/10 00:09:20 [webrtc] 设备视频流结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700
+2026/12/10 00:09:20 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=288
+2026/12/10 00:09:20 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796832457897855700 发送=1160 丢弃=301
+2026/12/10 00:09:20 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:53922: use of closed network connection
+2026/12/10 00:09:20 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:09:20 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/10 00:09:21 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:23 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+2026/12/10 00:09:23 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:23 [Device] adb server 已由并发请求启动（本次 start-server 回报失败但服务可用）
+2026/12/10 00:09:23 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2026/12/10 00:09:24 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:24 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:25 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:25 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/10 00:09:34 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:09:35 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/10 00:09:35 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=879ms skippedPush=true size=976x2176
+2026/12/10 00:09:35 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:10:59 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:10:59 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:11:05 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/10 00:11:05 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:11:06 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:11:06 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/10 00:11:08 [OperationLog] 日志处理失败 clear=false count=1: context deadline exceeded
+2026/12/10 00:11:13 [Automation] automation.request serial=10.0.0.30:5555 title="测试：停止秒表并回到桌面" 统一自动化批次开始 task_id=task_e44a418d8b951596b98065dd total=2
+2026/12/10 00:11:17 [Automation] automation.response serial=10.0.0.30:5555 title="测试：停止秒表并回到桌面" 统一自动化批次完成 completed=2 failed_line=0 task_id=task_e44a418d8b951596b98065dd total=2
+2026/12/10 00:11:23 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:57784 settle_ms=300
+2026/12/10 00:11:23 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/10 00:11:24 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=314 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:24 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:27 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2996 xml_bytes=46059 error=<nil>
+2026/12/10 00:11:27 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3605 source=uiautomator stage=fetch_ui_xml xml_bytes=46059
+2026/12/10 00:11:28 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=57 focus_ref=57 stage=parse_hierarchy
+2026/12/10 00:11:28 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:11:31 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:11:31 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:11:31 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=57 next_ocr=0 output_bytes=2068 output_lines=58
+2026/12/10 00:11:31 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Home elapsed_ms=7998 orientation=portrait package=com.miui.home screen=1080x2400
+2026/12/10 00:11:31 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=8005 output_bytes=2068 output_lines=58
+2026/12/10 00:11:33 [Automation] automation.request serial=10.0.0.30:5555 title="测试：点击相册并用check校验" 统一自动化批次开始 task_id=task_bea382ada43c6638fb70393b total=1
+2026/12/10 00:11:34 [Automation] automation.response serial=10.0.0.30:5555 title="测试：点击相册并用check校验" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_bea382ada43c6638fb70393b total=1
+2026/12/10 00:11:44 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=false formats=ref|ocr remote_addr=127.0.0.1:57913 settle_ms=300
+2026/12/10 00:11:44 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=false formats=ref|ocr settle_ms=300
+2026/12/10 00:11:44 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=277 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:44 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:47 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2893 xml_bytes=7342 error=<nil>
+2026/12/10 00:11:47 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3448 source=uiautomator stage=fetch_ui_xml xml_bytes=7342
+2026/12/10 00:11:48 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=7 focus_ref=3 stage=parse_hierarchy
+2026/12/10 00:11:48 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:11:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/10 00:11:51 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/10 00:11:51 [Automation] automation.diff serial=10.0.0.30:5555 title="" 全量渲染完成 is_diff=false mode=full next_elements=7 next_ocr=0 output_bytes=548 output_lines=8
+2026/12/10 00:11:51 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Gallery elapsed_ms=7616 orientation=landscape package=com.miui.gallery screen=1080x2400
+2026/12/10 00:11:51 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=7616 output_bytes=548 output_lines=8
+2026/12/10 00:11:53 [Automation] automation.request serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 统一自动化批次开始 task_id=task_657bd4112afad0f21bdcf3b3 total=3
+2026/12/10 00:11:53 [Automation] automation.observe serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 感知请求开始 diff=false formats= settle_ms=0 step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:11:53 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=267 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/10 00:11:53 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/10 00:11:57 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3306 xml_bytes=7342 error=<nil>
+2026/12/10 00:11:57 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="测试：返回桌面并check相册" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=3979 source=uiautomator stage=fetch_ui_xml step_index=3 task_id=task_657bd4112afad0f21bdcf3b3 xml_bytes=7342
+2026/12/10 00:11:57 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="测试：返回桌面并check相册" Accessibility 树解析完成 elements=7 focus_ref=3 stage=parse_hierarchy step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:11:57 [OCR] Indra OCR 不可用，继续尝试下一引擎: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.
+2026/12/10 00:12:00 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="测试：返回桌面并check相册" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:12:01 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:12:01 [Automation] automation.diff serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 全量渲染完成 is_diff=false mode=full next_elements=7 next_ocr=0 output_bytes=548 output_lines=8 step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:12:01 [Automation] automation.response serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 感知响应完成 app=Gallery elapsed_ms=7897 orientation=landscape package=com.miui.gallery screen=1080x2400 step_index=3 task_id=task_657bd4112afad0f21bdcf3b3
+2026/12/10 00:12:01 [Automation] automation.response serial=10.0.0.30:5555 title="测试：返回桌面并check相册" 统一自动化批次完成 completed=3 failed_line=0 task_id=task_657bd4112afad0f21bdcf3b3 total=3
+2026/12/10 00:12:03 [Automation] automation.error serial=bad title="测试：未知序列号校验" 统一自动化批次完成 completed=0 failed_line=0 total=1
+2026/12/10 00:12:03 [Automation] automation.error serial=bad title="测试：未知序列号校验" 统一自动化批次完成 completed=0 failed_line=0 total=1
+2026/12/10 00:12:12 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/10 00:12:12 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 2400x1072
+2026/12/10 00:12:23 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:12:34 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:50346: use of closed network connection
+2026/12/10 00:12:34 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/10 00:12:59 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/10 00:12:59 [ws] 会话结束 serial=10.0.0.30:5555
