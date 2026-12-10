@@ -1,0 +1,212 @@
+# Mac mini 测试日志（2026-12-10）
+
+## 环境
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G309
+arm64
+branch: main  HEAD: bedddc2
+VERSION: v2026.12.9
+installed bundle: 2026.12.4
+
+## 测试包
+farm-v2026.12.4-macos-arm64-gui.dmg 21159007 bytes sha256 cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d (= Release digest)
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+
+## 启动
+77568 /Applications/Farm.app/Contents/MacOS/farm-gui
+77570 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-77568.json
+desktop-endpoint: {  "url": "http://127.0.0.1:1989",  "port": 1989,  "pid": 77570}
+
+## 路由矩阵
+/                            200
+/tasks                       200
+/api                         200
+/ai-integration              200
+/api/openapi.json            200
+/api-docs.html               200
+/fram.skill                  200
+/api/automation/devices      200
+/api/webrtc/poc              404
+/api/dependencies            200
+
+## 页面渲染（ui-nav.json）
+[
+ {
+  "route": "/",
+  "url": "/",
+  "title": "Farm - 设备列表",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/tasks",
+  "url": "/tasks",
+  "title": "Farm - 任务记录",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/api",
+  "url": "/api",
+  "title": "Farm - API",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/ai-integration",
+  "url": "/ai-integration",
+  "title": "Farm - AI 集成",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/settings",
+  "url": "/settings/general",
+  "title": "Farm - 通用设置",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/settings/dependencies",
+  "url": "/settings/dependencies",
+  "title": "Farm - 依赖设置",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ },
+ {
+  "route": "/settings/about",
+  "url": "/settings/about",
+  "title": "Farm - 关于",
+  "probe": true,
+  "viewport": {
+   "sw": 1440,
+   "iw": 1440
+  }
+ }
+]
+## 局域网 ADB 开关（lan-adb.json）
+{
+ "title": "Farm - 通用设置",
+ "before": {
+  "x": 1221,
+  "y": 553.9921875,
+  "state": "unchecked",
+  "role": "switch",
+  "text": "局域网 ADB 转换\n\nUSB 设备接入后自动执行 adb tcpip 5555"
+ },
+ "apiBefore": {
+  "enabled": false,
+  "port": 5555
+ },
+ "clicks": [
+  {
+   "n": 1,
+   "state": "checked",
+   "api": {
+    "enabled": true,
+    "port": 5555
+   }
+  },
+  {
+   "n": 2,
+   "state": "unchecked",
+   "api": {
+    "enabled": false,
+    "port": 5555
+   }
+  }
+ ],
+ "validation": [
+  {
+   "body": "{}",
+   "status": 400,
+   "text": "enabled 必须为布尔值"
+  },
+  {
+   "body": "{\"enabled\":\"yes\"}",
+   "status": 400,
+   "text": "enabled 必须为布尔值"
+  },
+  {
+   "body": "{\"enabled\":true,\"x\":1}",
+   "status": 400,
+   "text": "enabled 必须为布尔值"
+  },
+  {
+   "body": "[1,2]",
+   "status": 400,
+   "text": "enabled 必须为布尔值"
+  }
+ ],
+ "apiAfter": {
+  "enabled": false,
+  "port": 5555
+ }
+}
+## WS 投屏出帧
+首次（秒表运行中）：changed=20315/1884160 bbox=467,327-811,474 canvas 360x801 流 920x2048
+ADB 重启后（秒表运行中）：changed=13127/1884160 bbox=464,327-815,474
+
+## WebRTC getStats（webrtc.log）
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0],"pairBytes":576,"size":[null,null],"at":"01:09:16"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0],"pairBytes":720,"size":[null,null],"at":"01:09:19"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0],"pairBytes":864,"size":[null,null],"at":"01:09:22"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0],"pairBytes":1008,"size":[null,null],"at":"01:09:25"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0],"pairBytes":1152,"size":[null,null],"at":"01:09:28"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0],"pairBytes":1296,"size":[null,null],"at":"01:09:31"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0,0],"pairBytes":1440,"size":[null,null],"at":"01:09:34"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0,0,0],"pairBytes":1584,"size":[null,null],"at":"01:09:37"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0,0,0,0],"pairBytes":1728,"size":[null,null],"at":"01:09:40"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0,0,0,0,0],"pairBytes":1872,"size":[null,null],"at":"01:09:43"}
+{"stage":"polling","answer":200,"conn":"connected","ice":"connected","frames":[0,0,0,0,0,0,0,0,0,0,0,0,0,11],"bytes":72551,"pairBytes":76527,"size":[null,null],"at":"01:09:46"}
+done {"deleteStatus":204,"frames":[0,0,0,0,0,0,0,0,0,0,0,0,0,11],"bytes":[0,0,0,0,0,0,0,0,0,0,0,0,0,72551]}
+
+## WebRTC 固定媒体端口（lsof-udp.txt）
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+total=28 in_50000-50099=24 out=[5353, 5353, 50172, 53164]
+
+## 自动化
+observe:
+screen 1080x2400 · app: Deskclock (com.google.android.deskclock) · portrait · keyboard hidden · focus none
+[1] text "Alarms" @153,201
+[2] button "More options" @1017,201
+[3] button "Alarm Monday to Friday 8:30 AM Alarm is currently disabled." @540,490
+[4] text "Mon-Fri" @180,402
+[5] button "8:30 AM" @244,563
+act check Mon-Fri:
+任务 "Macmini回归：校验闹钟列表"
+任务 ID task_0a2975167cf8b6cd47adf62b
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 check：命中（1/1）
+目标 "Mon-Fri"
+匹配来源 tree:uiautomator
+
+## 小窗旋转适配（源码构建 v2026.12.9）
+dev build: [已启动] 当前源码桌面开发版: http://127.0.0.1:1989（PID 77184）
+窗口尺寸：竖屏 365x812 → 横屏 812x365 → 恢复竖屏 365x812（面积 296,380 保持）
+canvas 流：920x2048，设备旋转后 2048x920
+   Compiling farm-gui v2026.12.9 (/Users/liuzhuo/code/Farm/desktop)
+    Finished `release` profile [optimized] target(s) in 17.19s
+       Built application at: /Users/liuzhuo/code/Farm/desktop/target/release/farm-gui

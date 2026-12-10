@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-10</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-10 · main <code>bedddc2</code> · 本机 Mac mini（macOS 26.7.1 · arm64 · Apple M4）· headless Chrome 158 + CDP</p>
+  <p><span class="badge">v2026.12.4 同包替换回归通过</span><span class="badge">小窗旋转适配验证通过</span><span class="badge">WS / WebRTC / 自动化全部通过</span><span class="badge warn">Redmi 无线 ADB 未授权（环境项）</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>DMG SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>安装与启动</small><strong>Bundle 2026.12.4</strong><small>health <code>v2026.12.4</code>，端口 1989</small></div>
+    <div class="metric"><small>WS 出帧</small><strong>20,315 px 差异</strong><small>canvas 360×801 · 流 920×2048</small></div>
+    <div class="metric"><small>WebRTC</small><strong>frames 0 → 11</strong><small>72,551 B · 画面取证 91,736 B</small></div>
+    <div class="metric"><small>小窗旋转</small><strong>365×812 → 812×365</strong><small>面积 296,380 守恒 · 恢复竖屏一致</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>3.09 s</strong><small>96 s 轮询全程 <code>device</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（<code>cb7780fa…2e6d</code>）、替换安装（<code>farm-gui</code> / <code>farm</code> 摘要与 DMG 内一致）、<code>codesign --verify --deep --strict</code>、启动与 <code>/api/version/health</code>、<code>status=idle</code>、<code>/api/version/check</code>（无更新）、令牌鉴权、路由矩阵、7 个页面渲染、局域网 ADB 开关与持久化、WS 投屏与出帧、镜像点击下传、WebRTC 出画（getStats + 画面）、固定媒体端口、自动化 observe/act、ADB 重启与重启后投屏、原生窗口、12-07 构建工具单测。</td></tr>
+    <tr><th>接口矩阵</th><td><code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/ai-integration</code>、<code>/api/openapi.json</code>、<code>/api-docs.html</code>、<code>/fram.skill</code>、<code>/api/automation/devices</code>、<code>/api/dependencies</code> 全部 <code>200</code>；<code>/api/webrtc/poc</code> <code>404</code>（PoC 默认关闭）。</td></tr>
+    <tr><th>鉴权边界</th><td><code>/api/desktop/health</code>、<code>/api/desktop/config</code> 无令牌 <code>401</code>、带令牌 <code>200</code>；<code>/api/devices</code>、<code>/api/adb/lan</code>、<code>/api/automation/*</code> 本机直连免令牌（与源代码一致，非缺陷）。</td></tr>
+    <tr><th>未发布改动验证</th><td><span class="pass">小窗旋转适配（<code>6ac6a7d</code>）</span>：<code>scripts/start-desktop.mjs</code> 构建当前 <code>main</code>（<code>v2026.12.9</code>）后在 Mac mini 原生窗口实测：设备竖屏小窗 <code>365×812</code> → 旋转横屏 <code>812×365</code> → 恢复竖屏 <code>365×812</code>，面积两次均为 296,380，横屏不再是 361×161 的细条，画面比例与流 <code>2048×920</code> 一致无拉伸。<br><span class="pass">手机端适配（<code>a9f6a5c</code>）</span>：已由 2026-12-09 的 Chromium 设备模拟 + 生产 <code>go build</code> 产物验证（<code>docs/test/2026-12-09/mobile/</code>），本轮不重复，正式包真机复测待发布后执行。</td></tr>
+    <tr><th>不通过</th><td>无产品侧失败项。Redmi <code>10.0.0.30:5555</code> 为 <code>unauthorized</code>（设备侧授权状态，见观察项），未按 <span class="fail">回归</span> 计。</td></tr>
+    <tr><th>未执行</th><td>USB→局域网 ADB 转换真机路径、多并发观看端端口容量、应用内更新、S5 Docker 实例、Windows / macOS 11 解码路径、OCR 服务（本轮 <code>observe</code> 只用 <code>formats=ref</code>）、Redmi 无线 ADB 用例。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>bedddc2</code>，工作区干净；上轮 Mac mini（<code>ff5b640</code>）以来 5 个提交：<code>6ac6a7d</code>（小窗旋转）、<code>a9f6a5c</code>（手机端适配、<code>VERSION</code>=<code>v2026.12.9</code>）、3 个测试文档提交；<code>releases/latest</code> 仍为 <code>v2026.12.4</code>，digest 未变</td></tr>
+    <tr><th>安装摘要</th><td>DMG 21,159,007 B sha256 <code>cb7780fa…2e6d</code> = Release digest；安装后 Bundle <code>2026.12.4</code>，<code>farm</code> <code>a1817bd7…6242</code>、<code>farm-gui</code> <code>07a93d9d…9e91</code>，<code>codesign --verify --deep --strict</code> 通过</td></tr>
+    <tr><th>启动</th><td><code>/api/version/health → {"version":"v2026.12.4"}</code>；<code>status=idle</code>；<code>check → current=latest=v2026.12.4 · has_update=false · channel=stable</code>；pid 73444/73449 → 77568/77570，端口 1989</td></tr>
+    <tr><th>设备</th><td>模拟器 <code>emulator-5554</code>（Android 14 / sdk 34）全程 <code>device</code>；<code>10.0.0.30:5555</code> TCP 可达但设备侧 <code>unauthorized</code></td></tr>
+    <tr><th>WS 出画</th><td>canvas <code>360×801</code>，视频流 <code>920×2048</code>；秒表计时 3 s 两帧差异 <code>20,315</code> 像素（bbox 467,327-811,474）；ADB 重启后重开复测 <code>13,127</code> 像素（bbox 464,327-815,474）</td></tr>
+    <tr><th>触控下传</th><td>页面 (576,834) → 设备 (108,2320)「Alarms」，设备切到闹钟列表，浮窗显示 <code>Mon-Fri 8:30 / Sun Sat 9:00</code></td></tr>
+    <tr><th>WebRTC</th><td>offer <code>codec=h264 920×2048</code> → answer <code>200</code> → <code>connected</code>；前 13 次采样 <code>framesDecoded=0</code>、<code>pairBytes</code> 1.1–1.9 KB，第 39 s 起 <code>framesDecoded 11</code>、<code>bytesReceived=72,551</code>；画面取证 <code>framesDecoded=11</code>、<code>bytes=91,736</code>、<code>readyState=4</code>、<code>920×2048</code>；<code>DELETE /api/webrtc/session → 204</code></td></tr>
+    <tr><th>媒体端口</th><td>会话存活期 <code>lsof -nP -iUDP -a -p 73449</code>：28 个 UDP socket，24 个在 <code>50000-50099</code>，段外 <code>*:5353</code>×2、<code>*:50172</code>、<code>*:53164</code></td></tr>
+    <tr><th>自动化</th><td><code>observe</code> 200（1080×2400，13 元素，Deskclock 闹钟列表）；<code>act</code> 正文 <code>check Mon-Fri</code> 命中 1/1（<code>tree:uiautomator</code>，任务 <code>task_0a297516…</code>），<code>tap @960,455</code> 1/1（<code>task_8207fc14…</code>）；未知 serial <code>404 device_unavailable</code>；缺 <code>title</code> <code>400 missing_title</code></td></tr>
+    <tr><th>局域网 ADB</th><td><code>#lan-adb</code> <code>role=switch</code>，CDP 真实点击两次 <code>unchecked→checked→unchecked</code>，<code>GET /api/adb/lan</code> 每次同步；非法入参 4 例均 <code>400</code>；<code>system_configs.lan_adb</code> 随 <code>PUT</code> 写入 <code>{"enabled":true}</code> → <code>{"enabled":false}</code></td></tr>
+    <tr><th>ADB 重启</th><td><code>POST /api/adb/restart → 200</code>（3.09 s）；12 次 ×8 s 轮询（96 s）<code>emulator-5554</code> 全程 <code>device</code>，Redmi 状态未变（<code>unauthorized</code>）</td></tr>
+    <tr><th>小窗旋转</th><td>开发版 <code>v2026.12.9</code>（<code>start-desktop.mjs</code> 33.0 s，cargo 增量 17.19 s）；<code>CGWindowList</code> 观测 <code>850</code> 窗口：竖屏 <code>365×812</code> → <code>user_rotation=1</code> → <code>812×365</code> → 恢复 <code>365×812</code>；面积 296,380 守恒</td></tr>
+    <tr><th>构建工具</th><td><code>node --test scripts/go-macos11.test.mjs</code>：6 tests / 6 pass / 0 fail</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>环境与事故</h2>
+  <div class="warnbox">
+    <strong>uiautomator 卡在非 idle</strong>：设备前台为静态闹钟列表时，<code>uiautomator dump</code> 仍报 <code>ERROR: could not get idle state.</code>，Farm <code>observe/act</code> 随之 <code>502 invalid UI XML</code>，关闭三个动画缩放也无效。根因是 DeskClock 秒表在切换标签后仍在后台计时（视图持续刷新）；切到 Stopwatch 停表 + Reset，再用 <code>input keyevent 26</code> ×2 + 解锁清掉残留 <code>insets_animation</code> leash 后恢复。已回写避坑指南。
+  </div>
+  <ul>
+    <li><strong>Redmi 无线 ADB</strong>：<code>10.0.0.30</code> 本轮 <code>ping</code> 0% 丢包、<code>nc -vz 5555</code> 通，但 <code>adb devices</code> 为 <code>unauthorized</code>；按避坑指南 <code>adb kill-server && adb start-server</code> 后仍 <code>unauthorized</code>，需设备侧重新授权（本机 <code>~/.android/adbkey</code> 12-09 曾重生成），不计为 Farm 回归。</li>
+    <li><strong>原生窗口首张全白</strong>：显示器休眠时 <code>screencapture -l</code> 得到纯白图，<code>caffeinate -u -t 3</code> 唤醒后重拍正常（截图 10）。</li>
+    <li><strong>开发版与正式包切换</strong>：旋转验证期间退出 <code>/Applications/Farm.app</code> 并启动开发版，结束后退出开发版、重启正式包，最终环境为 <code>v2026.12.4</code> 运行、局域网 ADB 关闭、设备竖屏（<code>user_rotation=0</code>、<code>accelerometer_rotation=1</code>）。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>截图</h2>
+  <div class="gallery">
+    <figure class="shot"><img src="macmini_01-ui-home.png" alt="设备列表"><figcaption>01 · 设备列表（1440×900，模拟器在线）</figcaption></figure>
+    <figure class="shot"><img src="macmini_02-settings-lanadb-on.png" alt="局域网 ADB 开启"><figcaption>02 · 通用设置：局域网 ADB 开启（点击后 <code>enabled:true</code>）</figcaption></figure>
+    <figure class="shot"><img src="macmini_03-settings-lanadb-off.png" alt="局域网 ADB 关闭"><figcaption>03 · 通用设置：再次点击关闭（<code>enabled:false</code>）</figcaption></figure>
+    <figure class="shot"><img src="macmini_04-ui-float-open.png" alt="浮动小窗"><figcaption>04 · 浮动小窗打开，canvas 360×801（流 920×2048）</figcaption></figure>
+    <figure class="shot"><img src="macmini_05-ui-float-ws-stopwatch.png" alt="WS 出帧"><figcaption>05 · WS 出帧：秒表计时中两帧差异 20,315 像素</figcaption></figure>
+    <figure class="shot"><img src="macmini_06-webrtc-video.png" alt="WebRTC 画面"><figcaption>06 · WebRTC 画面取证：<code>framesDecoded=11</code>、<code>readyState=4</code></figcaption></figure>
+    <figure class="shot"><img src="macmini_07-ui-tasks.png" alt="任务记录"><figcaption>07 · 任务记录页</figcaption></figure>
+    <figure class="shot"><img src="macmini_08-ui-api.png" alt="API 页"><figcaption>08 · API 页</figcaption></figure>
+    <figure class="shot"><img src="macmini_09-ui-ai.png" alt="AI 集成"><figcaption>09 · AI 集成页</figcaption></figure>
+    <figure class="shot"><img src="macmini_10-native-app.png" alt="原生窗口"><figcaption>10 · 原生窗口（窗口 id 828，1280×820 单窗截图）</figcaption></figure>
+    <figure class="shot"><img src="macmini_11-ui-float-tap-alarms.png" alt="镜像点击"><figcaption>11 · 镜像点击下传：设备切到闹钟列表</figcaption></figure>
+    <figure class="shot"><img src="macmini_12-rotation-float-portrait.png" alt="小窗竖屏"><figcaption>12 · 旋转前（竖屏）：小窗 365×812</figcaption></figure>
+    <figure class="shot"><img src="macmini_13-rotation-float-landscape.png" alt="小窗横屏"><figcaption>13 · 旋转后（横屏）：小窗 812×365，面积守恒、无压扁</figcaption></figure>
+    <figure class="shot"><img src="macmini_14-ui-settings-dependencies.png" alt="依赖设置"><figcaption>14 · 依赖设置页</figcaption></figure>
+    <figure class="shot"><img src="macmini_15-ui-settings-about.png" alt="关于页"><figcaption>15 · 关于页（当前版本 v2026.12.4）</figcaption></figure>
+    <figure class="shot"><img src="macmini_16-rotation-dev-native-home.png" alt="开发版原生窗口"><figcaption>16 · 开发版 v2026.12.9 原生窗口（旋转验证入口）</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结论</h2>
+  <ul>
+    <li><code>v2026.12.4</code> 正式版在 Mac mini arm64 上同包替换安装、启动、版本与更新检查、鉴权、路由、页面渲染、局域网 ADB、WS 投屏、触控下传、WebRTC、媒体端口、自动化、ADB 重启、原生窗口全部通过，无新增产品缺陷。</li>
+    <li><code>6ac6a7d</code> 小窗旋转适配在源码构建 <code>v2026.12.9</code> 上验证通过：横竖屏切换面积守恒，恢复竖屏尺寸一致。</li>
+    <li>未新建 issue；<code>v2026.12.9</code> 仍需打标签发布后在正式包上复测手机端与旋转适配（<code>tasks.md</code> 2 项未完成）。</li>
+  </ul>
+  <p class="muted">详细步骤见 <a href="macmini_steps.md">macmini_steps.md</a>，原始日志见 <a href="macmini_logs.txt">macmini_logs.txt</a>。</p>
+</section>
+</main></body></html>
