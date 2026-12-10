@@ -1,0 +1,167 @@
+Farm Windows 11 测试日志 · 2026-12-11
+生成时间: 2026-12-11 00:15:04 CST
+
+===== 1. 环境与测试包 =====
+HEAD: 9c3bc78 / origin/main: 9c3bc78
+VERSION: v2026.12.9
+releases/latest: v2026.12.4 (published 2026-12-04T16:05:01Z)
+包: farm-windows-gui-amd64.exe 44775936 字节 sha256=9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00（下载/上传/已安装/备份一致）
+guest: WIN11TEST 192.168.244.130 Windows 11 企业版评估版 LTSC build 10.0.26100.10248
+desktop-ready-7620.json: url=http://127.0.0.1:1989 pid=2848（token 略）
+
+===== 2. 接口矩阵 =====
+== version/health
+{"version":"v2026.12.4"}
+
+== version/status
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+== desktop/health
+{"status":"ready"}
+
+== version/check
+{"runtime_mode": "desktop", "update_method": "app", "update_reason": "请在 App 内使用完整应用更新", "can_upgrade": false, "digest": "sha256:bc956f755b63ab5583540f22cbccd11efd2b9d45470e53ad8d8faa71944196d8", "channel": "stable", "current_version": "v2026.12.4", "latest_version": "v2026.12.4", "has_update": false, "published_at": "2026-12-04T16:05:01Z", "asset_name": "farm-windows-cli-amd64.exe", "asset_size": 28424704, "download_url": "https://github.com/liuzhuogood/Farm/releases/download/v2026.12.4/farm-windows-cli-amd64.exe"}
+== webrtc/poc
+404
+GET / -> 200
+GET /tasks -> 200
+GET /api -> 200
+GET /fram.skill -> 200
+GET /api/openapi.json -> 200
+== dependencies
+{"tools":[{"id":"adb","name":"ADB","purpose":"设备连接与控制","installed":true,"path":"C:\\Users\\test\\AppData\\Roaming\\com.farm.desktop\\dependencies\\adb\\adb.exe","version":"Android Debug Bridge version 1.0.41\r","error":"","download_url":"https://developer.android.com/tools/releases/platform-tools"},{"id":"python","name":"Python","purpose":"自动化脚本","installed":false,"path":"","version":"","error":"未在 PATH 中找到 python，请配置执行路径","download_url":"https://www.python.org/downloads/"},{"id":"scrcpy-server","name":"scrcpy-server","purpose":"设备投屏","installed":true,"path":"内置","version":"与 App 配套","error":"","download_url":""}],"paths":{"adb":"","python":""},"configurable":true,"managed":[{"id":"adb","name":"ADB","selection":{"source":"builtin","path":""},"installed":true,"residual":false,"version":"36.0.2","builtin_path":"C:\\Users\\test\\AppData\\Roaming\\com.farm.desktop\\dependencies\\adb\\adb.exe","supported":true,"effective":{"id":"adb","name":"adb","purpose":"","installed":true,"path":"C:\\Users\\test\\AppData\\Roaming\\com.farm.desktop\\dependencies\\adb\\adb.exe","version":"Android Debug Bridge version 1.0.41\r","error"
+== devices
+[{"serial":"10.0.0.30:5555","state":"device","source":"manual","identifier":"Redmi","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"brand":"Redmi","manufacturer":"Xiaomi","android_release":"12","sdk_version":31,"cpu_abi":"arm64-v8a","build_display_id":"SP1A.210812.016","battery_level":100,"battery_temp":12.3,"battery_charging":true,"cpu_temp":20.17,"cpu_temp_supported":true,"foreground_pkg":"com.miui.home","foreground_app_name":"系统桌面","foreground_app_icon":"launcher","screen_on":false,"screen_locked":true,"telemetry_updated_at":1796918534806,"identity":"hw:9lmn897livkzprnf","identity_source":"ro.serialno","active_kind":"wifi","connections":[{"kind":"wifi","serial":"10.0.0.30:5555","address":"10.0.0.30:5555","state":"device","online":true,"active":true,"last_seen_at":1796918538547}]}]
+
+== automation/devices
+设备 "Redmi" · serial "10.0.0.30:5555" · 在线
+
+== adb/lan
+{"enabled":false,"port":5555}
+
+
+===== 3. 局域网 ADB 开关 =====
+click1 → aria-checked=true, GET /api/adb/lan -> {"enabled":true,"port":5555}
+click2 → aria-checked=false, GET /api/adb/lan -> {"enabled":false,"port":5555}
+alerts: []（两次均无）
+
+===== 4. WS 投屏帧差 =====
+首轮（/player，秒表计时）canvas 448x1024 rect 282x645 -> {"pixels":458752,"diffPixels":2711}
+ADB 重启后 canvas 976x2176 -> {"pixels":2123776,"diffPixels":11000}
+
+===== 5. 镜像点击下传 =====
+CDP click 设备坐标 996,136 -> 屏幕 570.1,121.5
+  mCurrentFocus=Window{c56e4eb u0 com.miui.gallery/com.miui.gallery.activity.HomePageActivity}
+下传后焦点: PopupWindow:a966380（时钟「更多设置」菜单）
+
+===== 6. WebRTC =====
+offer: {"status":200,"codec":"h264","w":448,"h":1024}
+m=video 50002 UDP/TLS/RTP/SAVPF 102
+a=candidate:3193092884 1 udp 2130648831 192.168.244.130 50002 typ host generation 0
+a=candidate:3193092884 2 udp 2130648831 192.168.244.130 50002 typ host generation 0
+answer: {"status":200,"body":"{\"ok\":true}\n"}
+getStats 采样（间隔 5 s）：
+ 0s {"cp":{"state":"succeeded","bytesReceived":747},"ice":"connected"}
+ 20s {"in":{"framesDecoded":4,"bytesReceived":25698,"frameWidth":448,"frameHeight":1024}}
+ 40s {"in":{"framesDecoded":305,"bytesReceived":485815}}
+ 60s {"in":{"framesDecoded":606,"bytesReceived":970691},"video":{"rs":4,"ct":40.35,"vw":448,"vh":1024}}
+ 65s {"in":{"framesDecoded":681,"bytesReceived":1097209},"video":{"rs":4,"ct":45.36}}
+会话关闭: DELETE /api/webrtc/session?id=… -> 204
+
+===== 7. 自动化 observe / act =====
+screen 1080x2400 · app: Home (com.miui.home) · portrait · keyboard hidden · focus [57]
+[1] item "workspace" @540,1143 scrollable
+[2] button "上午12点08分 12月11日 周五半夜 点击获取天气数据" @541,446
+[3] item "上午12点08分" @216,222
+[4] item "12月11日 周五半夜" @235,299
+[5] item "点击获取天气数据" @960,252
+[6] button "游戏中心" @157,902
+[7] icon "游戏中心" @157,844
+[8] text "游戏中心" @157,986
+[9] button "相册" @413,902
+[10] icon "相册" @413,844
+[11] text "相册" @413,986
+[12] button "音乐" @669,902
+[13] icon "音乐" @669,844
+...
+（observe 共       57 行）
+--- tap @413,902 ---
+  mCurrentFocus=Window{c56e4eb u0 com.miui.gallery/com.miui.gallery.activity.HomePageActivity}
+--- back ×2 + check 相册 ---
+第 2 行 sleep：已完成（1/1）
+第 3 行 adb：已完成（1/1）
+结果
+
+第 4 行 sleep：已完成（1/1）
+第 5 行 check：命中（1/1）
+目标 "相册"
+匹配来源 tree:uiautomator
+--- 未知 serial ---
+POST /api/automation/act?serial=bad -> HTTP 404 device_unavailable: serial "bad" is unknown or offline
+
+===== 8. ADB 重启轮询（10 × 9 s） =====
+00:10:26 state=offline auto_reconnect=True
+00:10:35 state=device auto_reconnect=True
+00:10:44 state=device auto_reconnect=True
+00:10:53 state=device auto_reconnect=True
+00:11:02 state=device auto_reconnect=True
+00:11:12 state=device auto_reconnect=True
+00:11:21 state=device auto_reconnect=True
+00:11:30 state=device auto_reconnect=True
+00:11:39 state=device auto_reconnect=True
+00:11:48 state=device auto_reconnect=True
+
+===== 9. 任务收口 =====
+POST /api/automation/tasks/task_7ce1ed5947840ea6ca28a9b2/finish?serial=10.0.0.30:5555 {"outcome":"done","summary":"Windows11 2026-12-11 设备预处理与交互测试完成"} -> state=done
+
+===== 10. 设备还原 =====
+  mWakefulness=Dozing
+  mStayOnWhilePluggedInSetting=0
+GET /api/devices -> screen_on=false screen_locked=true foreground_pkg=com.miui.home auto_reconnect=true
+
+===== 11. desktop.log 关键行（2026/12/11） =====
+当日行数:      250
+1:﻿2026/12/11 00:01:55 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+2:2026/12/11 00:01:55 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+5:2026/12/11 00:01:55 [Desktop] 服务就绪: http://127.0.0.1:1989
+7:2026/12/11 00:02:10 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+8:2026/12/11 00:02:13 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=2.489s skippedPush=true size=448x1024
+9:2026/12/11 00:02:13 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+24:2026/12/11 00:03:16 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+38:2026/12/11 00:03:29 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=825ms skippedPush=true size=448x1024
+130:2026/12/11 00:05:23 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+146:2026/12/11 00:06:34 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+147:2026/12/11 00:06:34 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+148:2026/12/11 00:06:34 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 448x1024
+149:2026/12/11 00:06:34 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+150:2026/12/11 00:06:34 [webrtc] 已开始推流 id=10.0.0.30:5555-1796918794529442700
+151:2026/12/11 00:06:34 [webrtc] 等待首个关键帧，暂丢弃 delta serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700
+152:2026/12/11 00:06:34 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 state=connecting
+153:2026/12/11 00:06:34 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 state=connected
+154:2026/12/11 00:06:56 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 首帧 pts=25582940712us
+156:2026/12/11 00:07:50 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 发送=804 丢弃=525
+157:2026/12/11 00:07:50 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1796918794529442700 state=closed
+198:2026/12/11 00:08:52 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+199:2026/12/11 00:08:54 [Device] ADB 服务已重启
+200:2026/12/11 00:08:54 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+202:2026/12/11 00:10:31 [Device] ADB 服务已重启
+203:2026/12/11 00:10:31 [Device] adb 主机密钥 C:\Users\test\.android\adbkey.pub sha256=24f2aa39bc92608e
+205:2026/12/11 00:12:07 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=739ms skippedPush=true size=2400x1072
+206:2026/12/11 00:12:07 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 2400x1072
+224:2026/12/11 00:12:52 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+228:2026/12/11 00:13:17 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+
+===== 12. 异常与降级 =====
+OCR 不可用次数: 8
+2026/12/11 00:03:07 [Automation] automation.error serial=10.0.0.30:5555 title="Windows11 test 2026-12-11 device prep" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/11 00:03:16 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/11 00:03:23 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=378 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/11 00:03:23 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/11 00:03:27 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=3219 xml_bytes=7046 error=<nil>
+2026/12/11 00:03:37 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/11 00:03:44 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=326 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/11 00:03:44 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/11 00:03:47 [UIXML] snapshot serial=10.0.0.30:5555 elapsed_ms=2902 xml_bytes=7046 error=<nil>
+2026/12/11 00:03:56 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: No connection could be made because the target machine actively refused it.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/11 00:04:04 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=343 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/11 00:04:04 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
