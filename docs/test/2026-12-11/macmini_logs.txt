@@ -1,0 +1,223 @@
+== 2026-12-11 09:01:46 环境
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G309
+arm64
+Apple M4
+HEAD: 4d2931bdc4a91d4c8de2d1cc0788e6a51d81f5ce main
+cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d  /tmp/mm-1211/farm-arm64.dmg
+正在检查“Protective Master Boot Record (MBR : 0)”的校验和…
+Protective Master Boot Record (MBR :：已验证CRC32 $5747785A
+正在检查“GPT Header (Primary GPT Header : 1)”的校验和…
+ GPT Header (Primary GPT Header : 1)：已验证CRC32 $D2A55367
+正在检查“GPT Partition Data (Primary GPT Table : 2)”的校验和…
+GPT Partition Data (Primary GPT Tabl：已验证CRC32 $825737EE
+正在检查“ (Apple_Free : 3)”的校验和…
+                    (Apple_Free : 3)：已验证CRC32 $00000000
+正在检查“disk image (Apple_HFS : 4)”的校验和…
+          disk image (Apple_HFS : 4)：已验证CRC32 $4FE223C6
+正在检查“ (Apple_Free : 5)”的校验和…
+                    (Apple_Free : 5)：已验证CRC32 $00000000
+正在检查“GPT Partition Data (Backup GPT Table : 6)”的校验和…
+GPT Partition Data (Backup GPT Table：已验证CRC32 $825737EE
+正在检查“GPT Header (Backup GPT Header : 7)”的校验和…
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $EE616E3A
+已验证CRC32 $0FF5A5A1
+/dev/disk4          	GUID_partition_scheme          	
+/dev/disk4s1        	Apple_HFS                      	/private/tmp/mm-1211/mnt
+Applications
+Farm.app
+解决打开报错指引.txt
+2026.12.4
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /tmp/mm-1211/mnt/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /tmp/mm-1211/mnt/Farm.app/Contents/MacOS/farm-gui
+== 2026-12-11 09:02:00 替换安装
+残留进程: 0
+"disk4" ejected.
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+codesign rc=0
+2026.12.4
+== 2026-12-11 09:02:31 启动（替换安装后）
+/api/desktop/health 无令牌: 401
+令牌长度: 64
+/api/desktop/health 带令牌: {"status":"ready"}
+/api/desktop/config 带令牌: {"port":1989,"effective":1989,"env_port":0,"is_overridden":false}
+/api/desktop/config 无令牌: 401
+免令牌 /api/devices: 200 /api/adb/lan: 200 /api/automation/devices: 200
+== 2026-12-11 09:02:45 路由矩阵
+/ -> 200
+/tasks -> 200
+/api -> 200
+/ai-integration -> 200
+/api/openapi.json -> 200
+/api-docs.html -> 200
+/fram.skill -> 200
+/api/automation/devices -> 200
+/api/dependencies -> 200
+/api/webrtc/poc -> 404
+== 2026-12-11 09:03:29 局域网 ADB 开关与持久化
+初始: {"enabled":false,"port":5555}
+PUT true: {"enabled":true,"port":5555}
+DB: {"enabled":true}
+PUT false: {"enabled":false,"port":5555}
+DB: {"enabled":false}
+== 2026-12-11 09:07:34 自动化 observe/act
+--- observe
+screen 1080x2400 · app: Deskclock (com.google.android.deskclock) · portrait · keyboard hidden · focus none
+[1] text "Alarms" @153,201
+[2] button "More options" @1017,201
+[3] button "Alarm Monday to Friday 8:30 AM Alarm is currently disabled." @540,490
+[4] text "Mon-Fri" @180,402
+[5] button "8:30 AM" @244,563
+[6] switch "8:30 AM alarm" @916,564
+[7] button "Alarm Sunday, Saturday 9:00 AM Alarm is currently disabled." @540,903
+[8] text "Sun Sat" @175,815
+[9] button "9:00 AM" @251,976
+[10] switch "9:00 AM alarm" @916,977
+[11] button "Add alarm" @933,2022
+[12] text "Alarms" @107,2300 selected
+[13] button "World Clock" @324,2253
+[14] text "World Clock" @323,2300
+[15] button "Timers" @540,2253
+[16] text "Timers" @539,2300
+[17] button "Stopwatch" @756,2253
+[18] text "Stopwatch" @756,2300
+[19] button "Bedtime" @972,2253
+[20] text "Bedtime" @971,2300
+--- act check Mon-Fri
+任务 "Macmini回归：校验闹钟文本"
+任务 ID task_bed7ff31ed3cbc83e5efb866
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 check：命中（1/1）
+目标 "Mon-Fri"
+匹配来源 tree:uiautomator
+
+--- act tap @916,564
+任务 "Macmini回归：开启闹钟"
+任务 ID task_3c9f56d0572cc2fbf9f50b26
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 tap：已完成（1/1）
+
+act 后 8:30 开关: checked="true"
+--- 负例
+未知 serial: 404
+缺 title: 设备 "emulator-5554"
+状态 失败
+完成 0/0
+错误 missing_title: "title query parameter is required"
+ [400]
+keyevent 224: 任务 "t"
+设备 "emulator-5554"
+状态 失败
+恢复 8:30 开关: 状态 已完成
+完成 1/1
+第 1 行 tap：已完成（1/1）
+恢复后: checked="false"
+== 2026-12-11 09:07:49 ADB 重启
+重启前: List of devices attached emulator-5554	device  
+POST /api/adb/restart: {"ok":true}
+ [200] 耗时 0s
+轮询 1: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 2: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 3: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 4: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 5: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 6: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 7: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 8: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 9: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 10: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 11: 10.0.0.30:5555	unauthorized emulator-5554	device  
+轮询 12: 10.0.0.30:5555	unauthorized emulator-5554	device  
+== 2026-12-11 09:09:59 构建脚本回归
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.613583
+--- macos-min-system 检查
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+--- 官方包 v2026.12.4 farm minos 校验（已知 #4）
+AssertionError [ERR_ASSERTION]: /Applications/Farm.app/Contents/MacOS/farm minos=12.0 高于声明的 11.0
+--- 当前 main 构建产物最小系统校验
+[构建] macOS 11 兼容标准库补丁: /Users/liuzhuo/code/Farm/.cache/go-macos11/go1.26.2/overlay.json
+[构建] ../../../../tmp/mm-1211/farm-arm64-main minOS 11.0（声明 11.0）
+构建 3s
+farm-arm64-main minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+c24a03e5657018ce7a12addae2c0ae73be8d53ebb8ec63c0d5096b183653eb99  /tmp/mm-1211/farm-arm64-main
+== 2026-12-11 09:10:21 任务收口接口 (task_98cb029220a5f8186bc949d1)
+空 body: {"code":"invalid_request","error":"EOF","message":"EOF"}
+带 serial+body: {"code":"task_finished","error":"任务已经结束","message":"任务已经结束"}
+ [409]
+== 2026-12-11 09:10:33 任务创建与收口（正例）
+创建: {"task":{"id":"task_4c439b68fc011c4115a51df4","serial":"emulator-5554","title":"Macmini回归：任务收口正例","source":"automation","state":"running","summary":"","started_at":"2026-12-11T01:10:33.340395Z","updated_at":"2026-12-11T01:10:33.340395Z","active":false,"steps":[],"artifacts":[],"directory":"tasks/task_4c439b68fc011c4115a51df4"}}
+
+收口: {"task":{"id":"task_4c439b68fc011c4115a51df4","serial":"emulator-5554","title":"Macmini回归：任务收口正例","source":"automation","state":"done","summary":"macmini 回归验收","started_at":"2026-12-11T01:10:33.340395Z","updated_at":"2026-12-11T01:10:33.402295Z","ended_at":"2026-12-11T01:10:33.402295Z","active":false,"steps":[],"artifacts":[],"directory":"tasks/task_4c439b68fc011c4115a51df4"}}
+ [200]
+状态: {"task":{"id":"task_4c439b68fc011c4115a51df4","serial":"emulator-5554","title":"Macmini回归：任务收口正例","source":"automation","state":"done","summary":"macmini 回归验收","started_at":"2026-12-11T01:10:33.340395Z","updated_at":"2026-12-11T01:10:33.402295Z","ended_at":"2026-12-11T01:10
+
+== 2026-12-11 09:03 视觉回归（headless Chrome CDP 9222，1440x900）
+/ -> 200 title=Farm - 设备列表 sw=1440 iw=1440
+/tasks -> 200 title=Farm - 任务记录 sw=1440 iw=1440
+/api -> 200 title=Farm - API sw=1440 iw=1440
+/ai-integration -> 200 title=Farm - AI 集成 sw=1440 iw=1440
+/settings/general -> 200 title=Farm - 通用设置 sw=1440 iw=1440
+/settings/dependencies -> 200 title=Farm - 依赖 sw=1440 iw=1440
+/settings/about -> 200 title=Farm - 关于 sw=1440 iw=1440
+
+== 2026-12-11 09:03 局域网 ADB 开关（CDP 真实点击 #lan-adb）
+初始 data-state=unchecked，API {"enabled":false,"port":5555}
+点击 1 -> checked，API {"enabled":true,"port":5555}
+点击 2 -> unchecked，API {"enabled":false,"port":5555}
+非法入参: {} -> 400 enabled 必须为布尔值 | "true" -> 400 | {"enabled":true,"extra":1} -> 400 | [true] -> 400
+
+== 2026-12-11 09:04 WS 投屏
+canvas 像素 920x2048 / CSS 360x801（两次采样一致）
+秒表运行 3s 两帧差异: changed=3780/1884160 bbox=(469,327)-(556,474)
+
+== 2026-12-11 09:05 镜像点击下传
+页面 (576,834) -> 设备 (108,2320)「Alarms」；设备切到闹钟列表，浮窗同步
+
+== 2026-12-11 09:06 WebRTC
+offer: id=emulator-5554-1796951186105271000 codec=h264 920x2048 answer=200
+getStats: t=0 connecting pairBytes=0；t=3 connected pairBytes=747；t=36.1 framesDecoded=11 bytesReceived=79324 pairBytes=83152
+video: readyState=4 920x2048 paused=false
+UDP: sockets=26 in50000-50099=22 other=[5353,52607,57527]
+DELETE /api/webrtc/session -> 204
+
+== 2026-12-11 09:07 自动化 observe
+screen 1080x2400 app: Deskclock 闹钟列表 20 元素（含 switch 8:30 / 9:00）
+
+== 2026-12-11 09:07 自动化 act
+check Mon-Fri -> 已完成 1/1 tree:uiautomator task_bed7ff31ed3cbc83e5efb866
+tap @916,564 -> 已完成 1/1 task_3c9f56d0572cc2fbf9f50b26；设备开关 checked=false -> true
+tap @916,564（恢复）-> 已完成 1/1；设备开关 checked=true -> false
+未知 serial -> 404 device_unavailable
+缺 title -> 400 missing_title: "title query parameter is required"
+keyevent 224 -> 失败（invalid keyevent name "224"）
+
+== 2026-12-11 09:10 ADB 重启与后置复测
+POST /api/adb/restart -> 200 {"ok":true}；12 次 x8s 轮询 emulator-5554 全程 device，10.0.0.30:5555 保持 unauthorized
+重启后 WS 3s 两帧差异: changed=18922/1884160 bbox=(464,327)-(811,474)
+
+== 2026-12-11 09:09 原生窗口
+窗口 id=886 Farm 1280x820 -> macmini_16-native-app.png
+
+== 2026-12-11 09:09 构建与最低系统
+node --test scripts/go-macos11.test.mjs -> tests 6 pass 6 fail 0
+macos-min-system.mjs /Applications/Farm.app/Contents/MacOS/farm -> AssertionError minos=12.0 高于声明 11.0（已知 #4）
+GOOS=darwin GOARCH=arm64 node scripts/go-build.mjs -> minOS 11.0（3s），macos-min-system.mjs PASS，sha256 c24a03e5657018ce7a12addae2c0ae73be8d53ebb8ec63c0d5096b183653eb99

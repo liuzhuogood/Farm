@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-11</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-11 · main <code>4d2931b</code> · 目标机 Mac mini（macOS 26.7.1 <code>25G309</code> · arm64 · Apple M4）· headless Chrome 158 + CDP 9222 · 设备 emulator-5554（Android 14 / sdk 34）</p>
+  <p><span class="badge">同包替换安装复测通过</span><span class="badge">WS / WebRTC / 自动化无回退</span><span class="badge warn">正式包 minos=12.0（#4 未修）</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>下载摘要 = Release digest <code>cb7780fa…2e6d</code></small></div>
+    <div class="metric"><small>安装与启动</small><strong>Bundle 2026.12.4</strong><small>两二进制一致、codesign 通过、4 s 起服务</small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>false→true→false</strong><small>CDP 真实点击，与 API / 数据库同步</small></div>
+    <div class="metric"><small>WS 投屏</small><strong>920×2048 / 360×801</strong><small>秒表下 3 s 帧差 3,780，重启后 18,922</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>h264 · 11 帧</strong><small>22/26 个 UDP socket 落在 50000-50099</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>96 s 全程在线</strong><small>12 次轮询 emulator-5554 均 <code>device</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验、替换安装与启动、<code>/api/version/health</code>、<code>status=idle</code>、<code>/api/version/check</code>（<code>current=latest=v2026.12.4</code>）、令牌鉴权（无令牌 401 / 带令牌 200）、免令牌路由、10 条路由矩阵、7 页视觉回归、局域网 ADB 开关（含 4 例非法入参）与持久化、WS 投屏出帧、镜像点击下传、WebRTC offer/answer 与出画、固定媒体端口、自动化 observe/act 与任务收口、ADB 重启与重启后投屏、原生窗口截图、构建脚本单测。</td></tr>
+    <tr><th>未通过</th><td><code>scripts/verification/macos-min-system.mjs</code> 对正式包 <code>v2026.12.4</code> 的 <code>farm</code> 断言失败：<code>minos=12.0</code> 高于声明的 <code>11.0</code>，即已知 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 仍在包内；同日 <code>main</code> 构建产物 <code>minos=11.0</code> 且校验 <code>PASS</code>，说明修复路径有效、待重新出包。</td></tr>
+    <tr><th>变更范围</th><td>上轮 Mac mini 测试（12-10 <code>9c3bc78</code>）以来仅 <code>4d2931b</code> 一个提交，只改测试文档与避坑指南，无运行时改动；<code>VERSION</code>=<code>v2026.12.9</code>，<code>releases/latest</code> 仍为 <code>v2026.12.4</code>。</td></tr>
+    <tr><th>观察项</th><td>Redmi <code>10.0.0.30:5555</code> 全程 <code>unauthorized</code>（设备侧授权状态，非 Farm 回归）；任务记录中「任务收口」一条失败为「空 body」负例的预期结果；<code>6ac6a7d</code> 小窗旋转、<code>a9f6a5c</code> 手机端适配本轮无改动未重复验证。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <h3>设备能力</h3>
+  <ul>
+    <li>WS 投屏：canvas 像素 <code>920×2048</code> / CSS <code>360×801</code>，秒表运行 3 s 帧差 <code>3,780</code>（bbox 469,327–556,474）；ADB 重启后复测帧差 <code>18,922</code>（bbox 464,327–811,474）。</li>
+    <li>镜像点击下传：页面 <code>(576,834)</code> → 设备 <code>(108,2320)</code>「Alarms」，设备切页、浮窗同步。</li>
+    <li>WebRTC：offer <code>h264 920×2048</code> → answer 200 → <code>connected</code>；第 36.1 s <code>framesDecoded=11</code>、<code>bytesReceived=79,324</code>；<code>video</code> <code>readyState=4</code>；<code>DELETE /api/webrtc/session</code> 204。</li>
+    <li>固定媒体端口：26 个 UDP socket 中 22 个落在 <code>50000-50099</code>，段外仅 mDNS <code>5353</code> 与 <code>52607</code>、<code>57527</code>。</li>
+    <li>自动化：<code>observe</code> 返回 <code>1080×2400</code>／20 元素；<code>act</code> <code>check Mon-Fri</code> 命中 1/1（<code>tree:uiautomator</code>），<code>tap @916,564</code> 后设备开关 <code>false→true</code> 并已恢复；未知 serial 404、缺 <code>title</code> 400、<code>keyevent 224</code> 提示按键名非法。</li>
+    <li>任务收口：<code>POST /api/automation/tasks</code> 201 → <code>…/finish?serial=…</code> 200，<code>state=done</code>；空 body 返回 <code>invalid_request: EOF</code> 并把任务收口为失败（避坑指南已记录）。</li>
+  </ul>
+  <h3>界面与系统</h3>
+  <ul>
+    <li>7 页 <code>scrollWidth === innerWidth === 1440</code>，标题与正文断言全部成立。</li>
+    <li>局域网 ADB：<code>#lan-adb</code> <code>data-state</code> <code>unchecked→checked→unchecked</code>；<code>system_configs.lan_adb</code> 与接口同步。</li>
+    <li>构建：<code>go-macos11.test.mjs</code> 6/6；<code>main</code> 构建 3 s 得 <code>minos=11.0</code>，<code>macos-min-system.mjs</code> PASS。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>截图</h2>
+  <div class="gallery">
+    <figure class="shot"><img src="macmini_01-ui-home.png" alt="设备列表"><figcaption>01 · 设备列表（1440×900）</figcaption></figure>
+    <figure class="shot"><img src="macmini_02-lanadb-before.png" alt="局域网 ADB 关闭"><figcaption>02 · 局域网 ADB 关闭</figcaption></figure>
+    <figure class="shot"><img src="macmini_03-lanadb-on.png" alt="局域网 ADB 开启"><figcaption>03 · 局域网 ADB 开启</figcaption></figure>
+    <figure class="shot"><img src="macmini_04-lanadb-off.png" alt="局域网 ADB 复关闭"><figcaption>04 · 局域网 ADB 再关闭</figcaption></figure>
+    <figure class="shot"><img src="macmini_05-ui-float-open.png" alt="浮动小窗投屏"><figcaption>05 · 浮动小窗与 WS 投屏</figcaption></figure>
+    <figure class="shot"><img src="macmini_06-ui-float-ws-diff.png" alt="秒表出帧"><figcaption>06 · 秒表运行中的画面（帧差 3,780）</figcaption></figure>
+    <figure class="shot"><img src="macmini_07-ui-tasks.png" alt="任务记录"><figcaption>07 · 任务记录</figcaption></figure>
+    <figure class="shot"><img src="macmini_08-ui-api.png" alt="API 页"><figcaption>08 · API</figcaption></figure>
+    <figure class="shot"><img src="macmini_09-ui-ai.png" alt="AI 集成"><figcaption>09 · AI 集成</figcaption></figure>
+    <figure class="shot"><img src="macmini_10-ui-settings-general.png" alt="通用设置"><figcaption>10 · 通用设置</figcaption></figure>
+    <figure class="shot"><img src="macmini_11-ui-settings-dependencies.png" alt="依赖设置"><figcaption>11 · 依赖</figcaption></figure>
+    <figure class="shot"><img src="macmini_12-ui-settings-about.png" alt="关于"><figcaption>12 · 关于</figcaption></figure>
+    <figure class="shot"><img src="macmini_13-webrtc-video.png" alt="WebRTC 画面"><figcaption>13 · WebRTC 远端画面</figcaption></figure>
+    <figure class="shot"><img src="macmini_14-ui-float-tap-alarms.png" alt="镜像点击下传"><figcaption>14 · 镜像点击切到闹钟页</figcaption></figure>
+    <figure class="shot"><img src="macmini_15-ws-after-adb-restart.png" alt="重启后投屏"><figcaption>15 · ADB 重启后投屏复测</figcaption></figure>
+    <figure class="shot"><img src="macmini_16-native-app.png" alt="原生窗口"><figcaption>16 · 原生窗口（1280×820）</figcaption></figure>
+    <figure class="shot"><img src="macmini_17-ui-tasks-done.png" alt="任务记录（含自动化任务）"><figcaption>17 · 自动化任务后的任务记录</figcaption></figure>
+  </div>
+</section>
+
+<p class="muted">明细见 <a href="macmini_steps.md">macmini_steps.md</a> 与 <a href="macmini_logs.txt">macmini_logs.txt</a>。</p>
+</main></body></html>
