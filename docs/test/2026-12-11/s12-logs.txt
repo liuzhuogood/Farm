@@ -1,0 +1,472 @@
+=== S12 测试 2026-12-11 ===
+=== 1. 环境 ===
+2026年12月11日 星期五 10时01分20秒 CST
+Darwin ipv6.mini.5slive.com 25.6.0 Darwin Kernel Version 25.6.0: Fri Aug 21 02:50:42 PDT 2026; root:xnu-12377.161.15.700.19~3/RELEASE_ARM64_T8132 arm64
+s12.lan
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+17179869184
+
+=== 2. 代码与发布包 ===
+b14d412 test(macmini): v2026.12.4 同包回归通过，WS/WebRTC/自动化无回退
+v2026.12.9
+tag v2026.12.4 2026-12-04T16:05:01Z
+farm-v2026.12.4-macos-amd64-gui.dmg 22707648 sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+
+=== 3. 下载与摘要 ===
+dev: shasum -a 256 = a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4 (22707648 bytes)
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+-rw-r--r--@ 1 liuzhuo  wheel  22707648 12 11 10:01 farm-v2026.12.4-macos-amd64-gui.dmg
+
+=== 4. 挂载与包内最低系统 ===
+Applications
+Farm.app
+解决打开报错指引.txt
+2026-12-11 10:01:23.158 defaults[37993:2553059] 
+The domain/default pair of (mnt/Farm.app/Contents/Info.plist, CFBundleShortVersionString) does not exist
+10.13
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+1
+
+=== 5. 替换安装（v2026.12.4 正式包）===
++zsh:2> osascript -e 'quit app "Farm"'
++zsh:2> sleep 2
++zsh:3> pkill -f /Applications/Farm.app/Contents/MacOS/farm
++zsh:3> sleep 1
++zsh:4> rm -rf /Applications/Farm.app
++zsh:5> cp -R /tmp/s12-test-1211/mnt/Farm.app /Applications/
++zsh:6> xattr -dr com.apple.quarantine /Applications/Farm.app
++zsh:7> ls -l /Applications/Farm.app/Contents/MacOS/
+total 92000
+-rwxr-xr-x  1 liuzhuo  admin  28749488 12 11 10:01 farm
+-rwxr-xr-x  1 liuzhuo  admin  18353744 12 11 10:01 farm-gui
++zsh:8> shasum -a 256 /Applications/Farm.app/Contents/MacOS/farm /Applications/Farm.app/Contents/MacOS/farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
++zsh:9> hdiutil detach /tmp/s12-test-1211/mnt
+"disk2" ejected.
+detach_rc=0
++zsh:10> echo 'detach_rc=0'
+
+=== 6. 启动轮询（正式包）===
+open_rc=0
+--- poll 1 10:01:36
+health_http=000
+desktop-gui.log
+desktop.log
+--- poll 2 10:01:38
+health_http=000
+desktop-gui.log
+desktop.log
+--- poll 3 10:01:40
+health_http=000
+desktop-gui.log
+desktop.log
+--- poll 4 10:01:42
+health_http=000
+desktop-gui.log
+desktop.log
+--- poll 5 10:01:44
+health_http=000
+desktop-gui.log
+desktop.log
+--- poll 6 10:01:46
+health_http=000
+desktop-gui.log
+desktop.log
+
+=== 7. 崩溃报告 ===
+farm-gui_2026-12-11-100137_1234deMacBook-Pro.crash
+farm_2026-12-11-100136_1234deMacBook-Pro.crash
+NetworkingTopic_2026-12-11-040635_1234deMacBook-Pro.diag
+NetworkingTopic_2026-12-10-160707_1234deMacBook-Pro.diag
+NetworkingTopic_2026-12-10-040424_1234deMacBook-Pro.diag
+---
+zsh:1: no matches found: /Users/liuzhuo/Library/Logs/DiagnosticReports/farm_2026-12-1*.ips
+file=
+Process:               farm [38032]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Identifier:            farm
+Version:               ???
+Code Type:             X86-64 (Native)
+Parent Process:        farm-gui [38030]
+Responsible:           farm-gui [38030]
+User ID:               502
+
+Date/Time:             2026-12-11 10:01:36.193 +0800
+OS Version:            macOS 11.7.6 (20G1231)
+Report Version:        12
+Anonymous UUID:        6E4DB02C-051A-CB6D-A9CD-6CE7707D1159
+
+
+Time Awake Since Boot: 170000 seconds
+
+System Integrity Protection: enabled
+
+Crashed Thread:        0
+
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+Exception Note:        EXC_CORPSE_NOTIFY
+
+Termination Reason:    DYLD, [0x4] Symbol missing
+
+Application Specific Information:
+dyld: launch, loading dependent libraries
+
+...Termination...
+Termination Reason:    DYLD, [0x4] Symbol missing
+
+Application Specific Information:
+--
+dyld: launch, loading dependent libraries
+
+Dyld Error Message:
+
+Process:               farm-gui [38030]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm-gui
+Identifier:            com.farm.desktop
+Version:               2026.12.4 (2026.12.4)
+Code Type:             X86-64 (Native)
+Parent Process:        ??? [1]
+Responsible:           farm-gui [38030]
+User ID:               502
+
+Date/Time:             2026-12-11 10:01:36.274 +0800
+OS Version:            macOS 11.7.6 (20G1231)
+Report Version:        12
+Anonymous UUID:        6E4DB02C-051A-CB6D-A9CD-6CE7707D1159
+
+
+Time Awake Since Boot: 170000 seconds
+
+System Integrity Protection: enabled
+
+=== CLI 对照 ===
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+rc=134
+2026/12/11 07:32:58 [IdleScreen] 空闲超时已熄屏 serial=10.0.0.30:5555 idle=10m0s
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+
+=== 8. 当日 main 构建与校验 ===
+dev: GOOS=darwin GOARCH=amd64 node scripts/go-build.mjs -o farm-amd64 .
+minos 11.0 (sdk 12.0), SecTrustCopyCertificateChain 引用 0 处, sha256 b67ed4f275ac82af6f9f2c618324e43b3c63a375d517019fbd556d7e70fb0f36 (40544960 bytes)
+node scripts/verification/macos-min-system.mjs farm-amd64 -> PASS（正式包 -> 断言失败，与 #4 一致）
+b67ed4f275ac82af6f9f2c618324e43b3c63a375d517019fbd556d7e70fb0f36  farm-amd64
+-rwxr-xr-x  1 liuzhuo  wheel  40544960 12 11 10:02 farm-amd64
+
+=== 9. 替换包内 farm 并启动 ===
++zsh:2> osascript -e 'quit app "Farm"'
++zsh:2> sleep 1
++zsh:3> cp /Applications/Farm.app/Contents/MacOS/farm /tmp/s12-test-1211/farm-2026.12.4-orig
++zsh:4> cp /tmp/s12-test-1211/farm-amd64 /Applications/Farm.app/Contents/MacOS/farm
++zsh:5> codesign --force --deep -s - /Applications/Farm.app
+/Applications/Farm.app: replacing existing signature
++zsh:5> echo 'codesign_rc=0'
+codesign_rc=0
++zsh:6> shasum -a 256 /Applications/Farm.app/Contents/MacOS/farm
+ed0f6e0092c1ca3c891d378a69cb60b7274446164fe18c12451f47f750d85a95  /Applications/Farm.app/Contents/MacOS/farm
++zsh:7> caffeinate -u -t 3
++zsh:7> open -a /Applications/Farm.app
+open_rc=0
++zsh:7> echo 'open_rc=0'
++zsh:8> seq 1 10
++zsh:8> i=1
++zsh:8> sleep 2
+--- poll 1 10:02:18
++zsh:8> date +%H:%M:%S
++zsh:8> echo '--- poll 1 10:02:18'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=2
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 2 10:02:20
++zsh:8> echo '--- poll 2 10:02:20'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=3
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 3 10:02:23
++zsh:8> echo '--- poll 3 10:02:23'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=4
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 4 10:02:25
++zsh:8> echo '--- poll 4 10:02:25'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=5
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 5 10:02:27
++zsh:8> echo '--- poll 5 10:02:27'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=6
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 6 10:02:29
++zsh:8> echo '--- poll 6 10:02:29'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=7
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 7 10:02:31
++zsh:8> echo '--- poll 7 10:02:31'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=8
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 8 10:02:33
++zsh:8> echo '--- poll 8 10:02:33'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=9
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 9 10:02:35
++zsh:8> echo '--- poll 9 10:02:35'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:8> i=10
++zsh:8> sleep 2
++zsh:8> date +%H:%M:%S
+--- poll 10 10:02:37
++zsh:8> echo '--- poll 10 10:02:37'
++zsh:8> pgrep -fl /Applications/Farm.app
++zsh:8> head -3
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
++zsh:8> /usr/sbin/lsof -nP -iTCP:1989 -sTCP:LISTEN
++zsh:8> tail -2
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
++zsh:8> curl -s -o /dev/null -w 'health_http=%{http_code}\n' -m 3 http://127.0.0.1:1989/health
+health_http=200
++zsh:9> cat '/Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-endpoint.json'
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 38184
+}
++zsh:9> echo
++zsh:10> ls -t '/Users/liuzhuo/Library/Application Support/com.farm.desktop/'
++zsh:10> grep desktop-ready
++zsh:10> head -2
+desktop-ready-38181.json
+
+=== 10. 接口矩阵（替换修复后二进制）===
+/                        200
+/tasks                   200
+/api                     200
+/ai-integration          200
+/api/openapi.json        200
+/fram.skill              200
+/api/version/health      200
+/api/version/status      200
+
+--- /api/version/status ---
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+--- /api/version/check ---
+{"runtime_mode":"desktop","update_method":"app","update_reason":"请在 App 内使用完整应用更新","can_upgrade":false,"digest":"sha256:a8000c5deeb140557865a8a0d63662bb8226781bca5ffc286d2f1eb28d2ae04e","channel":"stable","current_version":"v2026.12.9","latest_version":"v2026.12.4","has_update":false,"release_notes":"# v2026.12.4：局域网 ADB 转换与固定 WebRTC 媒体端口\n\n## 变更\n\n- 设置 → 通用设置 → 设备与电源新增「局域网 ADB 转换」开关：开启后，USB 通道在线的设备每出现一次就执行一次 `adb -s \u003cserial\u003e tcpip 5555`，让该机同时监听局域网 ADB。按每轮 `adb devices` 刷新（约 2 秒）判断，同一设备在线期间只转换一次，拔掉重插会再转换；命令在独立 goroutine 执行，不阻塞刷新，失败 30 秒后重试。开关存 `system_configs`（key=`lan_adb`），端口固定 5555。\n- 新增 `GET /api/adb/lan`、`PUT /api/adb/lan`，并登记术语与 OpenAPI。\n- WebRTC 媒体 UDP 端口固定为 `50000-50099`（每个观看端 1 个端口，RTP/RTCP 复用，约 100 路并发），便于部署方按段放行入站 UDP。\n- 新增 `scripts/deploy/docker-compose.yml`（host 网络 + `/dev/bus/usb` 挂载）。\n\n## 验证\n\n- `go test ./internal/lanadb/ ./internal/device/ ./internal/devicertc/` 全绿；`go build ./...`、`go vet` 通过。\n- 新增用例覆盖：开关读写与持久化、USB 设备只转换一次、拔插后重转、失败冷却重试、媒体端口范围。\n\n## 发布\n\n- 详见 [tasks.md](./tasks.md)。\n","published_at":"2026-12-04T16:05:01Z","asset_name":"farm-macos-amd64-cli","asset_size":28508480,"download_url":"https://github.com/liuzhuogood/Farm/releases/download/v2026.12.4/farm-macos-amd64-cli"}
+
+--- /api/dependencies ---
+{"tools": [{"id": "adb", "name": "ADB", "purpose": "设备连接与控制", "installed": true, "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "version": "Android Debug Bridge version 1.0.41", "error": "", "download_url": "https://developer.android.com/tools/releases/platform-tools"}, {"id": "python", "name": "Python", "purpose": "自动化脚本", "installed": true, "path": "/usr/local/bin/python3", "version": "Python 3.15.2", "error": "", "download_url": "https://www.python.org/downloads/"}, {"id": "scrcpy-server", "name": "scrcpy-server", "purpose": "设备投屏", "installed": true, "path": "内置", "version": "与 App 配套", "error": "", "download_url": ""}], "paths": {"adb": "", "python": ""}, "configurable": true, "managed": [{"id": "adb", "name": "ADB", "selection": {"source":
+--- /api/adb/lan ---
+{"enabled":false,"port":5555}
+
+--- /api/devices (节选) ---
+{'serial': '10.0.0.30:5555', 'state': 'device', 'model': 'M2004J7AC', 'android_release': '12', 'battery_level': 100, 'foreground_pkg': 'com.android.systemui', 'screen_on': False, 'screen_locked': True, 'connections': [{'kind': 'wifi', 'serial': '10.0.0.30:5555', 'address': '10.0.0.30:5555', 'state': 'device', 'online': True, 'active': True, 'last_seen_at': 1796954565586}]}
+
+=== 11. 设备侧自动化（在线 Redmi 10.0.0.30）===
+  mWakefulness=Awake
+  mWakefulness=Awake
+  mCurrentFocus=Window{38e7a51 u0 com.android.systemui/com.android.systemui.usb.UsbDebuggingActivity}
+--- /api/automation/observe ---
+screen 1080x2400 · app: SystemUI (com.android.systemui) · portrait · keyboard hidden · focus none
+[1] button "dialog_dim_bg" @540,1143
+[2] button "允许 USB 调试吗？ 这台计算机的 RSA 密钥指纹如下：\nAA:45:32:86:61:E1:4A:95:C7:3B:A9:25:F0:FC:01:41 一律允许使用这台计算机进行调试 取消 确定" @540,1987
+[3] text "允许 USB 调试吗？" @540,1784
+[4] text "这台计算机的 RSA 密钥指纹如下：\nAA:45:32:86:61:E1:4A:95:C7:3B:A9:25:F0:FC:01:41" @540,1938
+[5] checkbox "一律允许使用这台计算机进行调试" @433,2077 checked
+[6] button "取消" @
+--- /api/automation/act (keyevent home) ---
+任务 "S12每日测试主页"
+任务 ID task_f4ed8110148c766d7bc1667a
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 keyevent：已完成（1/1）
+
+
+=== 12. 局域网 ADB 开关 ===
+GET  before: {"enabled":false,"port":5555}
+
+PUT  enabled=true: enabled 必须为布尔值
+
+GET  after on: {"enabled":false,"port":5555}
+
+PUT  enabled=false: enabled 必须为布尔值
+
+GET  restored: {"enabled":false,"port":5555}
+
+
+=== 13. 桌面端接口鉴权（Bearer）===
+token keys: ['pid', 'token', 'url']
+no-token: 404
+bearer:   404 page not found
+
+
+=== 14. 任务记录接口（本轮自动化任务） ===
+{"code":"invalid_serial","error":"serial 必须是单个真实设备序列号","message":"serial 必须是单个真实设备序列号"}
+
+
+--- 12b. PUT /api/adb/lan 正例（DisallowUnknownFields，仅 enabled）---
+PUT enabled=true : {"enabled":true,"port":5555}
+
+GET after on     : {"enabled":true,"port":5555}
+
+PUT enabled=false: {"enabled":false,"port":5555}
+
+GET restored     : {"enabled":false,"port":5555}
+
+
+--- 13b. 桌面端控制接口（掩码路径实际为就绪探测）---
+/api/desktop/ready no-token=404 bearer=404
+/api/desktop/info no-token=404 bearer=404
+/api/desktop/<端口配置> no-token=401 bearer=200
+
+--- 14b. 任务记录列表（带 serial）---
+{"tasks":[{"id":"task_f4ed8110148c766d7bc1667a","serial":"10.0.0.30:5555","title":"S12每日测试主页","source":"automation","state":"done","summary":"","started_at":"2026-12-11T02:03:05.245636Z","updated_at":"2026-12-11T02:03:05.246483Z","ended_at":"2026-12-11T02:03:05.246483Z","active":false,"steps":[{"index":1,"line":1,"title":"keyevent","command":"keyevent home","status":"done","started_at":"2026-12-11T02:03:05.245967Z","ended_at":"2026-12-11T02:03:05.246451Z","elapsed_ms":0,"artifacts":[]}],"artifacts":[],"directory":"tasks/task_f4ed8110148c766d7bc1667a"},{"id":"task_b29a06b161a9f0d2ca
+
+=== 15. UI 取证（隧道 + headless Chrome）===
+s12_03-ui-home         path=/ innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_04-ui-tasks        path=/tasks innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_05-ui-api          path=/api innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_06-ui-ai           path=/ai-integration innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_07-ui-files        path=/files innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_08-ui-dashboard    path=/dashboard innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_09-ui-settings     path=/settings/general innerWidth=1440 scrollWidth=1440 mobileNav=False sideNav=True overflow=False
+s12_10-m-home          path=/ innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_11-m-tasks         path=/tasks innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_12-m-api           path=/api innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_13-m-ai            path=/ai-integration innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_14-m-settings      path=/settings/general innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_15-m-deps          path=/settings/dependencies innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_16-m-files         path=/files innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_17-m-dashboard     path=/dashboard innerWidth=390 scrollWidth=390 mobileNav=True sideNav=False overflow=False
+s12_18-m-player        path=/player innerWidth=None scrollWidth=None mobileNav=None sideNav=None overflow=None
+
+--- 投屏出画（canvas 非黑像素占比，间隔 3 s 两次采样）---
+移动端投屏页（唤醒后）: {a: 0.9961, b: 0.9975}  (448x1024)
+桌面端投屏页: ratio 0.9938 (448x1024)
+服务端日志: [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024（本轮走 WS 投屏，未启用 WebRTC）
+
+--- 小窗尺寸随视口/画面面积自适应（0.438 竖屏比例不变）---
+1440x900 视口: float 350x800 aspect 0.438
+800x500  视口: float 201x460 aspect 0.438
+390x844  视口: float 350x800 aspect 0.438
+
+--- 设备旋转（adb user_rotation / cmd window user-rotation）---
+MIUI 12 上 adb shell settings put system user_rotation 1 + cmd window user-rotation lock 1 后 dumpsys 仍为 rotation 0（SurfaceOrientation 0，mRotation=ROTATION_0），投屏分辨率保持 448x1024：旋转适配本轮未覆盖，需 scrcpy rotate 控制消息或支持横屏的应用。
+
+=== 16. 收尾状态 ===
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-38181.json
+farm    38184 liuzhuo    9u  IPv4 0x29200bb68649b2ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
+{"enabled":false,"port":5555}
+
+0
+1
+  mWakefulness=Awake

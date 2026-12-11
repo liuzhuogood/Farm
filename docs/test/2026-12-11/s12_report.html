@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-11</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.badge.fail{background:#fdecea;color:var(--fail)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}.warnbox{border-left:4px solid #f0a000;padding:10px 14px;background:#fff8e7;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-11 · main <code>b14d412</code> · S12 MacBookPro11,3（macOS 11.7.6 · x86_64）· 正式包替换安装 + 当日构建回归</p>
+  <p><span class="badge fail">正式包启动失败（#4 第 13 次）</span><span class="badge warn">当日构建替换后通过</span><span class="badge warn">手机端适配实测通过</span><span class="badge warn">WS 投屏实测通过</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>DMG SHA-256 与 Release digest 一致</small></div>
+    <div class="metric"><small>正式包启动</small><strong>dyld 缺符号</strong><small><code>farm</code> minos 12.0，包声明 10.13</small></div>
+    <div class="metric"><small>当日构建</small><strong>minos 11.0 · App 就绪</strong><small>1989 监听，health 200</small></div>
+    <div class="metric"><small>接口矩阵</small><strong>8 路由全 200</strong><small>版本/依赖/设备/自动化/ADB 开关</small></div>
+    <div class="metric"><small>投屏</small><strong>WS h264 448×1024</strong><small>非黑像素 0.996 / 0.9975</small></div>
+    <div class="metric"><small>手机端 390×844</small><strong>8 页无横向溢出</strong><small>底部标签栏 + 全屏浮层</small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验（开发机与设备两侧同为 <code>a9803d3b…28dc3d4</code>，22,707,648 字节）、固定挂载点挂载（rc=0）、替换安装 <code>/Applications/Farm.app</code>（<code>rm</code>/<code>cp</code>/<code>xattr</code>/<code>detach</code> 全 0）、包内版本与最低系统核对。</td></tr>
+    <tr><th>不通过</th><td><span class="fail">正式包 <code>v2026.12.4</code> 启动即崩溃</span>：<code>open -a</code> rc=0 但 12 s 内无 Farm 进程、1989 未监听、<code>/health</code> 000；崩溃报告 <code>farm_2026-12-11-100136</code> 报 <code>DYLD [0x4] Symbol missing: _SecTrustCopyCertificateChain</code>（<code>built for Mac OS X 12.0</code>），<code>farm-gui</code> 随之 SIGABRT；CLI <code>farm --no-gui --help</code> 同样 <code>rc=134</code>。已按「同一问题不新建」在 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 追评（第 13 次）。</td></tr>
+    <tr><th>当日构建回归</th><td>前端 <code>pnpm --dir frontend build</code>（含 v2026.12.9 手机端适配）→ <code>GOOS=darwin GOARCH=amd64 node scripts/go-build.mjs</code> → <code>minos 11.0</code>、<code>SecTrustCopyCertificateChain</code> 0 处、sha256 <code>b67ed4f2…70fb0f36</code>；<code>macos-min-system.mjs</code> PASS；替换包内 <code>farm</code> + 重签名后 App 启动成功（<code>farm-gui</code> 38181 / <code>farm</code> 38184，1989 LISTEN）。</td></tr>
+    <tr><th>接口</th><td><code>/</code>、<code>/tasks</code>、<code>/api</code>、<code>/ai-integration</code>、<code>/api/openapi.json</code>、<code>/fram.skill</code>、<code>/api/version/health</code>、<code>/api/version/status</code> 全 <code>200</code>；<code>/api/version/check</code> → <code>runtime_mode=desktop</code>、<code>current=v2026.12.9</code>、<code>latest=v2026.12.4</code>、<code>has_update=false</code>；<code>/api/dependencies</code>（ADB 1.0.41 / Python 3.15.2 / scrcpy-server）；<code>/api/devices</code> 显示 Redmi 在线；<code>GET/PUT /api/adb/lan</code> 开→关→恢复；<code>/api/automation/tasks?serial=…</code> 正常；桌面端控制接口无令牌 401、带令牌 200。</td></tr>
+    <tr><th>功能面</th><td><code>POST /api/automation/act</code> 执行 <code>keyevent home</code> 完成 1/1；<code>GET /api/automation/observe</code> 从 USB 授权弹窗切到 <code>com.miui.home</code> 桌面（57 节点 / 1080×2400）；投屏走 WS（<code>codec=h264 448x1024</code>），移动端与桌面端 canvas 非黑像素 0.996 / 0.9975；手机端点设备卡片全屏浮出投屏，任务详情为全屏覆盖层，小窗按视口面积自适应（比例 0.438 不变）。</td></tr>
+    <tr><th>未覆盖</th><td>WebRTC 出画与固定媒体端口（本轮播放走 WS）、设备真实横屏切换（MIUI 拒绝 <code>user_rotation</code>）、正式包内 Tauri 壳的真实窗口像素（S12 <code>screencapture</code> 陈旧帧）、应用内更新执行、macOS 10.13–10.15、Windows/Linux 侧。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <table>
+    <tr><th>变更核对</th><td><code>HEAD</code>=<code>origin/main</code>=<code>b14d412</code>，<code>VERSION</code>=<code>v2026.12.9</code>；12-10 00:00 起 4 个提交全为测试文档；与 12-08 基线（<code>7247ed3</code>）相比的运行时改动为 <code>a9f6a5c</code>（手机端适配）与 <code>6ac6a7d</code>（小窗按面积适配旋转）；<code>releases/latest</code> 仍为 <code>v2026.12.4</code>，未发新包；工作区干净。</td></tr>
+    <tr><th>包内最低系统</th><td>DMG 内 <code>Farm.app</code> Bundle <code>2026.12.4</code>、<code>LSMinimumSystemVersion=10.13</code>；<code>farm</code> <code>LC_BUILD_VERSION minos 12.0 (sdk 12.0)</code>、<code>SecTrustCopyCertificateChain</code> 引用 1 处；<code>farm</code> sha256 <code>c542f515…96d70c</code>、<code>farm-gui</code> <code>d70383a2…fd0317</code>。</td></tr>
+    <tr><th>崩溃摘要</th><td><code>Termination Reason: DYLD, [0x4] Symbol missing</code>；<code>Symbol not found: _SecTrustCopyCertificateChain</code>；<code>Referenced from: …/MacOS/farm (which was built for Mac OS X 12.0)</code>；<code>desktop.log</code> 同步打印该 dyld 错误；<code>farm-gui</code> <code>EXC_CRASH (SIGABRT)</code>。</td></tr>
+    <tr><th>当日构建</th><td>前端内嵌 <code>web/dist</code> 已含手机端适配；<code>farm-amd64</code> 40,544,960 字节、<code>minos 11.0</code>、无 macOS 12 符号、两侧摘要一致；替换后 <code>farm-gui 38181</code> + <code>farm 38184</code> 常驻，<code>desktop-endpoint.json</code> 指向 1989。</td></tr>
+    <tr><th>设备与依赖</th><td>Redmi <code>10.0.0.30:5555</code> 本轮在线（Android 12 / arm64-v8a / 电量 100%）；内置 ADB 1.0.41、Python 3.15.2、scrcpy-server 已装；<code>/api/adb/lan</code> 开关往返后恢复 <code>{"enabled":false,"port":5555}</code>。</td></tr>
+    <tr><th>UI 取证</th><td>S12 服务经 <code>ssh -L 21989:127.0.0.1:1989</code> 隧道，开发机 headless Chrome（CDP）渲染：桌面 1440×900 七页、手机 390×844 八页；断言 <code>scrollWidth === innerWidth</code>、手机端出现 <code>nav[aria-label="手机端主导航"]</code>、桌面端保留侧栏。</td></tr>
+    <tr><th>收尾</th><td>包内 <code>farm</code> 保持 12-11 构建（原件 <code>/tmp/s12-test-1211/farm-2026.12.4-orig</code>），桌面端运行中；设备 <code>accelerometer_rotation=1</code>、<code>user_rotation=0</code> 已还原。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>界面与画面证据</h2>
+  <div class="gallery">
+    <figure class="shot"><a href="s12_01-official-crash.png"><img src="s12_01-official-crash.png" alt="正式包启动失败的系统崩溃报告"></a><figcaption>替换安装 <code>v2026.12.4</code> 后 <code>open -a</code>：系统「Farm 意外退出」报告，内容为 <code>farm-gui</code> panic 栈，后台是替换前已启动的旧实例。</figcaption></figure>
+    <figure class="shot"><a href="s12_02-ui-home.png"><img src="s12_02-ui-home.png" alt="桌面端设备列表"></a><figcaption>桌面端设备列表（1440×900）：Redmi <code>10.0.0.30:5555</code> 在线，卡片显示电量/温度与实时画面。</figcaption></figure>
+    <figure class="shot"><a href="s12_03-ui-tasks.png"><img src="s12_03-ui-tasks.png" alt="桌面端任务记录"></a><figcaption>任务记录：本轮 <code>S12每日测试主页</code>（<code>keyevent home</code>，1 步已完成）。</figcaption></figure>
+    <figure class="shot"><a href="s12_04-ui-api.png"><img src="s12_04-ui-api.png" alt="API 页"></a><figcaption>API 页：服务地址、<code>fram.skill</code> 与接口文档入口正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_05-ui-ai.png"><img src="s12_05-ui-ai.png" alt="AI 集成页"></a><figcaption>AI 集成页渲染正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_06-ui-files.png"><img src="s12_06-ui-files.png" alt="文件管理"></a><figcaption>文件管理页桌面布局正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_07-ui-dashboard.png"><img src="s12_07-ui-dashboard.png" alt="大屏监控"></a><figcaption>大屏监控页桌面布局正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_08-ui-settings.png"><img src="s12_08-ui-settings.png" alt="通用设置"></a><figcaption>通用设置：外观 / 更新 / 设备与电源 / 投屏设置分组正常。</figcaption></figure>
+    <figure class="shot"><a href="s12_09-m-home.png"><img src="s12_09-m-home.png" alt="手机端设备列表"></a><figcaption>手机端 390×844：底部标签栏出现、左侧栏隐藏，设备卡片与操作胶囊条重排无溢出。</figcaption></figure>
+    <figure class="shot"><a href="s12_10-m-tasks.png"><img src="s12_10-m-tasks.png" alt="手机端任务记录"></a><figcaption>手机端任务记录页。</figcaption></figure>
+    <figure class="shot"><a href="s12_11-m-api.png"><img src="s12_11-m-api.png" alt="手机端 API 页"></a><figcaption>手机端 API 页。</figcaption></figure>
+    <figure class="shot"><a href="s12_12-m-ai.png"><img src="s12_12-m-ai.png" alt="手机端 AI 集成"></a><figcaption>手机端 AI 集成页。</figcaption></figure>
+    <figure class="shot"><a href="s12_13-m-settings.png"><img src="s12_13-m-settings.png" alt="手机端通用设置"></a><figcaption>手机端设置页：二级标签横向排布（通用/服务/依赖/反馈/关于）。</figcaption></figure>
+    <figure class="shot"><a href="s12_14-m-deps.png"><img src="s12_14-m-deps.png" alt="手机端依赖设置"></a><figcaption>手机端依赖设置页。</figcaption></figure>
+    <figure class="shot"><a href="s12_15-m-files.png"><img src="s12_15-m-files.png" alt="手机端文件管理"></a><figcaption>手机端文件管理页（窄屏列收敛）。</figcaption></figure>
+    <figure class="shot"><a href="s12_16-m-dashboard.png"><img src="s12_16-m-dashboard.png" alt="手机端大屏监控"></a><figcaption>手机端大屏监控页（两列等分）。</figcaption></figure>
+    <figure class="shot"><a href="s12_17-m-player.png"><img src="s12_17-m-player.png" alt="手机端投屏出画"></a><figcaption>手机端投屏页：WS 出画（448×1024，非黑像素 0.996），底部标签栏保留。</figcaption></figure>
+    <figure class="shot"><a href="s12_18-ui-float.png"><img src="s12_18-ui-float.png" alt="桌面端小窗实时镜像"></a><figcaption>桌面端点击设备卡片打开小窗：画面实时镜像 Redmi 桌面，人物/图标细节清晰。</figcaption></figure>
+    <figure class="shot"><a href="s12_19-m-tap-card.png"><img src="s12_19-m-tap-card.png" alt="手机端点卡片浮出投屏"></a><figcaption>手机端点设备卡片：投屏画面全屏浮出，路径保持 <code>/</code>。</figcaption></figure>
+    <figure class="shot"><a href="s12_20-m-task-detail.png"><img src="s12_20-m-task-detail.png" alt="手机端任务详情覆盖层"></a><figcaption>手机端任务详情以全屏覆盖层展示（步骤 / 产物 / 状态齐全）。</figcaption></figure>
+    <figure class="shot"><a href="s12_21-player-desktop.png"><img src="s12_21-player-desktop.png" alt="桌面端投屏页"></a><figcaption>桌面端投屏页（1440×900）正常出画。</figcaption></figure>
+    <figure class="shot"><a href="s12_22-float-800x500.png"><img src="s12_22-float-800x500.png" alt="小窗在 800×500 视口"></a><figcaption>视口收窄到 800×500：小窗 201×460，比例仍为 0.438（按面积自适应）。</figcaption></figure>
+    <figure class="shot"><a href="s12_23-float-390x844.png"><img src="s12_23-float-390x844.png" alt="小窗在 390×844 视口"></a><figcaption>视口 390×844：小窗 350×800，比例不变、无拉伸。</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>处置与说明</h2>
+  <ul>
+    <li><strong>正式包仍不可用</strong>：<code>v2026.12.4</code> 包内 <code>farm</code> 为 Go 1.25 旧构建（minos 12.0 + macOS 12 专属符号），在 macOS 11.7.6 上 dyld 直接终止；这是 #4 的第 13 次复现。</li>
+    <li><strong>修复未发布</strong>：当日 <code>main</code> 构建入口产出 <code>minos 11.0</code> 并实测可用，但 <code>docs/versions/v2026.12.5-fix</code> 的「正式 DMG 发布后在 S12 复测替换安装」仍未完成，需先发版再跑一轮替换安装。</li>
+    <li><strong>本轮验证到的当日功能</strong>：v2026.12.9 手机端适配（8 页无溢出、底部标签栏、设置横向标签、任务详情全屏浮层、手机端点卡片浮出投屏）、小窗按面积自适应、WS 投屏、自动化 observe/act、ADB 局域网开关、桌面端 Bearer 鉴权。</li>
+    <li><strong>取证限制</strong>：S12 的 <code>screencapture</code> 连续返回陈旧帧，原生窗口证据不可靠，UI 证据统一用端口隧道 + headless Chrome；设备真实横屏被 MIUI 拒绝（<code>rotation 0</code>），旋转适配只覆盖「按面积自适应」。</li>
+    <li><strong>结论</strong>：安装与摘要核验通过、当日构建与功能面通过，正式包验收不通过；证据保存在 <code>docs/test/2026-12-11/</code>。</li>
+  </ul>
+</section>
+</main></body></html>
