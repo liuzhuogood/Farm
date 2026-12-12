@@ -1,0 +1,418 @@
+=== S12 测试 2026-12-12 ===
+
+=== 1. 环境：开发机 ===
+2026年12月12日 星期六 10时13分38秒 CST
+HEAD b66968e
+2026-12-12 09:14:46 +0800 test(macmini): v2026.12.4 同包回归通过，镜像点击/WebRTC/自动化无回退，补 5 条避坑
+VERSION v2026.12.9
+-- 工作区
+?? docs/test/2026-12-12/s12-logs.txt
+-- 12-11 00:00 起非文档改动
+-- 12-11 00:00 起全部提交
+b66968e 2026-12-12 test(macmini): v2026.12.4 同包回归通过，镜像点击/WebRTC/自动化无回退，补 5 条避坑
+122f591 2026-12-11 test(s12): v2026.12.4 第13次复现#4，当日构建替换后接口/投屏/手机端适配通过
+b14d412 2026-12-11 test(macmini): v2026.12.4 同包回归通过，WS/WebRTC/自动化无回退
+4d2931b 2026-12-11 test(windows11): v2026.12.4 同包复测通过，投屏/WebRTC/自动化无回退并补 3 条避坑
+
+=== 2. 环境：S12 ===
+2026年12月12日 星期六 10时13分39秒 CST
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+Darwin s12.lan 20.6.0 Darwin Kernel Version 20.6.0: Thu Mar  9 20:39:26 PST 2023; root:xnu-7195.141.49.700.6~1/RELEASE_X86_64 x86_64
+MacBookPro11,3
+17179869184
+502
+2026.12.4
+10.13
+-rwxr-xr-x  1 liuzhuo  admin  40879984 12 11 10:02 /Applications/Farm.app/Contents/MacOS/farm
+-rwxr-xr-x  1 liuzhuo  admin  18353744 12 11 10:02 /Applications/Farm.app/Contents/MacOS/farm-gui
+ed0f6e0092c1ca3c891d378a69cb60b7274446164fe18c12451f47f750d85a95  /Applications/Farm.app/Contents/MacOS/farm
+34235 zsh -c date;
+38184 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen
+38181 /Applications/Farm.app/Contents/MacOS/farm-gui  
+
+=== 3. 发布包（releases/latest）===
+v2026.12.4 2026-12-04T16:05:01Z
+farm-v2026.12.4-macos-amd64-gui.dmg 22707648 sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4 https://github.com/liuzhuogood/Farm/releases/download/v2026.12.4/farm-v2026.12.4-macos-amd64-gui.dmg
+
+=== 4. 下载与摘要（开发机）===
+dev sha256: a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+dev bytes: 22707648
+-- S12 侧复核
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+22707648 bytes
+
+=== 5. 挂载与包内信息 ===
+正在检查“Protective Master Boot Record (MBR : 0)”的校验和…
+Protective Master Boot Record (MBR :：已验证CRC32 $275CA650
+正在检查“GPT Header (Primary GPT Header : 1)”的校验和…
+ GPT Header (Primary GPT Header : 1)：已验证CRC32 $A654454C
+正在检查“GPT Partition Data (Primary GPT Table : 2)”的校验和…
+GPT Partition Data (Primary GPT Tabl：已验证CRC32 $148A77C5
+正在检查“ (Apple_Free : 3)”的校验和…
+                    (Apple_Free : 3)：已验证CRC32 $00000000
+正在检查“disk image (Apple_HFS : 4)”的校验和…
+          disk image (Apple_HFS : 4)：已验证CRC32 $A426E01E
+正在检查“ (Apple_Free : 5)”的校验和…
+                    (Apple_Free : 5)：已验证CRC32 $00000000
+正在检查“GPT Partition Data (Backup GPT Table : 6)”的校验和…
+GPT Partition Data (Backup GPT Table：已验证CRC32 $148A77C5
+正在检查“GPT Header (Backup GPT Header : 7)”的校验和…
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $01BE898E
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-1212/mnt
+attach rc=0
+total 2448
+drwxr-xr-x@ 6 liuzhuo  staff      272 12  5 00:03 .
+drwxr-xr-x  3 liuzhuo  wheel       96 12 12 10:13 ..
+-rw-r--r--@ 1 liuzhuo  staff  1244590 12  5 00:03 .VolumeIcon.icns
+lrwxr-xr-x  1 liuzhuo  staff       13 12  5 00:03 Applications -> /Applications
+drwxr-xr-x  3 liuzhuo  staff      102 12  5 00:03 Farm.app
+-rw-r--r--  1 liuzhuo  staff     1131 12  5 00:03 解决打开报错指引.txt
+-- bundle 版本
+2026.12.4
+2026.12.4
+10.13
+-- Mach-O
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+-- macOS12 符号引用数
+1
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /tmp/s12-1212/mnt/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /tmp/s12-1212/mnt/Farm.app/Contents/MacOS/farm-gui
+-- macos-min-system.mjs 对正式包内的 farm
+node:internal/modules/esm/module_job:702
+    return this.module.evaluateSync();
+                       ^
+
+AssertionError [ERR_ASSERTION]: /tmp/s12-1212/farm-v2026.12.4-release minos=12.0 高于声明的 11.0
+    at verifyBinary (file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:37:3)
+    at Array.map (<anonymous>)
+    at file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:69:57
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+script rc=1
+
+=== 6. 替换安装 v2026.12.4 正式包 ===
+1
+rm rc=0
+cp rc=0
+"disk2" ejected.
+detach rc=0
+/Applications/Farm.app
+2026.12.4
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
+open rc=0
+
+=== 7. 启动轮询（正式包）===
+poll 1: procs= listen=0 health=000 endpoint=0
+poll 2: procs= listen=0 health=000 endpoint=0
+poll 3: procs= listen=0 health=000 endpoint=0
+poll 4: procs= listen=0 health=000 endpoint=0
+poll 5: procs= listen=0 health=000 endpoint=0
+poll 6: procs= listen=0 health=000 endpoint=0
+-- CLI 对照
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+cli rc=0
+-- 崩溃报告（今日）
+farm-gui_2026-12-12-101412_1234deMacBook-Pro.crash
+farm_2026-12-12-101412_1234deMacBook-Pro.crash
+NetworkingTopic_2026-12-12-070303_1234deMacBook-Pro.diag
+NetworkingTopic_2026-12-11-160248_1234deMacBook-Pro.diag
+Retired
+farm_2026-12-11-100149_1234deMacBook-Pro.crash
+
+=== 8. 崩溃报告摘要 ===
+--- farm_2026-12-12-101412_1234deMacBook-Pro.crash
+Process:               farm [34388]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Version:               ???
+OS Version:            macOS 11.7.6 (20G1231)
+Crashed Thread:        0
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+--- farm-gui_2026-12-12-101412_1234deMacBook-Pro.crash
+Process:               farm-gui [34386]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm-gui
+Version:               2026.12.4 (2026.12.4)
+OS Version:            macOS 11.7.6 (20G1231)
+Crashed Thread:        0  main  Dispatch queue: com.apple.main-thread
+Exception Type:        EXC_CRASH (SIGABRT)
+    0x7fff31a8f000 -     0x7fff31acafff  com.apple.DebugSymbols (195.1 - 195.1) <CE654754-3ECE-3E2C-9194-5AE0CF9C3BE9> /System/Library/PrivateFrameworks/DebugSymbols.framework/Versions/A/DebugSymbols
+    0x7fff31acb000 -     0x7fff31b80fff  com.apple.CoreSymbolication (12.5 - 64544.81.1) <47B26D54-12C1-32BF-BF40-062AAEB11699> /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication
+-- CLI 退出码
+rc=134
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+
+=== 9. 当日 main 构建（macOS 11 兼容服务）===
+2026年12月12日 星期六 10时14分46秒 CST
+-- 前端构建
+✓ built in 512ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+frontend build rc=0
+-- Go 构建（darwin/amd64，go-build.mjs）
+[构建] macOS 11 兼容标准库补丁: /Users/liuzhuo/code/Farm/.cache/go-macos11/go1.26.2/overlay.json
+[构建] farm-amd64 minOS 11.0（声明 11.0）
+go build rc=0
+-rwxr-xr-x@ 1 liuzhuo  staff  40544960 12月 12 10:14 farm-amd64
+a6f608eb7e0fac9db2651442bbb17d268fbfd5d5541ff40ed9ed229e9da7f610  farm-amd64
+-- 最低系统校验
+farm-amd64 minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+verify rc=0
+
+=== 10. 部署当日构建 ===
+scp rc=0
+-- S12 侧摘要
+a6f608eb7e0fac9db2651442bbb17d268fbfd5d5541ff40ed9ed229e9da7f610  /tmp/s12-test-1212/farm-amd64
+40544960 bytes
+-- 备份原件
+backup rc=0
+cp rc=0
+/Applications/Farm.app: replacing existing signature
+codesign rc=0
+fd62aab6aa38072a61162ac4f556551afc216c6dda752e39e8b2a786bb3cf1cd  /Applications/Farm.app/Contents/MacOS/farm
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 11.0
+
+=== 11. 启动当日构建（轮询）===
+open rc=0
+poll 1: procs=34575 34578  listen=1 health=200
+poll 2: procs=34575 34578  listen=1 health=200
+poll 3: procs=34575 34578  listen=1 health=200
+poll 4: procs=34575 34578  listen=1 health=200
+poll 5: procs=34575 34578  listen=1 health=200
+poll 6: procs=34575 34578  listen=1 health=200
+poll 7: procs=34575 34578  listen=1 health=200
+poll 8: procs=34575 34578  listen=1 health=200
+poll 9: procs=34575 34578  listen=1 health=200
+poll 10: procs=34575 34578  listen=1 health=200
+-- endpoint
+-rw-r--r--  1 liuzhuo  staff      68 12 12 10:15 desktop-endpoint.json
+-rw-------  1 liuzhuo  staff     118 12 12 10:15 desktop-ready-34575.json
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 34578
+}
+
+=== 12. 路由矩阵 ===
+/                        200 1760B
+/tasks                   200 1760B
+/api                     200 1760B
+/ai-integration          200 1760B
+/api/openapi.json        200 351454B
+/fram.skill              200 16129B
+/api/version/health      200 25B
+/api/version/status      200 101B
+
+=== 13. /api/version/check ===
+{"runtime_mode":"desktop","update_method":"app","update_reason":"请在 App 内使用完整应用更新","can_upgrade":false,"digest":"sha256:a8000c5deeb140557865a8a0d63662bb8226781bca5ffc286d2f1eb28d2ae04e","channel":"stable","current_version":"v2026.12.9","latest_version":"v2026.12.4","has_update":false,"release_notes":"# v2026.12.4：局域网 ADB 转换与固定 WebRTC 媒体端口\n\n## 变更\n\n- 设置 → 通用设置 → 设备与电源新增「局域网 ADB 转换」开关：开启后，USB 通道在线的设备每出现一次就执行一次 `adb -s \u003cserial\u003e tcpip 5555`，让该机同时监听局域网 ADB。按每轮 `adb devices` 刷新（约 2 秒）判断，同一设备在线期间只转换一次，拔掉重插会再转换；命令在独立 goroutine 执行，不阻塞刷新，失败 30 秒后重试。开关存 `system_configs`（key=`lan_adb`），端口固定 5555。\n- 新增 `GET /api/adb/lan`、`PUT /api/adb/lan`，并登记术语与 OpenAPI。\n- WebRTC 媒体 UDP 端口固定为 `50000-50099`（每个观看端 1 个端口，RTP/RTCP 复用，约 100 路并发），便于部署方按段放行入站 UDP。\n- 新增 `scripts/deploy/docker-compose.yml`（host 网络 + `/dev/bus/usb` 挂载）。\n\n## 验证\n\n- `go test ./internal/lanadb/ ./internal/device/ ./internal/devicertc/` 全绿；`go build ./...`、`go vet` 通过。\n- 新增用例覆盖：开关读写与持久化、USB 设备只转换一次、拔插后重转、失败冷却重试、媒体端口范围。\n\n## 发布\n\n- 详见 [tasks.md](./tasks.md)。\n","published_at":"2026-12-04T16:05:01Z","asset_name":"farm-macos-amd64-cli","asset_size":28508480,"download_url":"https://github.com/liuzhuogood/Farm/releases/download/v2026.12.4/farm-macos-amd64-cli"}
+
+=== 14. /api/dependencies ===
+{
+    "tools": [
+        {
+            "id": "adb",
+            "name": "ADB",
+            "purpose": "\u8bbe\u5907\u8fde\u63a5\u4e0e\u63a7\u5236",
+            "installed": true,
+            "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb",
+            "version": "Android Debug Bridge version 1.0.41",
+            "error": "",
+            "download_url": "https://developer.android.com/tools/releases/platform-tools"
+        },
+        {
+            "id": "python",
+            "name": "Python",
+            "purpose": "\u81ea\u52a8\u5316\u811a\u672c",
+            "installed": true,
+            "path": "/usr/local/bin/python3",
+            "version": "Python 3.15.2",
+            "error": "",
+            "download_url": "https://www.python.org/downloads/"
+        },
+        {
+            "id": "scrcpy-server",
+            "name": "scrcpy-server",
+            "purpose": "\u8bbe\u5907\u6295\u5c4f",
+            "installed": true,
+            "path": "\u5185\u7f6e",
+            "version": "\u4e0e App \u914d\u5957",
+            "error": "",
+            "download_url": ""
+        }
+    ],
+    "paths": {
+        "adb": "",
+        "python": ""
+    },
+    "configurable": true,
+    "managed": [
+        {
+
+=== 15. /api/devices ===
+[{"serial":"10.0.0.30:5555","state":"device","source":"manual","alias":"Redmi-S12验证","identifier":"Redmi-S12验证","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"1","auto_reconnect":true,"brand":"Redmi","manufacturer":"Xiaomi","android_release":"12","sdk_version":31,"cpu_abi":"arm64-v8a","build_display_id":"SP1A.210812.016","battery_level":100,"battery_temp":14.1,"battery_charging":true,"cpu_temp":20.751,"cpu_temp_supported":true,"foreground_pkg":"com.miui.home","foreground_app_name":"系统桌面","foreground_app_icon":"launcher","screen_on":false,"screen_locked":true,"telemetry_updated_at":1797041727530,"identity":"hw:9lmn897livkzprnf","identity_source":"ro.serialno","active_kind":"wifi","connections":[{"kind":"wifi","serial":"10.0.0.30:5555","address":"10.0.0.30:5555","state":"device","online":true,"active":true,"last_seen_at":1797041731383}]}]
+
+=== 16. Bearer 鉴权（/api/desktop/*）===
+token len=64
+no-token: 404
+with-token: 404
+-- 无鉴权接口对照
+/api/devices     200
+/api/adb/lan     200
+
+=== 17. /api/adb/lan ===
+GET: {"enabled":false,"port":5555}
+PUT true: {"enabled":true,"port":5555}
+GET: {"enabled":true,"port":5555}
+PUT false: {"enabled":false,"port":5555}
+GET: {"enabled":false,"port":5555}
+=== 16b. Bearer 鉴权（/api/desktop/health）===
+no-token: 401
+with-token: 200
+with-token body: {"status":"ready"}
+GET /api/version/desktop-endpoint (no token): 200
+
+=== 18. 设备与自动化 ===
+List of devices attached
+10.0.0.30:5555	device
+
+  mWakefulness=Awake
+  mHoldingDisplaySuspendBlocker=true
+-- observe
+screen 1080x2400 · app: Home (com.miui.home) · portrait · keyboard hidden · focus none
+[1] text "中国电信" @123,42 selected
+[2] text "100" @965,42
+[3] text "10:15" @193,231
+[4] text "周六上午\n12/12" @252,430
+[5] button "锁屏画报" @88,2255
+[6] button "预计可用23小时47分" @540,2245
+[7] button "相机" @992,2255
+-- act keyevent home
+任务 "S12每日测试主页"
+任务 ID task_1e0139304b5ca1609f7bdb27
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 keyevent：已完成（1/1）
+
+-- tasks
+count 4
+task_1e0139304b5ca1609f7bdb27 done S12每日测试主页 ['done']
+task_f4ed8110148c766d7bc1667a done S12每日测试主页 ['done']
+task_b29a06b161a9f0d2ca6b4539 done settings ['done']
+
+=== 19. 收尾状态 ===
+-- 进程
+34575 /Applications/Farm.app/Contents/MacOS/farm-gui
+34578 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-34575.json
+-- 1989
+COMMAND   PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+farm    34578 liuzhuo    9u  IPv4 0x29200bb684b91fe3      0t0  TCP 127.0.0.1:1989 (LISTEN)
+-- health
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/app-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const mode = localStorage.getItem('farm-theme') || 'auto';
+        document.documentElement.classList.toggle('dark', mode === 'dark' || mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (_) { document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches); }
+    </script>
+    <title>Farm - 设备列表</title>
+    <script type="module" crossorigin src="/assets/index-BWtUxbQH.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/runtime-core.esm-bundler-Car86Ubo.js">
+    <link rel="modulepreload" crossorigin href="/assets/createLucideIcon-D1F6c35K.js">
+    <link rel="modulepreload" crossorigin href="/assets/check-DFLnkDVS.js">
+    <link rel="modulepreload" crossorigin href="/assets/Collection-C5lcRC6l.js">
+    <link rel="modulepreload" crossorigin href="/assets/core-BDLQIKQw.js">
+    <link rel="modulepreload" crossorigin href="/assets/vue-router-E9Gm3BxP.js">
+    <link rel="modulepreload" crossorigin href="/assets/VisuallyHidden-BB01AjEv.js">
+    <link rel="modulepreload" crossorigin href="/assets/VisuallyHiddenInput-BbEICgva.js">
+    <link rel="modulepreload" crossorigin href="/assets/RovingFocusGroup-BhGugpwh.js">
+    <link rel="modulepreload" crossorigin href="/assets/Checkbox-BXL-aQ4e.js">
+    <link rel="modulepreload" crossorigin href="/assets/badge-3KHvTiwV.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DRoBTvjT.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
+
+-- 包
+2026.12.4
+ platform 1
+    minos 11.0
+-- 设备
+10.0.0.30:5555 device True False 15.5
+-- adb lan
+{"enabled":false,"port":5555}
+
+-- 日志尾部
+2026/12/12 10:20:41 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/12 10:20:41 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/12 10:20:42 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/12 10:20:42 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/12 10:20:42 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/12 10:20:42 [ws] 会话结束 serial=10.0.0.30:5555
+
+=== 20. UI 断言（CDP）===
+probe-mobile.json 390x844
+  home      overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  tasks     overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  api       overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  ai        overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  settings  overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  deps      overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  files     overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+  dashboard overflowX=False tabbar=True  asideVisible=False scrollWidth=390 innerWidth=390
+probe-desktop.json 1440x900
+  home      overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  tasks     overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  api       overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  ai        overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  settings  overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  deps      overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  files     overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+  dashboard overflowX=False tabbar=False asideVisible=True  scrollWidth=1440 innerWidth=1440
+
+=== 21. 小窗面积自适应（canvas 尺寸）===
+1440x900 -> 350x800 ratio 0.4375
+800x500   -> 201x459 ratio 0.4379
+390x844   -> 349x798 ratio 0.4373  (设备 448x1024 ratio 0.4375)
