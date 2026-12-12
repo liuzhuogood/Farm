@@ -1,0 +1,113 @@
+# Windows 11 测试日志（2026-12-13）
+# 生成时间: 2026-12-13 00:13:30 CST
+# 目标机: WIN11TEST / Windows 11 企业版评估版 LTSC build 26100.10251 / VMware 虚机 guest 192.168.244.130 / 经 s12 跳板
+# 桌面端: Farm 4960 + runtime 6964（2026-12-13 00:03:55 启动）
+# 测试包: farm-windows-gui-amd64.exe 44,775,936 B sha256 9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+
+== 路由矩阵 ==
+/ -> 200 (1755 B)
+/tasks -> 200 (1755 B)
+/api -> 200 (1755 B)
+/ai-integration -> 200 (1755 B)
+/api/openapi.json -> 200 (351454 B)
+/api-docs.html -> 200 (20122 B)
+/fram.skill -> 200 (16129 B)
+/api/automation/devices -> 200 (52 B)
+/api/webrtc/poc -> 404 (19 B)
+
+== 鉴权边界 ==
+GET /api/desktop/health 无令牌 -> 401
+GET /api/desktop/health 带令牌 -> 200
+GET /api/devices 无令牌 -> 200
+GET /api/adb/lan 无令牌 -> 200
+
+== 版本接口 ==
+health: {"version":"v2026.12.4"}
+
+status: {"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+desktop/health: {"status":"ready"}
+
+check: {'runtime_mode': 'desktop', 'update_method': 'app', 'channel': 'stable', 'current_version': 'v2026.12.4', 'latest_version': 'v2026.12.4', 'has_update': False, 'can_upgrade': False}
+
+== 依赖 ==
+adb | installed=True | C:\Users\test\AppData\Roaming\com.farm.desktop\dependencies\adb\adb.exe | Android Debug Bridge version 1.0.41
+python | installed=False |  | 
+scrcpy-server | installed=True | 内置 | 与 App 配套
+adb.effective {'source': 'builtin', 'path': ''} | python.effective {'source': 'system', 'path': ''}
+
+== 设备与局域网 ADB ==
+adb/lan: {"enabled":false,"port":5555}
+
+{'serial': '10.0.0.30:5555', 'state': 'device', 'auto_reconnect': True, 'identifier': 'Redmi', 'model': 'M2004J7AC', 'android_release': '12', 'battery_level': 100, 'cpu_temp': 26.117, 'foreground_pkg': 'com.miui.home', 'screen_on': False, 'screen_locked': True, 'active_kind': 'wifi'}
+automation/devices: 设备 "Redmi" · serial "10.0.0.30:5555" · 在线
+
+
+== 局域网 ADB 开关（Edge 页面真实鼠标点击） ==
+#lan-adb role=switch，坐标取自 getBoundingClientRect 中心
+before api {"enabled":false,"port":5555}
+点击 1：aria-checked=false -> true，api {"enabled":true,"port":5555}，无 [role=alert]
+点击 2：aria-checked=true -> false，api {"enabled":false,"port":5555}，无 [role=alert]
+截图：windows11_02-lanadb-before.png / 03-lanadb-on.png / 04-lanadb-off.png
+
+== 投屏 WS 出画（页面内 canvas 两帧整图差异） ==
+会话 A（ADB 重启前）：canvas 448x1024，rect 282x645，1.2 s 两帧差异 181,659 像素（total 181,890）
+会话 B（ADB 重启后）：canvas 976x2176，rect 289x645，1.2 s 两帧差异 1,421 像素（total 186,405；画面为秒表页，仅数字跳动）
+非黑像素占比（会话 B 截图）：100.0%
+
+== 镜像点击下传（CDP Input.dispatchMouseEvent，先 mouseMoved） ==
+canvas rect 282x645 @310,85；设备坐标 996,136 -> 屏幕 570.1,121.5
+mCurrentFocus 前：com.android.deskclock/com.android.deskclock.DeskClockTabActivity
+mCurrentFocus 后：PopupWindow:b197356（时钟「更多设置」菜单）
+
+== WebRTC（页面上下文 RTCPeerConnection，分段提交） ==
+POST /api/webrtc/offer {"serial":"10.0.0.30:5555"} -> 200
+  codec=h264 448x1024  id=10.0.0.30:5555-1797091591347593500
+  candidate: a=candidate ... 192.168.244.130 50023 typ host（落在 50000-50099）
+POST /api/webrtc/answer {"id":"…","sdp":"…"} -> 200 {"ok":true}
+采样（每 5 s）：
+  t=0s  ice=checking  conn=connecting
+  t=5s  ice=connected conn=connecting
+  t=25s ice=connected conn=connected pairBytes=1,413
+  t=30s inbound-rtp framesDecoded=51 bytesReceived=94,714 448x1024 packetsLost=0 video.readyState=4 currentTime=1.82
+服务端日志：[webrtc] 会话已打开 codec=h264 448x1024 / SPS profile=64000a -> SDP 声明 42e01f / 已开始推流 / 桥接结束 发送=435 丢弃=594
+
+== 自动化 ==
+observe（Home）：200，screen 1080x2400 · app: Home (com.miui.home)，12+ 行元素带 @X,Y
+observe（秒表暂停后）：502 {"code":"observe_failed","message":"fetch ui xml: invalid UI XML"}
+act "adb shell monkey -p com.android.deskclock 1" -> 任务 task_c3b64acd4923c66d8ca0587b 完成 1/1
+act "tap @514,255"（切到秒表）-> task_55cf84333d6c1469a236db19 完成 1/1
+act "tap @539,2212"（启动秒表）-> task_fff96116a0f827d2b4510dd3 完成 1/1
+act "keyevent back"（关闭菜单）-> task_4256d59c55c916f7f962573f 完成 1/1
+act "check 秒表" -> 失败 0/1 observation_failed: fetch ui xml: invalid UI XML（秒表页动画）
+act "check 时钟"（桌面）-> 失败 0/1 check_not_matched（页面无该文本，属预期）
+act "check 智能助理"（桌面）-> 命中 1/1 tree:uiautomator
+POST /api/automation/tasks?serial=…&title=… -> 201 task_033270b9f87d6230b7d08cf8 state=running
+POST /api/automation/tasks/task_033270b9f87d6230b7d08cf8/finish?serial=…（空正文）-> 400 {"code":"invalid_request","error":"EOF"}
+POST 同接口 + {"outcome":"done","summary":"…"} -> 200 state=done summary 已写入
+
+== ADB 重启（POST /api/adb/restart） ==
+-> {"ok":true}；10 次 x 9 s 轮询 /api/devices：全部 state=device、auto_reconnect=true（无 offline 采样）
+桌面端日志：00:07:59 scrcpy server 进程退出 exit status 255；00:08:02 免推启动失败（device not found）；00:08:08 startSession 就绪耗时=1.162s 976x2176
+
+== 小窗（设备卡片点击） ==
+卡片 rect 260,61 270x508 中心点击 -> 小窗 canvas 976x2176 在 rect 327x730
+源比例 0.4485 vs 容器比例 0.4479（未被压扁）
+
+== 设备还原 ==
+accelerometer_rotation=1 / user_rotation=0 / stay_on_while_plugged_in=0（与基线一致）
+keyevent home 回桌面；KEYCODE_SLEEP 后 mWakefulness=Asleep，/api/devices screen_on=false、screen_locked=true
+
+== 复测（第二轮：重新拉起 Edge 后补齐证据） ==
+小窗（设备卡片 260,61 270x508 中心点击）：
+  小窗 canvas 976x2176，容器 rect 327x730；源比例 0.4485 vs 容器 0.4479
+  1 s 两帧差异 238,361 像素（total 238,710；秒表计时画面）
+  首轮截图曾拍到「连接中…」占位（几何尺寸已稳定但未出帧），等真实出帧后重拍 windows11_14
+WebRTC（页面右下角保留可见探针 video，150px）：
+  offer codec=h264 976x2176 id=10.0.0.30:5555-1797092110690396300
+  candidate 192.168.244.130:50074 typ host（落在 50000-50099）
+  answer 200；t=0s checking，t=5s connected 且 unmute=true
+  inbound-rtp framesDecoded=49 bytesReceived=245,217 976x2176 packetsLost=0
+  探针 video readyState=4 currentTime=1.63
+  截图 windows11_07 同时显示 WS 画面（09:55.81）与 WebRTC 探针画面（09:55.78）
+原生截屏 windows11_16：Farm 桌面窗口 + 小窗（秒表 09:23.62）同在
