@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Mac mini 测试报告 · 2026-12-12</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm Mac mini 测试报告</h1>
+  <p class="muted">2026-12-12 · main <code>122f591</code> · 目标机 Mac mini（macOS 26.7.1 <code>25G309</code> · arm64 · Apple M4）· headless Chrome 158 + CDP 9222 · 设备 emulator-5554（Android 14 / sdk 34）· Redmi 10.0.0.30:5555（本轮已授权）</p>
+  <p><span class="badge">同包替换安装复测通过</span><span class="badge">WS / WebRTC / 自动化无回退</span><span class="badge warn">正式包 minos=12.0（#4 未修）</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>下载摘要 = Release digest <code>cb7780fa…2e6d</code></small></div>
+    <div class="metric"><small>安装与启动</small><strong>Bundle 2026.12.4</strong><small>两二进制一致、codesign 通过、2 s 起服务</small></div>
+    <div class="metric"><small>局域网 ADB 开关</small><strong>false→true→false</strong><small>CDP 真实点击，与 API / 数据库同步</small></div>
+    <div class="metric"><small>WS 投屏</small><strong>920×2048 / 360×801</strong><small>秒表下 3 s 帧差 21,672，重启后 21,846</small></div>
+    <div class="metric"><small>WebRTC 出画</small><strong>h264 · 221 帧</strong><small>24/28 个 UDP socket 落在 50000-50099</small></div>
+    <div class="metric"><small>ADB 重启</small><strong>96 s 双机在线</strong><small>12 次轮询 emulator-5554 与 Redmi 均 <code>device</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与摘要核验、替换安装与启动、<code>/api/version/health</code>、<code>status=idle</code>、<code>/api/version/check</code>（<code>current=latest=v2026.12.4</code>）、令牌鉴权（无令牌 401 / 带令牌 200）、免令牌路由、10 条路由矩阵、7 页视觉回归、局域网 ADB 开关（含 4 例非法入参）与持久化、WS 投屏出帧、镜像点击下传（<code>pointer_location</code> 复核落点）、WebRTC offer/answer 与出画、固定媒体端口与会话释放、自动化 observe/act 与任务收口、ADB 重启与重启后投屏、原生窗口截图、Redmi 镜像出帧、构建脚本单测。</td></tr>
+    <tr><th>未通过</th><td><code>scripts/verification/macos-min-system.mjs</code> 对正式包 <code>v2026.12.4</code> 的 <code>farm</code> 断言失败：<code>minos=12.0</code> 高于声明的 <code>11.0</code>，即已知 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 仍在包内（第 14 次复现）；同日 <code>main</code> 构建产物 <code>minos=11.0</code> 且校验 <code>PASS</code>，说明修复路径有效、待重新出包。</td></tr>
+    <tr><th>变更范围</th><td>上轮 Mac mini 测试（12-11 <code>b14d412</code>）以来只有 <code>122f591</code> 一个提交（s12 测试文档），<code>4d2931b</code>/<code>b14d412</code> 亦为测试文档；无运行时改动。<code>VERSION</code>=<code>v2026.12.9</code>，<code>releases/latest</code> 仍为 <code>v2026.12.4</code>。</td></tr>
+    <tr><th>观察项</th><td>① 开场模拟器 WMS 卡死（<code>mCurrentFocus=null</code>、adb 与投屏点击全部无效），重启模拟器后恢复，属环境项；② 新增：包内 <code>LSMinimumSystemVersion=10.13</code> 与构建声明 11.0 不一致，<code>macos-min-system.mjs</code> 的 <code>.app</code> 分支不可达因此未覆盖；③ Redmi 本轮转 <code>device</code>，镜像可出帧，设备锁屏未做点击下传；④ 空 body 收口返回 <code>invalid_params: "request must contain an operation"</code>（此前记录为 <code>invalid_request: EOF</code>），仍为 400。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <h3>设备能力</h3>
+  <ul>
+    <li>WS 投屏：canvas 像素 <code>920×2048</code> / CSS <code>360×801</code>，秒表运行 3 s 帧差 <code>21,672</code>（bbox 180,177–818,1179）；ADB 重启后复测帧差 <code>21,846</code>。</li>
+    <li>镜像点击：归一化坐标算出页面 (713,479) → 设备 (537,1362)，设备侧 <code>pointer_location</code> 读数 <code>X:537 Y:1362 Prs:1.0</code>，点击「Alarms」后设备切到闹钟列表；<code>WebSocket.send</code> 抓到两条 32 字节 <code>INJECT_TOUCH_EVENT</code>（action 0/1）。</li>
+    <li>WebRTC：offer <code>h264 920×2048</code> → answer <code>200</code> → <code>connected</code>；15 s <code>framesDecoded=76 / 326 KB</code>，20 s <code>221 / 828 KB</code>；<code>video readyState=4</code>；<code>DELETE</code> 会话 <code>204</code> 后该进程 UDP socket 归 0。</li>
+    <li>固定媒体端口：会话存活期 <code>lsof</code> 28 个 UDP socket，24 个落在 <code>50000-50099</code>，段外只有 mDNS <code>5353</code> 与 <code>50432</code>、<code>55030</code>。</li>
+    <li>自动化：<code>observe</code> 20 个元素；<code>check Mon-Fri</code> 命中 1/1；<code>tap @916,564</code> 后 <code>8:30 AM alarm checked=true</code>，恢复后全页 <code>checked=true</code> 计数 0；任务 <code>201</code> → <code>finish 200</code> → <code>state=done</code>。</li>
+    <li>视觉回归：7 页 <code>scrollWidth === innerWidth === 1440</code>，无横向溢出。</li>
+  </ul>
+  <h3>证据截图</h3>
+  <div class="gallery">
+    <figure class="shot"><img src="macmini_01-ui-home.png" alt="设备列表"><figcaption>01 设备列表（1440×900，两张卡片）</figcaption></figure>
+    <figure class="shot"><img src="macmini_03-lanadb-on.png" alt="局域网 ADB 开启"><figcaption>03 局域网 ADB 开关开启（CDP 真实点击）</figcaption></figure>
+    <figure class="shot"><img src="macmini_05-ui-float-open.png" alt="WS 浮窗"><figcaption>05 WS 投屏浮窗（秒表页面）</figcaption></figure>
+    <figure class="shot"><img src="macmini_06-ui-float-ws-diff.png" alt="WS 出帧"><figcaption>06 秒表计时 3 s 帧差 21,672</figcaption></figure>
+    <figure class="shot"><img src="macmini_13-webrtc-video.png" alt="WebRTC 画面"><figcaption>13 WebRTC 远端流（readyState=4）</figcaption></figure>
+    <figure class="shot"><img src="macmini_14-ui-float-tap-alarms.png" alt="镜像点击"><figcaption>14 镜像点击下传：设备切到闹钟列表</figcaption></figure>
+    <figure class="shot"><img src="macmini_15-ws-after-adb-restart.png" alt="重启后投屏"><figcaption>15 ADB 重启后 WS 复测（帧差 21,846）</figcaption></figure>
+    <figure class="shot"><img src="macmini_16-native-app.png" alt="原生窗口"><figcaption>16 原生窗口（1280×820）</figcaption></figure>
+    <figure class="shot"><img src="macmini_17-redmi-mirror.png" alt="Redmi 镜像"><figcaption>17 Redmi 已授权后镜像出帧（976×2176）</figcaption></figure>
+  </div>
+  <p class="muted">其余截图：02/04 局域网 ADB 前后、07–12 各页面与设置分页。</p>
+</section>
+
+<section class="card">
+  <h2>交付</h2>
+  <ul>
+    <li>步骤：<a href="macmini_steps.md">macmini_steps.md</a>（30 步，含观察项与未覆盖范围）</li>
+    <li>日志：<a href="macmini_logs.txt">macmini_logs.txt</a>（逐条命令与返回）</li>
+    <li>截图：<code>macmini_01</code> … <code>macmini_17</code>（17 张，本目录）</li>
+    <li>避坑指南回写：模拟器 WMS 卡死判据、动画期 <code>uiautomator dump</code> 陈旧内容、<code>macos-min-system.mjs</code> 传二进制而非 <code>.app</code>、设备卡片顺序按 serial 定位。</li>
+  </ul>
+</section>
+</main></body>
+</html>

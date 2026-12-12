@@ -1,0 +1,142 @@
+== 2026-12-12 09:00 环境
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G309
+arm64
+Apple M4
+HEAD: 122f5917d7bd0c1a0e8f7a87f1a70dbb7c3c3f08 main（git pull --ff-only: Already up to date，工作区干净）
+自 12-11 00:00 起提交：
+122f591 12-11 10:11 test(s12): v2026.12.4 第13次复现#4，当日构建替换后接口/投屏/手机端适配通过
+b14d412 12-11 09:11 test(macmini): v2026.12.4 同包回归通过，WS/WebRTC/自动化无回退
+4d2931b 12-11 00:15 test(windows11): v2026.12.4 同包复测通过，投屏/WebRTC/自动化无回退并补 3 条避坑
+releases/latest = v2026.12.4 (2026-12-04T16:05:01Z)
+== 2026-12-12 09:01 下载与挂载
+curl -L farm-v2026.12.4-macos-arm64-gui.dmg（6.2 s，21,159,007 字节）
+cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d  farm-arm64.dmg
+/dev/disk4s1  Apple_HFS  /private/tmp/mm-1212/mnt   (rc=0)
+2026.12.4
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  mnt/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  mnt/Farm.app/Contents/MacOS/farm-gui
+== 2026-12-12 09:01 替换安装
+残留进程: 0
+copied
+detach rc=0
+2026.12.4
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+codesign rc=0
+== 2026-12-12 09:01 启动
+ready after 2s
+7560 /Applications/Farm.app/Contents/MacOS/farm-gui
+7568 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir ... --desktop-ready .../desktop-ready-7560.json
+{"url": "http://127.0.0.1:1989", "port": 1989, "pid": 7568}
+TCP 127.0.0.1:1989 (LISTEN)  farm 7568
+== 2026-12-12 09:02 版本 / 鉴权 / 路由
+/api/version/health -> {"version":"v2026.12.4"} [200]
+/api/version/status -> {"state":"idle","percent":0,...} [200]
+/api/version/check  -> current_version=v2026.12.4 latest_version=v2026.12.4 has_update=false channel=stable update_method=app [200]
+/api/desktop/health 无令牌 -> 401
+/api/desktop/health 带令牌 -> {"status":"ready"} [200]
+/api/desktop/config 带令牌 -> {"port":1989,"effective":1989,"env_port":0,"is_overridden":false} [200]
+/api/devices -> 200（emulator-5554 device；10.0.0.30:5555 offline→device）
+/api/adb/lan -> {"enabled":false,"port":5555} [200]
+/api/automation/devices -> 200（设备 "google" · serial "emulator-5554" · 在线）
+路由矩阵：
+/ -> 200
+/tasks -> 200
+/api -> 200
+/ai-integration -> 200
+/api/openapi.json -> 200
+/api-docs.html -> 200
+/fram.skill -> 200
+/api/automation/devices -> 200
+/api/dependencies -> 200
+/api/webrtc/poc -> 404
+== 2026-12-12 09:02 视觉回归 1440x900
+{"path": "/", "title": "Farm - 设备列表", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/tasks", "title": "Farm - 任务记录", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/api", "title": "Farm - API", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/ai-integration", "title": "Farm - AI 集成", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/settings/general", "title": "Farm - 通用设置", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/settings/dependencies", "title": "Farm - 依赖设置", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+{"path": "/settings/about", "title": "Farm - 关于", "scrollW": 1440, "innerW": 1440, "no_overflow": true}
+ALL_NO_OVERFLOW: True
+== 2026-12-12 09:02 局域网 ADB 开关与持久化
+switch: {"found": true, "role": "switch", "state": "unchecked", "tag": "BUTTON"}
+api before: (200, '{"enabled":false,"port":5555}')
+{"click": 1, "data_state": "checked", "api": "{\"enabled\":true,\"port\":5555}"}
+{"click": 2, "data_state": "unchecked", "api": "{\"enabled\":false,\"port\":5555}"}
+非法入参：{} / "true" / {"enabled":true,"extra":1} / [true] -> 全部 400「enabled 必须为布尔值」
+PUT true -> {"enabled":true,"port":5555} [200]；DB system_configs.lan_adb = {"enabled":true}
+PUT false -> {"enabled":false,"port":5555} [200]；DB system_configs.lan_adb = {"enabled":false}
+== 2026-12-12 09:05 模拟器输入失效（环境）
+adb shell input tap 107 2300 / 540 1364 均无反应
+dumpsys window: mCurrentFocus=null mFocusedApp=null
+dumpsys activity: 无 resumed activity
+uptime: up 10 days, 4 min
+处理：adb -s emulator-5554 emu kill → 按原参数重启（-no-window -no-audio -no-boot-anim -no-snapshot-load），boot_completed=1 后输入恢复
+（健康状态下该 AVD 的 mCurrentFocus 仍为 null，不能作为输入是否生效的判据）
+== 2026-12-12 09:07 WS 投屏与出帧
+canvas: {"pw": 920, "ph": 2048, "x": 540, "y": 40, "w": 347, "h": 772}
+秒表计时 3s 两帧差异: {"changed": 21672, "total": 1884160, "bbox": [180, 177, 818, 1179]}
+镜像点击（归一化 (0.5,0.5683) -> device (537,1362)）：pointer_location 读数 X:537.0 Y:1362.0 Prs:1.0
+点击 Alarms 后设备页面切到闹钟列表（Mon-Fri 8:30 / Sun Sat 9:00）
+WebSocket.send 抓包：两条 32 字节帧，head [2,0,...] / [2,1,...]（INJECT_TOUCH_EVENT down/up）
+== 2026-12-12 09:09 WebRTC
+offer: {"id": "emulator-5554-1797037788036119000", "status": 200, "codec": "h264", "w": 920, "h": 2048}
+t=5.0s  {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}","video":{"readyState":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0}}
+t=15.0s {"ice":"connected","video":{"readyState":4,"w":920,"h":2048,"currentTime":2.57},"inbound":{"framesDecoded":76,"bytesReceived":326049},"codec":"video/H264"}
+final   {"ice":"connected","video":{"readyState":4,"w":920,"h":2048,"currentTime":7.61},"inbound":{"framesDecoded":221,"bytesReceived":828146},"codec":"video/H264"}
+UDP：total 28，50000-50099 内 24，段外 ['50432','5353','55030']
+DELETE /api/webrtc/session?id=emulator-5554-1797037788036119000 -> 204
+删除后该进程 UDP socket 数量: 0
+== 2026-12-12 09:10 自动化 observe/act
+--- observe
+screen 1080x2400 · app: Deskclock (com.google.android.deskclock) · portrait · keyboard hidden · focus none
+[1] text "Alarms" @153,201
+[3] button "Alarm Monday to Friday 8:30 AM Alarm is currently disabled." @540,490
+[6] switch "8:30 AM alarm" @916,564
+[7] button "Alarm Sunday, Saturday 9:00 AM Alarm is currently disabled." @540,903
+[10] switch "9:00 AM alarm" @916,977
+[12] text "Alarms" @107,2300 selected
+[20] text "Bedtime" @971,2300
+--- act check Mon-Fri
+任务 ID task_1c1012b76b92411f0f98d30e
+状态 已完成 / 完成 1/1 / 第 1 行 check：命中（1/1）/ 匹配来源 tree:uiautomator
+--- act tap @916,564
+任务 ID task_314199a7454b69291b751719
+状态 已完成 / 完成 1/1
+act 后: 8:30 AM alarm checked=true（9:00 AM alarm checked=false）
+恢复 tap 后: 全页 checked="true" 计数 0
+--- 负例
+未知 serial: 404  device_unavailable: "serial \"nope-0000\" is unknown or offline; read /api/automation/devices"
+缺 title:  400  missing_title: "title query parameter is required"
+keyevent 224: 400  invalid_params: "invalid keyevent name \"224\""
+== 2026-12-12 09:10 任务收口接口
+空 body: 400  invalid_params: "request must contain an operation"
+POST /api/automation/tasks?serial=emulator-5554&title=Macmini回归：任务收口 -> 201
+{"id":"task_b0b11713188da1dcc34ad914","state":"running","started_at":"2026-12-12T01:10:40.777241Z"}
+finish -> 200 {"state":"done","summary":"Macmini 回归：任务创建与收口通过","ended_at":"2026-12-12T01:10:42.442661Z"}
+GET /api/automation/tasks/task_b0b11713188da1dcc34ad914?serial=emulator-5554 -> state=done，summary 一致
+== 2026-12-12 09:11 ADB 重启
+重启前: 10.0.0.30:5555 device / emulator-5554 device
+POST /api/adb/restart: {"ok":true} [200] 耗时 3.06s
+轮询 1..12（每 8s）：10.0.0.30:5555 device / emulator-5554 device（全程在线）
+重启后 WS 复测 3s 两帧差异: {"changed": 21846, "total": 1884160, "bbox": [180, 58, 815, 1960]}
+== 2026-12-12 09:12 原生窗口 / Redmi 镜像
+窗口: 952  Farm  Farm  {"Width": 1280, "Height": 820, "X": 320, "Y": 76}
+screencapture -x -o -l 952 -> rc=0
+Redmi 镜像: canvas 976x2176，非黑像素占比 0.994（MIUI 桌面，设备锁屏）
+== 2026-12-12 09:12 构建工具与最低系统校验
+node --test scripts/go-macos11.test.mjs -> tests 6 / pass 6 / fail 0
+macos-min-system ./Farm.app -> AssertionError: 未找到可校验的 .app 或二进制（传 .app 目录会走 findApps 分支）
+macos-min-system /Applications/Farm.app/Contents/MacOS/farm-gui -> farm-gui minos=11.0；PASS
+macos-min-system /Applications/Farm.app/Contents/MacOS/farm -> AssertionError: minos=12.0 高于声明的 11.0（已知 #4）
+plutil -extract LSMinimumSystemVersion -> 10.13
+GOOS=darwin GOARCH=arm64 node scripts/go-build.mjs -> [构建] farm minOS 11.0（声明 11.0）
+macos-min-system ./farm -> farm minos=11.0；PASS
+== 2026-12-12 09:13 收尾
+设备: 10.0.0.30:5555 device / emulator-5554 device
+accelerometer_rotation=1 user_rotation=0
+/api/adb/lan -> {"enabled":false,"port":5555}
+Farm 继续运行: pid 7560 (farm-gui) / 7568 (farm)
