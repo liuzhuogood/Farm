@@ -1,0 +1,620 @@
+# S12 测试日志（2026-12-13）
+# 生成时间: 2026-12-13 10:08:00
+
+========== 01-env.txt ==========
+== 环境（S12） ==
+2026年12月13日 星期日 10时00分56秒 CST
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+Darwin 1234deMacBook-Pro.local 20.6.0 Darwin Kernel Version 20.6.0: Thu Mar  9 20:39:26 PST 2023; root:xnu-7195.141.49.700.6~1/RELEASE_X86_64 x86_64
+MacBookPro11,3
+8
+17179869184
+
+== 安装前状态 ==
+2026.12.4
+total 115696
+-rwxr-xr-x  1 liuzhuo  admin  40879984 12 12 10:15 farm
+-rwxr-xr-x  1 liuzhuo  admin  18353744 12 12 10:15 farm-gui
+fd62aab6aa38072a61162ac4f556551afc216c6dda752e39e8b2a786bb3cf1cd  /Applications/Farm.app/Contents/MacOS/farm
+34575 /Applications/Farm.app/Contents/MacOS/farm-gui
+34578 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-34575.json
+
+== 1989 监听 ==
+tcp4       0      0  127.0.0.1.1989         127.0.0.1.64303        ESTABLISHED
+tcp4       0      0  127.0.0.1.64303        127.0.0.1.1989         ESTABLISHED
+tcp4       0      0  127.0.0.1.1989         127.0.0.1.60075        ESTABLISHED
+tcp4       0      0  127.0.0.1.60075        127.0.0.1.1989         ESTABLISHED
+tcp4       0      0  127.0.0.1.1989         127.0.0.1.60032        ESTABLISHED
+
+== 自动化设备 adb ==
+adbkey
+adbkey.pub
+
+========== 02-release.txt ==========
+v2026.12.4
+2026-12-04T16:05:01Z
+farm-v2026.12.4-macos-amd64-gui.dmg 22707648 sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+
+========== 03-download.txt ==========
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+
+========== 03b-scp-verify.txt ==========
+-rw-r--r--  1 liuzhuo  wheel  22707648 12 13 10:00 farm-v2026.12.4-macos-amd64-gui.dmg
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+
+========== 04-mount.txt ==========
+正在检查“Protective Master Boot Record (MBR : 0)”的校验和…
+Protective Master Boot Record (MBR :：已验证CRC32 $275CA650
+正在检查“GPT Header (Primary GPT Header : 1)”的校验和…
+ GPT Header (Primary GPT Header : 1)：已验证CRC32 $A654454C
+正在检查“GPT Partition Data (Primary GPT Table : 2)”的校验和…
+GPT Partition Data (Primary GPT Tabl：已验证CRC32 $148A77C5
+正在检查“ (Apple_Free : 3)”的校验和…
+                    (Apple_Free : 3)：已验证CRC32 $00000000
+正在检查“disk image (Apple_HFS : 4)”的校验和…
+          disk image (Apple_HFS : 4)：已验证CRC32 $A426E01E
+正在检查“ (Apple_Free : 5)”的校验和…
+                    (Apple_Free : 5)：已验证CRC32 $00000000
+正在检查“GPT Partition Data (Backup GPT Table : 6)”的校验和…
+GPT Partition Data (Backup GPT Table：已验证CRC32 $148A77C5
+正在检查“GPT Header (Backup GPT Header : 7)”的校验和…
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $01BE898E
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-1213/mnt
+rc=0
+total 2448
+drwxr-xr-x@ 6 liuzhuo  staff      272 12  5 00:03 .
+drwxr-xr-x  3 liuzhuo  wheel       96 12 13 10:00 ..
+-rw-r--r--@ 1 liuzhuo  staff  1244590 12  5 00:03 .VolumeIcon.icns
+lrwxr-xr-x  1 liuzhuo  staff       13 12  5 00:03 Applications -> /Applications
+drwxr-xr-x  3 liuzhuo  staff      102 12  5 00:03 Farm.app
+-rw-r--r--  1 liuzhuo  staff     1131 12  5 00:03 解决打开报错指引.txt
+/tmp/s12-1213/mnt/Farm.app
+
+========== 05-pkg-inspect.txt ==========
+== bundle 版本 ==
+2026.12.4
+2026.12.4
+== 最低系统声明 ==
+Unknown format specifier: raw
+plutil: [command_option] [other_options] file...
+The file '-' means stdin
+Command options are (-lint is the default):
+ -help                         show this message and exit
+ -lint                         check the property list files for syntax errors
+ -convert fmt                  rewrite property list files in format
+                               fmt is one of: xml1 binary1 json swift objc
+                               note: objc can additionally create a header by adding -header
+ -insert keypath -type value   insert a value into the property list before writing it out
+                               keypath is a key-value coding key path, with one extension:
+                               a numerical path component applied to an array will act on the object at that index in the array
+                               or insert it into the array if the numerical path component is the last one in the key path
+                               type is one of: bool, integer, float, date, string, data, xml, json
+                               -bool: YES if passed "YES" or "true", otherwise NO
+                               -integer: any valid 64 bit integer
+                               -float: any valid 64 bit float
+                               -string: UTF8 encoded string
+                               -date: a date in XML property list format, not supported if outputting JSON
+                               -data: a base-64 encoded string
+                               -xml: an XML property list, useful for inserting compound values
+                               -json: a JSON fragment, useful for inserting compound values
+                               value YES, NO, a number, a date, or a base-64 encoded blob of data
+ -replace keypath -type value  same as -insert, but it will overwrite an existing value
+ -remove keypath               removes the value at 'keypath' from the property list before writing it out
+ -extract keypath fmt          outputs the value at 'keypath' in the property list as a new plist of type 'fmt'
+                               fmt is one of: xml1 binary1 json
+ -p                            print property list in a human-readable fashion
+                               (not for machine parsing! this 'format' is not stable)
+There are some additional optional arguments that apply to the -convert, -insert, -remove, -replace, and -extract verbs:
+ -s                            be silent on success
+ -o path                       specify alternate file path name for result;
+                               the -o option is used with -convert, and is only
+                               useful with one file argument (last file overwrites);
+                               the path '-' means stdout
+ -e extension                  specify alternate extension for converted files
+ -r                            if writing JSON, output in human-readable form
+ --                            specifies that all further arguments are file names
+/tmp/s12-1213/mnt/Farm.app/Contents/Info.plist: <unknown error>
+== 包内二进制 ==
+total 92000
+-rwxr-xr-x  1 liuzhuo  staff  28749488 12  5 00:03 farm
+-rwxr-xr-x  1 liuzhuo  staff  18353744 12  5 00:03 farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /tmp/s12-1213/mnt/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /tmp/s12-1213/mnt/Farm.app/Contents/MacOS/farm-gui
+== otool minos ==
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+== macOS12 符号 ==
+1
+== 校验脚本（正式包 farm） ==
+  "CFBundleShortVersionString" => "2026.12.4"
+  "CFBundleVersion" => "2026.12.4"
+  "LSMinimumSystemVersion" => "10.13"
+
+========== 05b-state.txt ==========
+total 18488
+drwxr-xr-x  8 liuzhuo  staff      256 12 12 10:15 data
+drwx------  7 liuzhuo  staff      224 12  7 10:29 dependencies
+-rw-r--r--  1 liuzhuo  staff       68 12 12 10:15 desktop-endpoint.json
+-rw-r--r--  1 liuzhuo  staff     3793 12 12 10:18 desktop-gui.log
+-rw-------  1 liuzhuo  staff      118 12 12 10:15 desktop-ready-34575.json
+-rw-r--r--  1 liuzhuo  staff  8960507 12 13 06:44 desktop.log
+Connection to 10.0.0.30 port 5555 [tcp/personal-agent] succeeded!
+
+========== 06-install.txt ==========
+rm_rc=0
+after_rm_ls_rc=1
+cp_rc=0
+xattr_rc=0
+total 92000
+-rwxr-xr-x  1 liuzhuo  admin  28749488 12 13 10:01 farm
+-rwxr-xr-x  1 liuzhuo  admin  18353744 12 13 10:01 farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
+"disk2" ejected.
+detach_rc=0
+
+========== 07-launch.txt ==========
+open_rc=0
+--- 轮询 1 ---
+53507 /Applications/Farm.app/Contents/MacOS/farm-gui
+spa_health_http=000
+--- 轮询 2 ---
+spa_health_http=000
+--- 轮询 3 ---
+spa_health_http=000
+--- 轮询 4 ---
+spa_health_http=000
+--- 轮询 5 ---
+spa_health_http=000
+--- 轮询 6 ---
+spa_health_http=000
+
+========== 08-crash.txt ==========
+farm-gui_2026-12-13-100129_1234deMacBook-Pro.crash
+farm_2026-12-13-100129_1234deMacBook-Pro.crash
+adb_2026-12-13-063416_1234deMacBook-Pro.crash
+adb_2026-12-13-062541_1234deMacBook-Pro.crash
+adb_2026-12-13-062318_1234deMacBook-Pro.crash
+adb_2026-12-13-062038_1234deMacBook-Pro.crash
+=== farm 崩溃摘要 ===
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm_2026-12-13-100129_1234deMacBook-Pro.crash
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Identifier:            farm
+Exception Type:        EXC_CRASH (SIGABRT)
+Termination Reason:    DYLD, [0x4] Symbol missing
+--- dyld 缺符号 ---
+  Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+
+=== farm-gui 崩溃摘要 ===
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm-gui_2026-12-13-100129_1234deMacBook-Pro.crash
+Exception Type:        EXC_CRASH (SIGABRT)
+11  com.farm.desktop              	0x000000010c0fb701 tao::platform_impl::platform::app_delegate::did_finish_launching::h2d9225e7ab7ba70e + 401
+
+========== 08b-cli.txt ==========
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+cli_rc=134
+
+========== 09-build-frontend.txt ==========
+../web/dist/assets/runtime-core.esm-bundler-Car86Ubo.js   85.35 kB │ gzip:  33.30 kB
+../web/dist/assets/index-BWtUxbQH.js                     428.62 kB │ gzip: 131.60 kB
+../web/dist/assets/FloatingPlayer-Cvd0Tliu.js            521.93 kB │ gzip: 138.54 kB
+
+✓ built in 501ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+========== 10-build-go.txt ==========
+[构建] macOS 11 兼容标准库补丁: /private/tmp/farm-clean-main/.cache/go-macos11/go1.26.2/overlay.json
+[构建] ../../../tmp/s12-1213/farm-amd64 minOS 11.0（声明 11.0）
+
+========== 11-deploy.txt ==========
+b41a4ab0db892e9c1bbf4db16ed1c0bd75c3efb3730eb6f47a79aa457e1ede3f  farm-amd64
+backup_rc=0
+deploy_rc=0
+/Applications/Farm.app: replacing existing signature
+codesign_rc=0
+a6ce00306d393c46a4ce788b354adb045b360774f47d8e3d07c82bed5cc7d7ef  /Applications/Farm.app/Contents/MacOS/farm
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 11.0
+
+========== 12-launch2.txt ==========
+open_rc=0
+--- 轮询 1 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 2 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 3 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 4 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 5 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 6 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 7 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 8 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 9 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+--- 轮询 10 ---
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+unauthorized
+ health_http=401
+== endpoint ==
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 53679
+}
+desktop.log
+desktop-endpoint.json
+desktop-ready-53677.json
+data
+desktop-gui.log
+dependencies
+
+========== 13-api-routes.txt ==========
+token_len=64
+== 路由矩阵 ==
+/ -> 200 (1760 bytes)
+/tasks -> 200 (1760 bytes)
+/api -> 200 (1760 bytes)
+/ai-integration -> 200 (1760 bytes)
+/api/openapi.json -> 200 (351454 bytes)
+/fram.skill -> 200 (16129 bytes)
+/api/version/health -> 200 (25 bytes)
+/api/version/status -> 200 (101 bytes)
+== 鉴权边界 ==
+desktop/health 无令牌: 401
+{"status":"ready"}
+
+desktop/health 带令牌: 200
+devices 无令牌: 200
+adb/lan 无令牌: 200
+version/desktop-endpoint 无令牌: 200
+
+========== 14-api-info.txt ==========
+== version/check ==
+{
+    "current_version": "v2026.12.9",
+    "error": "github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"
+}
+== dependencies ==
+{"tools": [{"id": "adb", "name": "ADB", "purpose": "设备连接与控制", "installed": true, "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "version": "Android Debug Bridge version 1.0.41", "error": "", "download_url": "https://developer.android.com/tools/releases/platform-tools"}, {"id": "python", "name": "Python", "purpose": "自动化脚本", "installed": true, "path": "/usr/local/bin/python3", "version": "Python 3.15.2", "error": "", "download_url": "https://www.python.org/downloads/"}, {"id": "scrcpy-server", "name": "scrcpy-server", "purpose": "设备投屏", "installed": true, "path": "内置", "version": "与 App 配套", "error": "", "download_url": ""}], "paths": {"adb": "", "python": ""}, "configurable": true, "managed": [{"id": "adb", "name": "ADB", "selection": {"source": "builtin", "path": ""}, "installed": true, "residual": false, "version": "36.0.2", "builtin_path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "supported": true, "effective": {"id": "adb", "name": "adb", "purpose": "", "installed": true, "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "version": "Android Debug Bri
+== devices ==
+[{"serial": "10.0.0.30:5555", "state": "device", "source": "manual", "alias": "Redmi-S12验证", "identifier": "Redmi-S12验证", "product": "atom", "model": "M2004J7AC", "device": "atom", "transport_id": "1", "auto_reconnect": true, "brand": "Redmi", "manufacturer": "Xiaomi", "android_release": "12", "sdk_version": 31, "cpu_abi": "arm64-v8a", "build_display_id": "SP1A.210812.016", "battery_level": 100, "battery_temp": 10.7, "battery_charging": true, "cpu_temp": 40.028, "cpu_temp_supported": true, "foreground_pkg": "com.miui.home", "foreground_app_name": "系统桌面", "foreground_app_icon": "launcher", "screen_on": false, "screen_locked": true, "telemetry_updated_at": 1797127370195, "identity": "hw:9lmn897livkzprnf", "identity_source": "ro.serialno", "active_kind": "wifi", "connections": [{"kind": "wifi", "serial": "10.0.0.30:5555", "address": "10.0.0.30:5555", "state": "device", "online": true, "active": true, "last_seen_at": 1797127374266}]}]
+
+========== 14b-version-check.txt ==========
+== DNS 检查 ==
+Server:		10.0.0.1
+Address:	10.0.0.1#53
+
+Name:	api.github.com
+Address: 172.182.252.137
+
+---
+github_api=000
+== version/check 重试 ==
+{"current_version":"v2026.12.9","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+
+
+========== 15-automation.txt ==========
+== 唤醒设备 ==
+任务 "S12每日测试唤醒"
+设备 "10.0.0.30:5555"
+状态 失败
+完成 0/1
+失败行 1
+错误 invalid_params: "invalid keyevent name \"KEYCODE_WAKEUP\""
+
+== 设备状态 ==
+{'serial': '10.0.0.30:5555', 'state': 'device', 'screen_on': False, 'screen_locked': True, 'foreground_pkg': 'com.miui.home', 'battery_level': 100}
+== 解屏 ==
+任务 "S12每日测试解屏"
+任务 ID task_335c1637af493d0da22ad400
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 adb：已完成（1/1）
+结果
+
+
+== observe ==
+observe_http=502
+{"code":"observe_failed","detail":{"code":"observe_failed","message":"fetch ui xml: invalid UI XML"},"error":"fetch ui xml: invalid UI XML","message":"fetch ui xml: invalid UI XML"}
+
+
+========== 15b-automation.txt ==========
+== 电源状态（唤醒前） ==
+  mWakefulness=Asleep
+    mState=OFF
+  mScreenState=OFF
+== 唤醒 ==
+任务 "S12每日测试唤醒"
+任务 ID task_23be9758db80f3f1f4dbd4eb
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 adb：已完成（1/1）
+结果
+
+
+任务 "S12每日测试解屏"
+任务 ID task_35a4e71473d9a8553d615a76
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 adb：已完成（1/1）
+结果
+
+
+== 电源状态（唤醒后） ==
+  mWakefulness=Awake
+== observe ==
+observe_http=200
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import json;d=json.load(open("/tmp/s12-1213/ev/observe.json"));print("size",d.get("width"),d.get("height"),"nodes",len(d.get("nodes",[])));print(json.dumps(d.get("nodes",[])[:6],ensure_ascii=False)[:800])
+                  ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+========== 15c-observe.txt ==========
+== 电源状态 ==
+  mWakefulness=Awake
+== 前台 ==
+  mCurrentFocus=Window{5c53441 u0 com.miui.home/com.miui.home.launcher.Launcher}
+== observe 事件与节点 ==
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d=json.load(sys.stdin)
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 306, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook,
+        array_hook=array_hook, **kw)
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py", line 371, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 358, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py", line 376, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+========== 15d-observe.txt ==========
+== 电源状态 ==
+  mWakefulness=Awake
+== observe ==
+http=200 time=8.413951s size=90
+screen 1080x2400 · app: Home (com.miui.home) · portrait · keyboard hidden · focus none
+
+========== 16-adb-tasks.txt ==========
+== adb/lan GET ==
+{"enabled":false,"port":5555}
+
+== adb/lan PUT true ==
+{"enabled":true,"port":5555}
+
+== 复核 ==
+{"enabled":true,"port":5555}
+
+== adb/lan PUT false ==
+{"enabled":false,"port":5555}
+
+== 复核 ==
+{"enabled":false,"port":5555}
+
+== 误带 port 字段（应报错） ==
+enabled 必须为布尔值
+
+== automation tasks ==
+{"tasks":[{"id":"task_35a4e71473d9a8553d615a76","serial":"10.0.0.30:5555","title":"S12每日测试解屏","source":"automation","state":"done","summary":"","started_at":"2026-12-13T02:03:14.198636Z","updated_at":"2026-12-13T02:03:14.271594Z","ended_at":"2026-12-13T02:03:14.271594Z","active":false,"steps":[{"index":1,"line":1,"title":"adb","command":"adb shell wm dismiss-keyguard","status":"done","started_at":"2026-12-13T02:03:14.19885Z","ended_at":"2026-12-13T02:03:14.271586Z","elapsed_ms":72,"artifacts":[]}],"artifacts":[],"directory":"tasks/task_35a4e71473d9a8553d615a76"},{"id":"task_23be9758db80f3f1f4dbd4eb","serial":"10.0.0.30:5555","title":"S12每日测试唤醒","source":"automation","state":"done","summary":"","started_at":"2026-12-13T02:03:12.045989Z","updated_at":"2026-12-13T02:03:12.17793Z","ended_at":"2026-12-13T02:03:12.17793Z","active":false,"steps":[{"index":1,"line":1,"tit
+
+========== 17-ui-desktop.json ==========
+{"viewport": "1440x900", "label": "desktop", "pages": [{"title": "Farm - 设备列表", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | 添加设备 | 01 | Redmi-S12验证 | 11°C | CPU | 40° | 100% | 系统桌面 |  | com.miui.home |  | 10.0.0.30:5555 |  | 操作 | 视图 | 设备", "page": "home", "shot": "/tmp/s12-1213/ui/s12_02-ui-home.png"}, {"title": "Farm - 任务记录", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | 任务记录 |  | 所有设备的自动化任务与 MCP 历史记录。 |  | 刷新 | 全部 | 进行中 | 已完成 | 失败 | 已停止 | S12每日测试解屏 | Redmi-S12验证 · 自动化 · 1 步 | 12/13 10", "page": "tasks", "shot": "/tmp/s12-1213/ui/s12_08-ui-tasks.png"}, {"title": "Farm - API", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | API |  | Farm 对外提供的自动化接口与完整接口规范。 |  | 服务地址 | http://127.0.0.1:21989 |  | 桌面端默认使用本地回环地址；局域网调用时请使用运行 Farm 的电", "page": "api", "shot": "/tmp/s12-1213/ui/s12_09-ui-api.png"}, {"title": "Farm - AI 集成", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | AI 集成 |  | 把 Farm 的设备能力接入常用 AI 助手，按指引安装技能与 MCP。 |  | 连接你的 AI 助手 | Codex | 查看接入步骤 | Claude Code | 查看接入步骤 | W | Wo", "page": "ai", "shot": "/tmp/s12-1213/ui/s12_10-ui-ai.png"}, {"title": "Farm - 文件管理", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | 文件管理 | 容量信息不可用 | 上传 | 新建文件夹 | 全部 | 名称 | 名称升序", "page": "files", "shot": "/tmp/s12-1213/ui/s12_11-ui-files.png"}, {"title": "Farm - 大屏监控", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API | 设置 | 大屏监控 | 1 台设备监控中 | 设备显隐 | 系统设置 | 10.0.0.30:5555", "page": "dashboard", "shot": "/tmp/s12-1213/ui/s12_12-ui-dashboard.png"}, {"title": "Farm - 通用设置", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API |  | 设置 |  | 通用设置 | 服务 | 依赖 | 反馈 | 关于 | 重启 ADB 服务 | 设置 | 通用设置 |  | 外观、更新、空闲熄屏与投屏默认参数。 |  | 外观 | 系统 | 明亮 | 黑暗 | 更新 | 检查更新 | 正式版 | 自动更新 | 设备与电源", "page": "settings", "shot": "/tmp/s12-1213/ui/s12_13-ui-settings.png"}, {"title": "Farm - 依赖设置", "scrollWidth": 1440, "innerWidth": 1440, "overflowX": false, "tabbar": false, "tabbarItems": [], "asideVisible": true, "bodyText": "Farm | 设备列表 | 任务记录 | AI 集成 | API |  | 设置 |  | 通用设置 | 服务 | 依赖 | 反馈 | 关于 | 重启 ADB 服务 | 设置 | 依赖 |  | 内置依赖与 OCR、模板匹配服务。修改后自动保存并生效。 |  | 内置依赖按需下载，保存在应用数据目录。 |  | scrcp", "page": "deps", "shot": "/tmp/s12-1213/ui/s12_14-ui-deps.png"}]}
+
+========== 18-ui-mobile.json ==========
+{"viewport": "390x844", "label": "mobile", "pages": [{"title": "Farm - 设备列表", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "添加设备 | 01 | Redmi-S12验证 | 11°C | CPU | 40° | 100% | 已锁定 |  | 10.0.0.30:5555 |  | 操作 | 视图 | 设备 | 设备 | 任务 | AI | API | 设置", "page": "home", "shot": "/tmp/s12-1213/ui/m_02-ui-home.png"}, {"title": "Farm - 任务记录", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "任务记录 |  | 所有设备的自动化任务与 MCP 历史记录。 |  | 刷新 | 全部 | 进行中 | 已完成 | 失败 | 已停止 | S12每日测试解屏 | Redmi-S12验证 · 自动化 · 1 步 | 已完成 | S12每日测试唤醒 | Redmi-S12验证 · 自动化 · 1 ", "page": "tasks", "shot": "/tmp/s12-1213/ui/m_08-ui-tasks.png"}, {"title": "Farm - API", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "API |  | Farm 对外提供的自动化接口与完整接口规范。 |  | 服务地址 | http://127.0.0.1:21989 |  | 桌面端默认使用本地回环地址；局域网调用时请使用运行 Farm 的电脑地址。 |  | 自动化接口文档 |  | AI 技能执行前必须读取的", "page": "api", "shot": "/tmp/s12-1213/ui/m_09-ui-api.png"}, {"title": "Farm - AI 集成", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "AI 集成 |  | 把 Farm 的设备能力接入常用 AI 助手，按指引安装技能与 MCP。 |  | 连接你的 AI 助手 | Codex | 查看接入步骤 | Claude Code | 查看接入步骤 | W | WorkBuddy | 查看接入步骤 | 接入 Codex | 接入指南", "page": "ai", "shot": "/tmp/s12-1213/ui/m_10-ui-ai.png"}, {"title": "Farm - 文件管理", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "文件管理 | 上传 | 新建文件夹 | 全部 | 名称 | 名称升序 | 设备 | 任务 | AI | API | 设置", "page": "files", "shot": "/tmp/s12-1213/ui/m_11-ui-files.png"}, {"title": "Farm - 大屏监控", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "大屏监控 | 1 台设备监控中 | 设备显隐 | 10.0.0.30:5555 | 设备 | 任务 | AI | API | 设置", "page": "dashboard", "shot": "/tmp/s12-1213/ui/m_12-ui-dashboard.png"}, {"title": "Farm - 通用设置", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "通用 | 服务 | 依赖 | 反馈 | 关于 | 通用设置 |  | 外观、更新、空闲熄屏与投屏默认参数。 |  | 外观 | 系统 | 明亮 | 黑暗 | 更新 | 检查更新 | 正式版 | 自动更新 | 设备与电源 |  | 局域网 ADB 转换 |  | USB 设备接入后自动执行 adb tcpip 5555 |  | 空", "page": "settings", "shot": "/tmp/s12-1213/ui/m_13-ui-settings.png"}, {"title": "Farm - 依赖设置", "scrollWidth": 390, "innerWidth": 390, "overflowX": false, "tabbar": true, "tabbarItems": ["设备", "任务", "AI", "API", "设置"], "asideVisible": false, "bodyText": "通用 | 服务 | 依赖 | 反馈 | 关于 | 依赖 |  | 内置依赖与 OCR、模板匹配服务。修改后自动保存并生效。 |  | 内置依赖按需下载，保存在应用数据目录。 |  | scrcpy-server.jar |  | 设备投屏 · 4.0 |  | 随应用内置 | ADB |  | 设备连接与控制 | ", "page": "deps", "shot": "/tmp/s12-1213/ui/m_14-ui-deps.png"}]}
+
+========== 19-player-desktop.json ==========
+{"tag": "19-ui", "viewport": "1440x900", "canvas": {"w": 339, "h": 775, "x": 485, "y": 85, "ratio": 0.4374, "pw": 448, "ph": 1024}, "canvas_after": {"w": 339, "h": 775, "x": 485, "y": 85, "ratio": 0.4374, "pw": 448, "ph": 1024}, "ws_diff_ratio": 0.9946, "samples": 65960, "act": "任务 \"S12每日测试WS帧\" | 任务 ID task_d051004dce9805b0c0f7b99a | 设备 \"10.0.0.30:5555\" | 状态 已完成 | 完成 1/1 | 第 1 行 adb：已完成（1/1） | 结果 |  | ", "shots": ["/tmp/s12-1213/ui/s12_19-ui-player-a.png", "/tmp/s12-1213/ui/s12_19-ui-player-b.png"]}
+
+========== 20-player-mobile.json ==========
+{"tag": "18-m", "viewport": "390x844", "canvas": {"w": 297, "h": 679, "x": 47, "y": 77, "ratio": 0.4374, "pw": 448, "ph": 1024}, "canvas_after": {"w": 297, "h": 679, "x": 47, "y": 77, "ratio": 0.4374, "pw": 448, "ph": 1024}, "ws_diff_ratio": 0.995, "samples": 201663, "act": "任务 \"S12每日测试WS帧\" | 任务 ID task_b800145badfd9907881b760c | 设备 \"10.0.0.30:5555\" | 状态 已完成 | 完成 1/1 | 第 1 行 adb：已完成（1/1） | 结果 |  | ", "shots": ["/tmp/s12-1213/ui/s12_18-m-player-a.png", "/tmp/s12-1213/ui/s12_18-m-player-b.png"]}
+
+========== 21-float.json ==========
+{"tag": "20-ui-float", "viewport": "1440x900", "card": {"x": 261, "y": 90, "w": 268, "h": 478}, "canvas": {"w": 350, "h": 800, "x": 540, "y": 60, "ratio": 0.4375, "pw": 448, "ph": 1024}, "diff_ratio": 0.0001, "samples": 70000, "shots": ["/tmp/s12-1213/ui/s12_20-ui-float.png", "/tmp/s12-1213/ui/s12_20-ui-float-b.png"]}
+{"tag": "21-float-800x500", "viewport": "800x500", "card": {"x": 261, "y": 90, "w": 268, "h": 478}, "canvas": {"w": 201, "h": 459, "x": 293, "y": 21, "ratio": 0.4379, "pw": 448, "ph": 1024}, "diff_ratio": 0.0, "samples": 23230, "shots": ["/tmp/s12-1213/ui/s12_21-float-800x500.png", "/tmp/s12-1213/ui/s12_21-float-800x500-b.png"]}
+{"tag": "22-float-390x844", "viewport": "390x844", "card": {"x": 17, "y": 90, "w": 268, "h": 478}, "canvas": {"w": 349, "h": 798, "x": 16, "y": 34, "ratio": 0.4373, "pw": 448, "ph": 1024}, "diff_ratio": 0.0, "samples": 278502, "shots": ["/tmp/s12-1213/ui/s12_22-float-390x844.png", "/tmp/s12-1213/ui/s12_22-float-390x844-b.png"]}
+
+========== 22-logs.txt ==========
+== 日志大小 ==
+-rw-r--r--  1 liuzhuo  staff  8977420 12 13 10:07 /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop.log
+== 启动段（本次 10:02 起） ==
+113601:2026/12/13 10:02:30 [Device] adb 主机密钥 /Users/liuzhuo/.android/adbkey.pub sha256=56d556f62ea3362a
+113602:2026/12/13 10:02:30 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+113603:2026/12/13 10:02:30 模板存储目录: data/templates
+== ws/rtc 相关（最后 40 行匹配） ==
+2026/12/12 17:36:01 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/12 17:36:01 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/12 17:36:04 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/12 17:36:04 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/12 17:36:04 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:62874: use of closed network connection
+2026/12/12 17:36:04 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/12 17:37:04 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:54289->127.0.0.1:27190: use of closed network connection
+2026/12/12 17:37:04 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:54287->127.0.0.1:27190: use of closed network connection
+2026/12/12 17:37:04 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:54288->127.0.0.1:27190: use of closed network connection
+2026/12/12 17:37:04 [scrcpy:10.0.0.30:5555] server 进程退出: signal: killed
+2026/12/13 06:25:04 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 06:25:06 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb: device offline
+2026/12/13 06:25:06 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device offline
+2026/12/13 10:02:30 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/13 10:03:20 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/13 10:03:21 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=513ms skippedPush=true size=448x1024
+2026/12/13 10:04:21 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:04:21 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:04:29 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:04:44 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:04:44 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:04:52 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:05:04 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:05:04 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:05:12 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:05:17 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:05:17 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:05:27 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:06:11 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:06:11 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:06:18 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:06:24 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:06:24 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:06:30 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:06:36 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:06:36 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:06:44 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/13 10:06:55 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/13 10:06:55 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/13 10:07:03 [ws] 会话结束 serial=10.0.0.30:5555
+
+========== 23-network.txt ==========
+== ping/DNS ==
+ping: cannot resolve api.github.com: Unknown host
+== TLS 443 ==
+== github.com ==
+github_com=000
+== 其他外网 ==
+baidu=000
+== 接口 ==
+	inet 127.0.0.1 netmask 0xff000000 
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 10.0.0.12 netmask 0xffffff00 broadcast 10.0.0.255
+en1: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500
+en2: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500
+bridge0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+en4: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500
+bridge100: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 172.16.196.1 netmask 0xffffff00 broadcast 172.16.196.255
+en5: flags=8963<UP,BROADCAST,SMART,RUNNING,PROMISC,SIMPLEX,MULTICAST> mtu 1500
+bridge101: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 10.0.9.1 netmask 0xffffff00 broadcast 10.0.9.255
+== 路由 ==
+Routing tables
+
+Internet:
+Destination        Gateway            Flags        Netif Expire
+default            10.0.0.1           UGScg          en0       
+default            link#14            UCSIg      bridge1      !
+== 网关 ==
+--- 10.0.0.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 3.399/3.468/3.537/0.069 ms
+== DNS 配置 ==
+  nameserver[0] : 10.0.0.1
+  nameserver[1] : fd00:ab:cd::1
+  nameserver[0] : 10.0.0.1
+  nameserver[1] : fd00:ab:cd::1
+== 内网 DNS ==
+ping: cannot resolve github.com: Unknown host
+
+========== 24-version-retry.txt ==========
+-- 第 1 次 version/check --
+{"current_version":"v2026.12.9","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+
+-- 第 2 次 version/check --
+{"current_version":"v2026.12.9","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+
+-- 第 3 次 version/check --
+{"current_version":"v2026.12.9","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+
+== version/status ==
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+== 本机 hosts 中的 github ==
+(end)
+
+========== 26-final.txt ==========
+== 收尾进程 ==
+53677 /Applications/Farm.app/Contents/MacOS/farm-gui
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-53677.json
+== 1989 ==
+tcp4       0      0  127.0.0.1.1989         *.*                    LISTEN     
+== 设备状态 ==
+{'serial': '10.0.0.30:5555', 'state': 'device', 'screen_on': True, 'screen_locked': False, 'foreground_pkg': 'com.miui.home', 'battery_level': 100, 'cpu_temp': 20.17}
+== adb devices ==
+List of devices attached
+10.0.0.30:5555	device
+
+== 自动化任务数 ==
+tasks 13 ['S12每日测试回桌面', 'S12每日测试小窗帧', 'S12每日测试回桌面', 'S12每日测试WS帧', 'S12每日测试回桌面', 'S12每日测试WS帧']
+== 日志窗口错误统计（10:02 起） ==
+0
