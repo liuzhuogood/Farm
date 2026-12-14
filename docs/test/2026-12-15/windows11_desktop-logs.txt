@@ -1,0 +1,327 @@
+2026/12/14 22:30:13 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 22:30:14 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=769ms skippedPush=true size=976x2176
+2026/12/14 22:30:14 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/14 22:33:01 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/14 22:33:01 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 22:34:01 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:57139->127.0.0.1:27196: use of closed network connection
+2026/12/14 22:34:01 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:57140->127.0.0.1:27196: use of closed network connection
+2026/12/14 22:34:01 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:57141->127.0.0.1:27196: use of closed network connection
+2026/12/14 22:34:01 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/14 22:49:58 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 22:49:59 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=894ms skippedPush=true size=976x2176
+2026/12/14 22:49:59 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/14 22:51:01 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/14 22:51:01 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 22:51:49 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 22:51:49 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 2400x1072
+2026/12/14 22:52:19 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/14 22:52:19 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 22:52:31 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 22:52:31 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/14 22:55:07 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/14 22:55:07 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 22:56:07 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:52209->127.0.0.1:27197: use of closed network connection
+2026/12/14 22:56:07 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:52210->127.0.0.1:27197: use of closed network connection
+2026/12/14 22:56:07 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:52211->127.0.0.1:27197: use of closed network connection
+2026/12/14 22:56:07 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 1
+2026/12/15 00:03:35 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/15 00:04:24 [Automation] automation.response serial= title="" 返回自动化在线设备列表 count=1
+2026/12/15 00:05:11 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/15 00:05:13 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/15 00:05:13 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/15 00:05:13 [Automation] automation.error serial=10.0.0.30:5555 title="" 统一自动化批次完成 completed=0 failed_line=0 total=0
+2026/12/15 00:05:24 [Automation] automation.request serial=10.0.0.30:5555 title="唤醒设备" 统一自动化批次开始 task_id=task_706b25e07403339e8851800f total=1
+2026/12/15 00:05:25 [Automation] automation.action serial=10.0.0.30:5555 title="唤醒设备" 自动化 ADB 命令完成 elapsed_ms=701 failed=false step_index=1 subcommand=shell task_id=task_706b25e07403339e8851800f
+2026/12/15 00:05:25 [Automation] automation.response serial=10.0.0.30:5555 title="唤醒设备" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_706b25e07403339e8851800f total=1
+2026/12/15 00:05:27 [Automation] automation.request serial=10.0.0.30:5555 title="查看电源状态" 统一自动化批次开始 task_id=task_0cd9e4fd474c56be228286b3 total=1
+2026/12/15 00:05:27 [Automation] automation.action serial=10.0.0.30:5555 title="查看电源状态" 自动化 ADB 命令完成 elapsed_ms=411 failed=false step_index=1 subcommand=shell task_id=task_0cd9e4fd474c56be228286b3
+2026/12/15 00:05:27 [Automation] automation.response serial=10.0.0.30:5555 title="查看电源状态" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_0cd9e4fd474c56be228286b3 total=1
+2026/12/15 00:05:27 [Automation] automation.request serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次开始 task_id=task_42b6e090be426036f04a667b total=1
+2026/12/15 00:05:28 [Automation] automation.action serial=10.0.0.30:5555 title="打开时钟" 自动化 ADB 命令完成 elapsed_ms=938 failed=false step_index=1 subcommand=shell task_id=task_42b6e090be426036f04a667b
+2026/12/15 00:05:28 [Automation] automation.response serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_42b6e090be426036f04a667b total=1
+2026/12/15 00:06:03 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/15 00:06:05 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.597s skippedPush=true size=448x1024
+2026/12/15 00:06:05 [StreamKeeper] 启动视频流自主保活 serial=10.0.0.30:5555 ttl=15m0s
+2026/12/15 00:06:05 [StreamKeeper] 未找到系统 ffmpeg，将由匹配服务 worker 或客户端补充推帧 serial=10.0.0.30:5555
+2026/12/15 00:06:20 [Automation] automation.request serial=10.0.0.30:5555 title="解锁尝试" 统一自动化批次开始 task_id=task_53f123f2ec7fdaeff9801ed6 total=1
+2026/12/15 00:06:20 [Automation] automation.action serial=10.0.0.30:5555 title="解锁尝试" 自动化 ADB 命令完成 elapsed_ms=246 failed=false step_index=1 subcommand=shell task_id=task_53f123f2ec7fdaeff9801ed6
+2026/12/15 00:06:20 [Automation] automation.response serial=10.0.0.30:5555 title="解锁尝试" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_53f123f2ec7fdaeff9801ed6 total=1
+2026/12/15 00:06:20 [Automation] automation.request serial=10.0.0.30:5555 title="上滑解锁" 统一自动化批次开始 task_id=task_bb6daab36da4487a71413a52 total=1
+2026/12/15 00:06:21 [Automation] automation.action serial=10.0.0.30:5555 title="上滑解锁" 自动化 ADB 命令完成 elapsed_ms=531 failed=false step_index=1 subcommand=shell task_id=task_bb6daab36da4487a71413a52
+2026/12/15 00:06:21 [Automation] automation.response serial=10.0.0.30:5555 title="上滑解锁" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_bb6daab36da4487a71413a52 total=1
+2026/12/15 00:06:21 [Automation] automation.request serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次开始 task_id=task_5667c063be59d46d503065ac total=1
+2026/12/15 00:06:21 [Automation] automation.action serial=10.0.0.30:5555 title="打开时钟" 自动化 ADB 命令完成 elapsed_ms=745 failed=false step_index=1 subcommand=shell task_id=task_5667c063be59d46d503065ac
+2026/12/15 00:06:21 [Automation] automation.response serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_5667c063be59d46d503065ac total=1
+2026/12/15 00:06:23 [Automation] automation.request serial=10.0.0.30:5555 title="查看当前焦点" 统一自动化批次开始 task_id=task_8209f154927be0a089076d70 total=1
+2026/12/15 00:06:24 [Automation] automation.action serial=10.0.0.30:5555 title="查看当前焦点" 自动化 ADB 命令完成 elapsed_ms=235 failed=false step_index=1 subcommand=shell task_id=task_8209f154927be0a089076d70
+2026/12/15 00:06:24 [Automation] automation.response serial=10.0.0.30:5555 title="查看当前焦点" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_8209f154927be0a089076d70 total=1
+2026/12/15 00:06:32 [Automation] automation.request serial=10.0.0.30:5555 title="查看焦点" 统一自动化批次开始 task_id=task_a7a96e0a07aa86e4c9eed2bb total=1
+2026/12/15 00:06:33 [Automation] automation.action serial=10.0.0.30:5555 title="查看焦点" 自动化 ADB 命令完成 elapsed_ms=234 failed=false step_index=1 subcommand=shell task_id=task_a7a96e0a07aa86e4c9eed2bb
+2026/12/15 00:06:33 [Automation] automation.response serial=10.0.0.30:5555 title="查看焦点" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a7a96e0a07aa86e4c9eed2bb total=1
+2026/12/15 00:06:36 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:06:36 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:06:37 [VisionFrames] 首帧上传 serial=10.0.0.30:5555 448x1024
+2026/12/15 00:06:39 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:06:39 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:07:10 [Automation] automation.request serial=10.0.0.30:5555 title="查看焦点" 统一自动化批次开始 task_id=task_2ed73c213840ad4cff57899f total=1
+2026/12/15 00:07:11 [Automation] automation.action serial=10.0.0.30:5555 title="查看焦点" 自动化 ADB 命令完成 elapsed_ms=234 failed=false step_index=1 subcommand=shell task_id=task_2ed73c213840ad4cff57899f
+2026/12/15 00:07:11 [Automation] automation.response serial=10.0.0.30:5555 title="查看焦点" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_2ed73c213840ad4cff57899f total=1
+2026/12/15 00:08:12 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/15 00:08:12 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:08:14 [Automation] automation.request serial=10.0.0.30:5555 title="点秒表标签" 统一自动化批次开始 task_id=task_ad2a5b3d4dd1842ac7dcf6b2 total=1
+2026/12/15 00:08:14 [Automation] automation.action serial=10.0.0.30:5555 title="点秒表标签" 自动化 ADB 命令完成 elapsed_ms=226 failed=false step_index=1 subcommand=shell task_id=task_ad2a5b3d4dd1842ac7dcf6b2
+2026/12/15 00:08:14 [Automation] automation.response serial=10.0.0.30:5555 title="点秒表标签" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_ad2a5b3d4dd1842ac7dcf6b2 total=1
+2026/12/15 00:08:38 [Automation] automation.request serial=10.0.0.30:5555 title="唤醒" 统一自动化批次开始 task_id=task_af12cd7c6fa122e6e83cf0b8 total=1
+2026/12/15 00:08:38 [Automation] automation.action serial=10.0.0.30:5555 title="唤醒" 自动化 ADB 命令完成 elapsed_ms=428 failed=false step_index=1 subcommand=shell task_id=task_af12cd7c6fa122e6e83cf0b8
+2026/12/15 00:08:38 [Automation] automation.response serial=10.0.0.30:5555 title="唤醒" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_af12cd7c6fa122e6e83cf0b8 total=1
+2026/12/15 00:08:38 [Automation] automation.request serial=10.0.0.30:5555 title="上滑解锁" 统一自动化批次开始 task_id=task_af7e4289881f2231f7d3c667 total=1
+2026/12/15 00:08:43 [Automation] automation.action serial=10.0.0.30:5555 title="上滑解锁" 自动化 ADB 命令完成 elapsed_ms=4547 failed=false step_index=1 subcommand=shell task_id=task_af7e4289881f2231f7d3c667
+2026/12/15 00:08:44 [Automation] automation.response serial=10.0.0.30:5555 title="上滑解锁" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_af7e4289881f2231f7d3c667 total=1
+2026/12/15 00:08:44 [Automation] automation.request serial=10.0.0.30:5555 title="测试期间保持常亮" 统一自动化批次开始 task_id=task_4433da55f4d521b43f579b27 total=1
+2026/12/15 00:08:45 [Automation] automation.action serial=10.0.0.30:5555 title="测试期间保持常亮" 自动化 ADB 命令完成 elapsed_ms=568 failed=false step_index=1 subcommand=shell task_id=task_4433da55f4d521b43f579b27
+2026/12/15 00:08:45 [Automation] automation.response serial=10.0.0.30:5555 title="测试期间保持常亮" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_4433da55f4d521b43f579b27 total=1
+2026/12/15 00:08:45 [Automation] automation.request serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次开始 task_id=task_3ac816dc31c2566a4ce548f3 total=1
+2026/12/15 00:08:45 [Automation] automation.action serial=10.0.0.30:5555 title="打开时钟" 自动化 ADB 命令完成 elapsed_ms=527 failed=false step_index=1 subcommand=shell task_id=task_3ac816dc31c2566a4ce548f3
+2026/12/15 00:08:45 [Automation] automation.response serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_3ac816dc31c2566a4ce548f3 total=1
+2026/12/15 00:08:48 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:08:48 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:09:03 [Automation] automation.request serial=10.0.0.30:5555 title="切到秒表" 统一自动化批次开始 task_id=task_20ba87c9fc0293f1ff617678 total=1
+2026/12/15 00:09:03 [Automation] automation.action serial=10.0.0.30:5555 title="切到秒表" 自动化 ADB 命令完成 elapsed_ms=418 failed=false step_index=1 subcommand=shell task_id=task_20ba87c9fc0293f1ff617678
+2026/12/15 00:09:03 [Automation] automation.response serial=10.0.0.30:5555 title="切到秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_20ba87c9fc0293f1ff617678 total=1
+2026/12/15 00:09:19 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:63374 settle_ms=0
+2026/12/15 00:09:19 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:09:19 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=359 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:09:19 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:09:23 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4572 source=uiautomator stage=fetch_ui_xml xml_bytes=18543
+2026/12/15 00:09:24 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=26 focus_ref=5 stage=parse_hierarchy
+2026/12/15 00:09:45 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:09:46 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:09:46 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=false is_diff=false mode=diff next_elements=26 next_ocr=0 output_bytes=1096 output_lines=27 prev_elements=0
+2026/12/15 00:09:46 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=27004 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/15 00:09:46 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=27004 output_bytes=1096 output_lines=27
+2026/12/15 00:09:53 [Automation] automation.request serial=10.0.0.30:5555 title="点秒表标签" 统一自动化批次开始 task_id=task_b96867821d75513091df3f86 total=1
+2026/12/15 00:09:53 [Automation] automation.action serial=10.0.0.30:5555 title="点秒表标签" 自动化 ADB 命令完成 elapsed_ms=189 failed=false step_index=1 subcommand=shell task_id=task_b96867821d75513091df3f86
+2026/12/15 00:09:53 [Automation] automation.response serial=10.0.0.30:5555 title="点秒表标签" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_b96867821d75513091df3f86 total=1
+2026/12/15 00:09:56 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:63525 settle_ms=0
+2026/12/15 00:09:56 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:09:56 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=523 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:09:56 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:10:02 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=6941 source=uiautomator stage=fetch_ui_xml xml_bytes=12009
+2026/12/15 00:10:03 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=9 focus_ref=2 stage=parse_hierarchy
+2026/12/15 00:10:24 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:10:25 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:10:25 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=false mode=diff next_elements=9 next_ocr=0 output_bytes=383 output_lines=10 prev_elements=26
+2026/12/15 00:10:25 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=29087 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/15 00:10:25 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=29087 output_bytes=383 output_lines=10
+2026/12/15 00:10:30 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:63672 settle_ms=0
+2026/12/15 00:10:30 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:10:30 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=374 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:10:30 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:10:35 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4860 source=uiautomator stage=fetch_ui_xml xml_bytes=12009
+2026/12/15 00:10:36 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=9 focus_ref=2 stage=parse_hierarchy
+2026/12/15 00:10:57 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:10:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:10:59 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=true mode=diff next_elements=9 next_ocr=0 output_bytes=102 output_lines=1 prev_elements=9
+2026/12/15 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=28534 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/15 00:10:59 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=28535 output_bytes=102 output_lines=1
+2026/12/15 00:11:20 [Automation] automation.request serial=10.0.0.30:5555 title="启动秒表" 统一自动化批次开始 task_id=task_93ed0118dc3f2839c1d9ee3e total=1
+2026/12/15 00:11:20 [Automation] automation.action serial=10.0.0.30:5555 title="启动秒表" 自动化 ADB 命令完成 elapsed_ms=462 failed=false step_index=1 subcommand=shell task_id=task_93ed0118dc3f2839c1d9ee3e
+2026/12/15 00:11:20 [Automation] automation.response serial=10.0.0.30:5555 title="启动秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_93ed0118dc3f2839c1d9ee3e total=1
+2026/12/15 00:12:00 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:12:00 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/15 00:12:00 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/15 00:12:30 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=262
+2026/12/15 00:12:30 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264719872554400 发送=0 丢弃=0
+2026/12/15 00:12:30 [webrtc] 建立桥接失败 serial=10.0.0.30:5555 err=ICE 候选收集超时
+2026/12/15 00:12:30 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264719872554400 state=closed
+2026/12/15 00:14:14 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:14:14 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/15 00:14:14 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/15 00:14:14 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264854336007900 448x1024
+2026/12/15 00:14:20 [rtc] 会话已打开 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/15 00:14:20 [webrtc] 设备 SPS serial=10.0.0.30:5555 profile=64000a sps=19B pps=4B
+2026/12/15 00:14:20 [webrtc] 浏览器不接受设备 profile 64000a，SDP 声明 42e01f serial=10.0.0.30:5555
+2026/12/15 00:14:20 [webrtc] 已生成 offer serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 448x1024
+2026/12/15 00:14:22 [webrtc] 协商完成 serial=10.0.0.30:5555 视频编码=m=video 9 UDP/TLS/RTP/SAVPF 102 a=rtpmap:102 H264/90000
+2026/12/15 00:14:25 [webrtc] 已开始推流 id=10.0.0.30:5555-1797264860602322100
+2026/12/15 00:14:25 [webrtc] 等待首个关键帧，暂丢弃 delta serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100
+2026/12/15 00:14:25 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 state=connecting
+2026/12/15 00:14:31 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 state=connected
+2026/12/15 00:14:40 [webrtc] 开始推流 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 首帧 pts=21544358232us
+2026/12/15 00:15:03 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 state=closed
+2026/12/15 00:15:06 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:62490 settle_ms=0
+2026/12/15 00:15:06 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:15:12 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=5335 xml_bytes=0 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:15:12 [Companion] falling back serial=10.0.0.30:5555 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:15:20 [webrtc] 回收空闲会话 id=10.0.0.30:5555-1797264854336007900
+2026/12/15 00:15:21 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=1017
+2026/12/15 00:15:21 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264854336007900 发送=0 丢弃=0
+2026/12/15 00:15:21 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264854336007900 state=closed
+2026/12/15 00:15:43 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=0 display_width=0 elapsed_ms=36869 source=uiautomator stage=fetch_ui_xml xml_bytes=3837
+2026/12/15 00:16:09 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=4 focus_ref=0 stage=parse_hierarchy
+2026/12/15 00:16:09 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=context canceled stage=ocr_detect
+2026/12/15 00:16:15 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:16:15 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=false mode=diff next_elements=4 next_ocr=0 output_bytes=251 output_lines=5 prev_elements=9
+2026/12/15 00:16:15 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Deskclock elapsed_ms=68247 orientation=portrait package=com.android.deskclock screen=1080x2400
+2026/12/15 00:16:15 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=68247 output_bytes=251 output_lines=5
+2026/12/15 00:16:17 [Automation] automation.request serial=10.0.0.30:5555 title="关闭菜单" 统一自动化批次开始 task_id=task_c9a8f39e2d2a33eb28179106 total=1
+2026/12/15 00:16:21 [Automation] automation.action serial=10.0.0.30:5555 title="关闭菜单" 自动化 ADB 命令完成 elapsed_ms=3955 failed=false step_index=1 subcommand=shell task_id=task_c9a8f39e2d2a33eb28179106
+2026/12/15 00:16:21 [Automation] automation.response serial=10.0.0.30:5555 title="关闭菜单" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_c9a8f39e2d2a33eb28179106 total=1
+2026/12/15 00:16:21 [Automation] automation.request serial=10.0.0.30:5555 title="暂停秒表" 统一自动化批次开始 task_id=task_86f1db478c1e57d945ec4e79 total=1
+2026/12/15 00:16:58 [Automation] automation.action serial=10.0.0.30:5555 title="暂停秒表" 自动化 ADB 命令完成 elapsed_ms=36559 failed=false step_index=1 subcommand=shell task_id=task_86f1db478c1e57d945ec4e79
+2026/12/15 00:16:58 [Automation] automation.response serial=10.0.0.30:5555 title="暂停秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_86f1db478c1e57d945ec4e79 total=1
+2026/12/15 00:17:00 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:59063 settle_ms=0
+2026/12/15 00:17:00 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:17:07 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=7129 xml_bytes=0 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:17:07 [Companion] falling back serial=10.0.0.30:5555 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:17:36 [Automation] automation.error serial=10.0.0.30:5555 title="" 获取 Accessibility 快照失败 error=uiautomator dump: context deadline exceeded stage=fetch_ui_xml
+2026/12/15 00:17:36 [Automation] automation.error serial=10.0.0.30:5555 title="" fetch ui xml: uiautomator dump: context deadline exceeded elapsed_ms=36117
+2026/12/15 00:17:43 [Automation] automation.request serial=10.0.0.30:5555 title="返回桌面" 统一自动化批次开始 task_id=task_f54922ad6c90173de36aa05e total=1
+2026/12/15 00:18:46 [Automation] automation.error serial=10.0.0.30:5555 title="返回桌面" 自动化 ADB 命令完成 elapsed_ms=62922 failed=true step_index=1 subcommand=shell task_id=task_f54922ad6c90173de36aa05e
+2026/12/15 00:18:46 [Automation] automation.error serial=10.0.0.30:5555 title="返回桌面" 统一自动化批次完成 completed=0 failed_line=1 task_id=task_f54922ad6c90173de36aa05e total=1
+2026/12/15 00:18:49 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:59845 settle_ms=0
+2026/12/15 00:18:49 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:18:55 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=6817 xml_bytes=0 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:18:55 [Companion] falling back serial=10.0.0.30:5555 error=adb shell settings get secure enabled_accessibility_services: context deadline exceeded: 
+2026/12/15 00:19:30 [Automation] automation.error serial=10.0.0.30:5555 title="" 获取 Accessibility 快照失败 error=uiautomator dump: context deadline exceeded stage=fetch_ui_xml
+2026/12/15 00:19:30 [Automation] automation.error serial=10.0.0.30:5555 title="" fetch ui xml: uiautomator dump: context deadline exceeded elapsed_ms=41260
+2026/12/15 00:19:39 [Automation] automation.request serial=10.0.0.30:5555 title="电源" 统一自动化批次开始 task_id=task_9e7ca5368ca11ad3ab2f6781 total=1
+2026/12/15 00:19:46 [Automation] automation.action serial=10.0.0.30:5555 title="电源" 自动化 ADB 命令完成 elapsed_ms=6995 failed=false step_index=1 subcommand=shell task_id=task_9e7ca5368ca11ad3ab2f6781
+2026/12/15 00:19:46 [Automation] automation.response serial=10.0.0.30:5555 title="电源" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_9e7ca5368ca11ad3ab2f6781 total=1
+2026/12/15 00:19:46 [Automation] automation.request serial=10.0.0.30:5555 title="唤醒状态" 统一自动化批次开始 task_id=task_175ff9c7ce7c7a65adba47fc total=1
+2026/12/15 00:20:32 [Automation] automation.action serial=10.0.0.30:5555 title="唤醒状态" 自动化 ADB 命令完成 elapsed_ms=45933 failed=false step_index=1 subcommand=shell task_id=task_175ff9c7ce7c7a65adba47fc
+2026/12/15 00:20:32 [Automation] automation.response serial=10.0.0.30:5555 title="唤醒状态" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_175ff9c7ce7c7a65adba47fc total=1
+2026/12/15 00:20:44 [Automation] automation.request serial=10.0.0.30:5555 title="暂停秒表" 统一自动化批次开始 task_id=task_ca2ce93cb70bbde0b6c56a7c total=1
+2026/12/15 00:21:25 [Automation] automation.action serial=10.0.0.30:5555 title="暂停秒表" 自动化 ADB 命令完成 elapsed_ms=41330 failed=false step_index=1 subcommand=shell task_id=task_ca2ce93cb70bbde0b6c56a7c
+2026/12/15 00:21:25 [Automation] automation.response serial=10.0.0.30:5555 title="暂停秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_ca2ce93cb70bbde0b6c56a7c total=1
+2026/12/15 00:21:26 [Automation] automation.request serial=10.0.0.30:5555 title="重置秒表" 统一自动化批次开始 task_id=task_45e934dc3a4afa39eb3e900e total=1
+2026/12/15 00:21:27 [Automation] automation.action serial=10.0.0.30:5555 title="重置秒表" 自动化 ADB 命令完成 elapsed_ms=743 failed=false step_index=1 subcommand=shell task_id=task_45e934dc3a4afa39eb3e900e
+2026/12/15 00:21:27 [Automation] automation.response serial=10.0.0.30:5555 title="重置秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_45e934dc3a4afa39eb3e900e total=1
+2026/12/15 00:21:28 [Automation] automation.request serial=10.0.0.30:5555 title="返回桌面" 统一自动化批次开始 task_id=task_efe09f7f4383a3ee26867cee total=1
+2026/12/15 00:21:29 [Automation] automation.action serial=10.0.0.30:5555 title="返回桌面" 自动化 ADB 命令完成 elapsed_ms=798 failed=false step_index=1 subcommand=shell task_id=task_efe09f7f4383a3ee26867cee
+2026/12/15 00:21:29 [Automation] automation.response serial=10.0.0.30:5555 title="返回桌面" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_efe09f7f4383a3ee26867cee total=1
+2026/12/15 00:21:31 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:53776 settle_ms=0
+2026/12/15 00:21:31 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:21:34 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=2820 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:21:34 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:21:39 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=7329 source=uiautomator stage=fetch_ui_xml xml_bytes=5436
+2026/12/15 00:21:40 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=1 focus_ref=1 stage=parse_hierarchy
+2026/12/15 00:22:01 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:22:02 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:22:02 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=false mode=diff next_elements=1 next_ocr=0 output_bytes=130 output_lines=2 prev_elements=4
+2026/12/15 00:22:02 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Gms elapsed_ms=30485 orientation=landscape package=com.google.android.gms screen=1080x2400
+2026/12/15 00:22:02 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=30496 output_bytes=130 output_lines=2
+2026/12/15 00:22:29 [Automation] automation.request serial=10.0.0.30:5555 title="回到桌面" 统一自动化批次开始 task_id=task_4537c5f98a5cf8b113c87713 total=1
+2026/12/15 00:22:29 [Automation] automation.action serial=10.0.0.30:5555 title="回到桌面" 自动化 ADB 命令完成 elapsed_ms=254 failed=false step_index=1 subcommand=shell task_id=task_4537c5f98a5cf8b113c87713
+2026/12/15 00:22:29 [Automation] automation.response serial=10.0.0.30:5555 title="回到桌面" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_4537c5f98a5cf8b113c87713 total=1
+2026/12/15 00:22:31 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:54001 settle_ms=0
+2026/12/15 00:22:31 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:22:33 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=1677 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:22:33 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:22:37 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=5787 source=uiautomator stage=fetch_ui_xml xml_bytes=37171
+2026/12/15 00:22:38 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=50 focus_ref=50 stage=parse_hierarchy
+2026/12/15 00:22:59 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:23:01 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:23:01 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=false mode=diff next_elements=50 next_ocr=0 output_bytes=1757 output_lines=51 prev_elements=1
+2026/12/15 00:23:01 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Home elapsed_ms=29541 orientation=portrait package=com.miui.home screen=1080x2400
+2026/12/15 00:23:01 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=29587 output_bytes=1757 output_lines=51
+2026/12/15 00:23:52 [Automation] automation.request serial=10.0.0.30:5555 title="校验文本命中" 统一自动化批次开始 task_id=task_25ced32cf865fdd94fb1462a total=1
+2026/12/15 00:23:52 [Automation] automation.observe serial=10.0.0.30:5555 title="校验文本命中" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:23:53 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=457 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:23:53 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:23:57 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本命中" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4917 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_25ced32cf865fdd94fb1462a xml_bytes=37171
+2026/12/15 00:23:58 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本命中" Accessibility 树解析完成 elements=50 focus_ref=50 stage=parse_hierarchy step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:24:19 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本命中" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:24:21 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本命中" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:24:21 [Automation] automation.diff serial=10.0.0.30:5555 title="校验文本命中" 全量渲染完成 is_diff=false mode=full next_elements=50 next_ocr=0 output_bytes=1757 output_lines=51 step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:24:21 [Automation] automation.response serial=10.0.0.30:5555 title="校验文本命中" 感知响应完成 app=Home elapsed_ms=28502 orientation=portrait package=com.miui.home screen=1080x2400 step_index=1 task_id=task_25ced32cf865fdd94fb1462a
+2026/12/15 00:24:21 [Automation] automation.response serial=10.0.0.30:5555 title="校验文本命中" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_25ced32cf865fdd94fb1462a total=1
+2026/12/15 00:24:21 [Automation] automation.request serial=10.0.0.30:5555 title="校验文本未命中" 统一自动化批次开始 task_id=task_ced01a0ebb997d7c80548617 total=1
+2026/12/15 00:24:21 [Automation] automation.observe serial=10.0.0.30:5555 title="校验文本未命中" 感知请求开始 diff=false formats= settle_ms=0 step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:22 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=693 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:24:22 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:24:26 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本未命中" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4797 source=uiautomator stage=fetch_ui_xml step_index=1 task_id=task_ced01a0ebb997d7c80548617 xml_bytes=37171
+2026/12/15 00:24:27 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本未命中" Accessibility 树解析完成 elements=50 focus_ref=50 stage=parse_hierarchy step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:35 [webrtc] 回收空闲会话 id=10.0.0.30:5555-1797264860602322100
+2026/12/15 00:24:35 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=173
+2026/12/15 00:24:35 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797264860602322100 发送=6509 丢弃=427
+2026/12/15 00:24:48 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本未命中" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:48 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="校验文本未命中" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:48 [Automation] automation.diff serial=10.0.0.30:5555 title="校验文本未命中" 全量渲染完成 is_diff=false mode=full next_elements=50 next_ocr=0 output_bytes=1757 output_lines=51 step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:48 [Automation] automation.response serial=10.0.0.30:5555 title="校验文本未命中" 感知响应完成 app=Home elapsed_ms=27052 orientation=portrait package=com.miui.home screen=1080x2400 step_index=1 task_id=task_ced01a0ebb997d7c80548617
+2026/12/15 00:24:48 [Automation] automation.error serial=10.0.0.30:5555 title="校验文本未命中" 统一自动化批次完成 completed=0 failed_line=1 task_id=task_ced01a0ebb997d7c80548617 total=1
+2026/12/15 00:25:24 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:49344: use of closed network connection
+2026/12/15 00:25:24 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:26:37 [ws] shared audio ended serial=10.0.0.30:5555: read tcp 127.0.0.1:59168->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/15 00:26:37 [ws] shared control ended serial=10.0.0.30:5555: read tcp 127.0.0.1:59169->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/15 00:26:37 [scrcpy:10.0.0.30:5555] server 进程退出: exit status 255
+2026/12/15 00:26:37 [ws] shared video ended serial=10.0.0.30:5555: read tcp 127.0.0.1:59167->127.0.0.1:27183: wsarecv: An existing connection was forcibly closed by the remote host.
+2026/12/15 00:26:37 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:63273: use of closed network connection
+2026/12/15 00:26:37 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:26:38 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:26:40 [scrcpy:10.0.0.30:5555] 免推启动失败 (forward: adb forward: exit status 1: adb.exe: device '10.0.0.30:5555' not found
+2026/12/15 00:26:40 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/15 00:26:41 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:26:41 [ws] 启动 server 失败 serial=10.0.0.30:5555: push jar: push server jar: exit status 1: adb: error: failed to get feature set: device '10.0.0.30:5555' not found
+2026/12/15 00:26:48 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:26:48 [scrcpy:10.0.0.30:5555] 设备端 jar 已存在且大小匹配 (732226 bytes)，跳过 push
+2026/12/15 00:26:49 [scrcpy:10.0.0.30:5555] startSession 就绪耗时=1.056s skippedPush=true size=976x2176
+2026/12/15 00:26:49 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/15 00:28:19 [Automation] automation.request serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次开始 task_id=task_48d753ef8a55e27ef2a318cf total=1
+2026/12/15 00:28:20 [Automation] automation.action serial=10.0.0.30:5555 title="打开时钟" 自动化 ADB 命令完成 elapsed_ms=614 failed=false step_index=1 subcommand=shell task_id=task_48d753ef8a55e27ef2a318cf
+2026/12/15 00:28:20 [Automation] automation.response serial=10.0.0.30:5555 title="打开时钟" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_48d753ef8a55e27ef2a318cf total=1
+2026/12/15 00:28:23 [Automation] automation.request serial=10.0.0.30:5555 title="切到秒表" 统一自动化批次开始 task_id=task_9b15b87b92b8ac510893590e total=1
+2026/12/15 00:28:23 [Automation] automation.action serial=10.0.0.30:5555 title="切到秒表" 自动化 ADB 命令完成 elapsed_ms=236 failed=false step_index=1 subcommand=shell task_id=task_9b15b87b92b8ac510893590e
+2026/12/15 00:28:23 [Automation] automation.response serial=10.0.0.30:5555 title="切到秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_9b15b87b92b8ac510893590e total=1
+2026/12/15 00:28:24 [Automation] automation.request serial=10.0.0.30:5555 title="启动秒表" 统一自动化批次开始 task_id=task_572049a83f3abdd4046aad29 total=1
+2026/12/15 00:28:24 [Automation] automation.action serial=10.0.0.30:5555 title="启动秒表" 自动化 ADB 命令完成 elapsed_ms=225 failed=false step_index=1 subcommand=shell task_id=task_572049a83f3abdd4046aad29
+2026/12/15 00:28:24 [Automation] automation.response serial=10.0.0.30:5555 title="启动秒表" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_572049a83f3abdd4046aad29 total=1
+2026/12/15 00:28:29 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:28:29 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/15 00:28:50 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:55869: use of closed network connection
+2026/12/15 00:28:50 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:28:52 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/15 00:28:52 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 976x2176
+2026/12/15 00:29:49 [Automation] automation.error serial=10.0.0.30:5555 title="内置 tap 子命令" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/15 00:29:49 [Automation] automation.error serial=10.0.0.30:5555 title="内置 swipe 子命令" 统一自动化批次完成 completed=0 failed_line=1 total=1
+2026/12/15 00:29:49 [Automation] automation.request serial=10.0.0.30:5555 title="内置 keyevent 子命令" 统一自动化批次开始 task_id=task_08dd354fab8988e1363aa9ee total=1
+2026/12/15 00:29:49 [Automation] automation.response serial=10.0.0.30:5555 title="内置 keyevent 子命令" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_08dd354fab8988e1363aa9ee total=1
+2026/12/15 00:29:51 [Automation] automation.request serial=10.0.0.30:5555 title="" 收到统一感知请求 diff=true formats= remote_addr=127.0.0.1:64920 settle_ms=0
+2026/12/15 00:29:51 [Automation] automation.observe serial=10.0.0.30:5555 title="" 感知请求开始 diff=true formats= settle_ms=0
+2026/12/15 00:29:52 [Companion] snapshot serial=10.0.0.30:5555 elapsed_ms=355 xml_bytes=0 error=companion accessibility service is not enabled
+2026/12/15 00:29:52 [Companion] falling back serial=10.0.0.30:5555 error=companion accessibility service is not enabled
+2026/12/15 00:29:55 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 快照获取完成 display_height=2400 display_width=1080 elapsed_ms=4024 source=uiautomator stage=fetch_ui_xml xml_bytes=37171
+2026/12/15 00:29:56 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" Accessibility 树解析完成 elements=50 focus_ref=50 stage=parse_hierarchy
+2026/12/15 00:30:18 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" OCR 识别失败（降级为仅 Accessibility 感知） error=所有 OCR 服务均不可用 (Indra OCR: Post "http://127.0.0.1:8032/upload": dial tcp 127.0.0.1:8032: connectex: No connection could be made because the target machine actively refused it.; macOCR: Post "http://10.0.0.11:8000/upload": dial tcp 10.0.0.11:8000: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.; PaddleOCR: Post "http://127.0.0.1:8031/upload": dial tcp 127.0.0.1:8031: connectex: No connection could be made because the target machine actively refused it.) stage=ocr_detect
+2026/12/15 00:30:18 [Automation] automation.observe.stage serial=10.0.0.30:5555 title="" 键盘状态检测完成 keyboard_visible=false stage=keyboard_state
+2026/12/15 00:30:18 [Automation] automation.diff serial=10.0.0.30:5555 title="" 差异对比完成 has_prev=true is_diff=true mode=diff next_elements=50 next_ocr=0 output_bytes=90 output_lines=1 prev_elements=50
+2026/12/15 00:30:18 [Automation] automation.response serial=10.0.0.30:5555 title="" 感知响应完成 app=Home elapsed_ms=26336 orientation=portrait package=com.miui.home screen=1080x2400
+2026/12/15 00:30:18 [Automation] automation.response serial=10.0.0.30:5555 title="" 统一感知响应已返回 content_type=text/plain; charset=utf-8 elapsed_ms=26338 output_bytes=90 output_lines=1
+2026/12/15 00:30:24 [Automation] automation.request serial=10.0.0.30:5555 title="内置 tap 子命令" 统一自动化批次开始 task_id=task_a881c5d8641b120c264c6351 total=1
+2026/12/15 00:30:25 [Automation] automation.response serial=10.0.0.30:5555 title="内置 tap 子命令" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a881c5d8641b120c264c6351 total=1
+2026/12/15 00:30:25 [Automation] automation.request serial=10.0.0.30:5555 title="内置 swipe 子命令" 统一自动化批次开始 task_id=task_a412d3ac0db08bcee78339a3 total=1
+2026/12/15 00:30:27 [Automation] automation.response serial=10.0.0.30:5555 title="内置 swipe 子命令" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_a412d3ac0db08bcee78339a3 total=1
+2026/12/15 00:30:28 [Automation] automation.request serial=10.0.0.30:5555 title="回到桌面" 统一自动化批次开始 task_id=task_fb52328968bc08ad4c92f4d2 total=1
+2026/12/15 00:30:28 [Automation] automation.response serial=10.0.0.30:5555 title="回到桌面" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_fb52328968bc08ad4c92f4d2 total=1
+2026/12/15 00:31:35 [Automation] automation.request serial=10.0.0.30:5555 title="结束时钟应用" 统一自动化批次开始 task_id=task_844204a16eff0ca319691eb9 total=1
+2026/12/15 00:31:35 [Automation] automation.action serial=10.0.0.30:5555 title="结束时钟应用" 自动化 ADB 命令完成 elapsed_ms=297 failed=false step_index=1 subcommand=shell task_id=task_844204a16eff0ca319691eb9
+2026/12/15 00:31:35 [Automation] automation.response serial=10.0.0.30:5555 title="结束时钟应用" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_844204a16eff0ca319691eb9 total=1
+2026/12/15 00:31:35 [Automation] automation.request serial=10.0.0.30:5555 title="还原常亮设置" 统一自动化批次开始 task_id=task_bc3269a2e5d30fd4ba91e858 total=1
+2026/12/15 00:31:35 [Automation] automation.action serial=10.0.0.30:5555 title="还原常亮设置" 自动化 ADB 命令完成 elapsed_ms=187 failed=false step_index=1 subcommand=shell task_id=task_bc3269a2e5d30fd4ba91e858
+2026/12/15 00:31:35 [Automation] automation.response serial=10.0.0.30:5555 title="还原常亮设置" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_bc3269a2e5d30fd4ba91e858 total=1
+2026/12/15 00:31:35 [Automation] automation.request serial=10.0.0.30:5555 title="熄屏" 统一自动化批次开始 task_id=task_424b5b177fcf70d437301ade total=1
+2026/12/15 00:31:36 [Automation] automation.action serial=10.0.0.30:5555 title="熄屏" 自动化 ADB 命令完成 elapsed_ms=337 failed=false step_index=1 subcommand=shell task_id=task_424b5b177fcf70d437301ade
+2026/12/15 00:31:36 [Automation] automation.response serial=10.0.0.30:5555 title="熄屏" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_424b5b177fcf70d437301ade total=1
+2026/12/15 00:31:38 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:64737: use of closed network connection
+2026/12/15 00:31:38 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:31:39 [ws] control reader ended serial=10.0.0.30:5555: websocket: close 1005 (no status)
+2026/12/15 00:31:39 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/15 00:31:40 [Automation] automation.request serial=10.0.0.30:5555 title="读取常亮设置" 统一自动化批次开始 task_id=task_92a971a3f6968216e4ad700e total=1
+2026/12/15 00:31:40 [Automation] automation.action serial=10.0.0.30:5555 title="读取常亮设置" 自动化 ADB 命令完成 elapsed_ms=158 failed=false step_index=1 subcommand=shell task_id=task_92a971a3f6968216e4ad700e
+2026/12/15 00:31:40 [Automation] automation.response serial=10.0.0.30:5555 title="读取常亮设置" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_92a971a3f6968216e4ad700e total=1
+2026/12/15 00:31:40 [Automation] automation.request serial=10.0.0.30:5555 title="读取旋转设置" 统一自动化批次开始 task_id=task_51d2a2afa1685b3d6562d6b0 total=1
+2026/12/15 00:31:40 [Automation] automation.action serial=10.0.0.30:5555 title="读取旋转设置" 自动化 ADB 命令完成 elapsed_ms=164 failed=false step_index=1 subcommand=shell task_id=task_51d2a2afa1685b3d6562d6b0
+2026/12/15 00:31:40 [Automation] automation.response serial=10.0.0.30:5555 title="读取旋转设置" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_51d2a2afa1685b3d6562d6b0 total=1
+2026/12/15 00:31:40 [Automation] automation.request serial=10.0.0.30:5555 title="读取旋转角度" 统一自动化批次开始 task_id=task_76705e06dc975b516a4483aa total=1
+2026/12/15 00:31:40 [Automation] automation.action serial=10.0.0.30:5555 title="读取旋转角度" 自动化 ADB 命令完成 elapsed_ms=216 failed=false step_index=1 subcommand=shell task_id=task_76705e06dc975b516a4483aa
+2026/12/15 00:31:40 [Automation] automation.response serial=10.0.0.30:5555 title="读取旋转角度" 统一自动化批次完成 completed=1 failed_line=0 task_id=task_76705e06dc975b516a4483aa total=1

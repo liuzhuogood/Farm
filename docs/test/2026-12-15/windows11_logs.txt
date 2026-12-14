@@ -1,0 +1,206 @@
+Farm Windows 11 测试证据日志 · 2026-12-15
+============================================
+
+0. 基线
+-------
+$ git fetch --all -q && git status -sb
+## main...origin/main
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+（以上 2 个改动为未发布开发内容，本轮未改动、未暂存）
+
+$ git log --since="2026-12-14 00:00" --pretty='%h %ad %s'
+b9e546a 12-14 10:17 test(s12): v2026.12.4 第16次复现#4，当日构建回归通过并补 WebRTC 出画验证
+
+$ git log --since="2026-12-14 00:00" --pretty=%h --name-only | grep -v '^docs/'
+（空：12-14 00:00 之后没有任何非 docs 路径改动，即无运行时功能变动）
+
+$ cat VERSION
+v2026.12.9
+$ grep -c '^- [ ]' docs/versions/v2026.12.9-feature/tasks.md
+2      # 发布段：打标签触发 CI、正式包移动端复测，仍未完成
+
+$ curl -s https://api.github.com/repos/liuzhuogood/Farm/releases/latest
+v2026.12.4  2026-12-04T16:05:01Z
+  farm-windows-gui-amd64.exe 44775936 sha256:9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00
+
+1. 测试机与网络
+---------------
+宿主 10.0.0.12: vmrun list → 1 台运行中（Windows 11 Test.vmx）
+vmnet8 lease: 192.168.244.130 (client-hostname WIN11TEST)
+$ ssh -J liuzhuo@10.0.0.12 test@192.168.244.130 "hostname && cmd /c ver"
+WIN11TEST
+Microsoft Windows [版本 10.0.26100.10251]
+隧道: -L 21989:127.0.0.1:1989 -L 19222:127.0.0.1:9222
+CDP: {"Browser":"Edg/159.0.4402.55"}，视口 1034x770，document.visibilityState=visible
+设备: 10.0.0.30:5555 Redmi M2004J7AC / Android 12 / SDK 31（WiFi ADB，auto_reconnect=true）
+
+2. 测试包下载、传输、安装
+-------------------------
+开发机:
+  44,775,936 bytes
+  shasum -a 256 = 9da03c9e7eac3bb6d1dcaf8eea43448c6de4fe5b9874caf55e0d1a3ac01afa00  == Release digest
+测试机 C:\Users\test\w11-1215\farm-windows-gui-amd64.exe:
+  Hash = 9DA03C9E7EAC3BB6D1DCAF8EEA43448C6DE4FE5B9874CAF55E0D1A3AC01AFA00
+  Length = 44775936
+替换安装:
+  旧进程: farm 4552 (12/14 0:01:49)、Farm 9536 (12/14 0:01:48) → taskkill
+  备份: C:\Users\test\w11-1215\Farm-prev1214.exe.bak (mtime 12/14/2026 00:01:15, 44775936 bytes)
+  安装: C:\Users\test\Desktop\Farm.exe  Length=44775936  LastWriteTime=2026/12/15 0:02:58
+  hash-new = 9DA03C9E7EAC3BB6D1DCAF8EEA43448C6DE4FE5B9874CAF55E0D1A3AC01AFA00
+  :1989 已无 LISTENING（仅 TIME_WAIT）
+
+3. 交互会话启动
+---------------
+计划任务 W11Launch1215（LogonType Interactive，SID S-1-5-21-3051550688-947349123-1589891005-1000）
+  动作: C:\Users\test\Desktop\Farm.exe
+  LastRunTime 2026/12/15 0:03:35，LastTaskResult 267009（运行中）
+  Farm 948、farm 6692（12/15 0:03:35 启动）
+  127.0.0.1:1989 LISTENING pid 6692
+  desktop-ready-948.json → {"url":"http://127.0.0.1:1989","pid":6692}
+
+4. 接口矩阵（Bearer 取 desktop-ready 最新令牌）
+----------------------------------------------
+GET /api/version/health          → {"version":"v2026.12.4"}
+GET /api/version/status          → {"state":"idle","percent":0,"downloaded":0,"total":0,...}
+GET /api/desktop/health  无令牌   → 401
+GET /api/desktop/health  带令牌   → {"status":"ready"} 200
+GET /api/webrtc/poc              → 404（PoC 默认关闭）
+GET /                            → 200
+GET /tasks                       → 200
+GET /api                         → 200
+GET /ai-integrations             → 200（SPA 壳；正确页面路由为 /ai-integration）
+GET /api/openapi.json            → 200 351,454 bytes
+GET /api-docs.html               → 200 20,122 bytes
+GET /fram.skill                  → 200 16,129 bytes
+GET /api/devices                 → 10.0.0.30:5555 device auto_reconnect=true battery=100
+GET /api/adb/lan                 → {"enabled":false,"port":5555}
+GET /api/automation/devices      → 设备 "Redmi" · serial "10.0.0.30:5555" · 在线
+
+GET /api/version/check（本轮失败，环境原因）
+  {"current_version":"v2026.12.4","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+  guest DNS 复核:
+    DNS Servers = 192.168.244.2
+    api.github.com -> FAIL: This operation returned because the timeout period expired
+    github.com     -> FAIL: This operation returned because the timeout period expired
+    www.baidu.com  -> FAIL: This operation returned because the timeout period expired
+  → 虚机 NAT DNS 转发整体不可用，非版本检查回归；接口按约定返回 current_version + error，服务未崩。
+
+GET /api/dependencies
+  adb            installed=true  version=Android Debug Bridge version 1.0.41
+                 path=...\com.farm.desktop\dependencies\adb\adb.exe
+  scrcpy-server  installed=true  version=与 App 配套（内置）
+  python         installed=false（未在 PATH 中找到 python）
+  keys: tools / paths / configurable / managed / config
+
+5. 局域网 ADB 开关（CDP 真实鼠标点击）
+--------------------------------------
+before:  #lan-adb aria-checked=false  alert=false
+click1:  aria-checked=true   → GET /api/adb/lan {"enabled":true,"port":5555}
+click2:  aria-checked=false  → GET /api/adb/lan {"enabled":false,"port":5555}
+两个方向均无 [role=alert]。
+
+6. 设备预处理
+-------------
+act: adb shell input keyevent KEYCODE_WAKEUP         → 完成 1/1
+act: adb shell input swipe 540 1900 540 1100 250     → 完成 1/1
+act: adb shell settings put global stay_on_while_plugged_in 3 → 完成 1/1（测试期间保持常亮）
+act: adb shell monkey -p com.android.deskclock 1     → 完成 1/1
+observe: button "秒表" @514,255 → tap 后 selected
+act: adb shell input tap 539 2230                    → 完成 1/1（启动秒表，供帧差与 WebRTC 校验）
+
+7. WS 投屏出画
+---------------
+canvas {"w":448,"h":1024,"rect":[310,85,282,645]}  页面 http://127.0.0.1:1989/player?serial=10.0.0.30:5555
+帧差 t1 diff_pixels=1927 / 458752，t2 diff_pixels=2254 / 458752（秒表数字跳动）
+dark_ratio = 0.007  → 画面非黑
+
+8. 镜像点击下传
+---------------
+CDP 鼠标 (mouseMoved → mousePressed → mouseReleased) 点击镜像设备坐标 (996,136)「更多设置」
+设备弹层出现菜单「作息管理 / 生活早报 / 设置」（截图 windows11_06-player-tap.png）
+
+9. WebRTC 出画
+--------------
+第 1 次 offer: 30 s 后失败 {"error":"ICE 候选收集超时"}
+  desktop.log: [rtc] 会话已打开 448x1024 → [webrtc] 设备 SPS profile=64000a → 浏览器不接受，SDP 声明 42e01f
+  → ice WARNING Failed to set gatheringState to GatheringStateComplete: the agent is closed
+  → [webrtc] 建立桥接失败 err=ICE 候选收集超时
+第 2 次 offer（同参数重试）: 0.725 s 返回 {"codec":"h264","height":1024,"id":"10.0.0.30:5555-1797264854336007900",...}
+本轮实测（页面上下文 RTCPeerConnection）:
+  offer/answer {"id":"10.0.0.30:5555-1797264860602322100","codec":"h264","w":448,"h":1024,"status":200,"body":"{\"ok\":true}","cands":1}
+  t=00s conn=connecting
+  t=04s conn=connecting pair={bytesReceived:0,bytesSent:2926}
+  t=08s conn=connected
+  t=12s conn=connected pair={bytesReceived:795,bytesSent:4956}
+  t=16s conn=connected inbound={framesDecoded:57,bytesReceived:108506,packetsLost:0,w:448,h:1024}
+        probe video={readyState:4,currentTime:3.07,vw:448,vh:1024}
+  （截图 windows11_07-player-webrtc.png：探针 video 03:24.60 与 WS 镜像 03:24.46 并行）
+
+10. 页面渲染
+------------
+/tasks            → Farm - 任务记录（列出本轮任务，回归测试任务 done）
+/api              → Farm - API（服务地址 http://127.0.0.1:1989）
+/ai-integration   → Farm - AI 集成（Codex / Claude Code / Work… 接入卡片）
+/settings/dependencies → 依赖设置（ADB 1.0.41 内置、scrcpy-server 配套、Python 未安装）
+/settings/about   → 关于（当前版本 v2026.12.4）
+
+11. 自动化 observe / act / check
+--------------------------------
+GET  /api/automation/observe  → 200
+  screen 1080x2400 · app: Home (com.miui.home) · portrait · focus [50]
+  [3] button "智能助理" @462,1979 …
+act tap @540,1200      → 完成 1/1
+act swipe @540,1600 @540,900 260 → 完成 1/1
+act keyevent home      → 完成 1/1
+act check 智能助理     → 完成 1/1，第 1 行 check：命中（1/1），匹配来源 tree:uiautomator
+act check zzz不存在文本 → 状态 失败，完成 0/1，check_not_matched（预期）
+act tap 540 1200（无 @）→ 失败 invalid_params: "tap params must be @X,Y"（参数格式按约定）
+POST /api/v1/vision/check kind=text → check_failed：OCR 服务不可用（Indra OCR 8032 拒绝、macOCR 10.0.0.11:8000 超时）
+  → 本轮环境未提供 OCR 后端；文本判定改用 act 的 check 子命令（uiautomator 树）
+
+任务生命周期:
+  POST /api/automation/tasks?serial=…&title=回归测试任务 → 201 state=running
+  POST /api/automation/tasks/<id>/finish（空正文）      → 400 {"code":"invalid_request","error":"EOF"}
+  POST /api/automation/tasks/<id>/finish {"outcome":"done","summary":"…"} → 200 state=done，summary 落库
+  GET  /api/automation/tasks/<id>、GET /api/automation/tasks → 200
+  任务总数 75（含本轮 20+ 条）
+
+12. ADB 重启与复测
+------------------
+POST /api/adb/restart → {"ok":true} 200
+10 次 ×9 s 轮询 /api/devices:
+  poll [('10.0.0.30:5555','device',True,100)] × 10  （全部 online，auto_reconnect=true）
+ADB 重启后 WS:
+  canvas {"w":976,"h":2176,"rect":[306,85,289,645]}
+  t1 diff_pixels=12252 / 2123776，t2 diff_pixels=11950 / 2123776，dark_ratio=0.006
+  （截图 windows11_13-player-ws-after-adb-restart.png）
+
+13. 小窗与原生窗口
+------------------
+设备卡片中心点击 → 浮出小窗: canvas 976×2176 在 327×729 容器内（截图 14）
+原生窗口取证（交互计划任务 W11Cap1215 + SetThreadExecutionState 唤醒 + CopyFromScreen）:
+  Farm 桌面窗口最大化，设备列表内实时镜像 00:58.43，任务栏时钟 2026/12/15 0:20
+  （截图 windows11_16-desktop-native.png，161,011 bytes）
+
+14. 收尾
+--------
+act: adb shell am force-stop com.android.deskclock    → 完成 1/1
+act: adb shell settings put global stay_on_while_plugged_in 0 → 完成 1/1
+act: adb shell input keyevent KEYCODE_SLEEP           → 完成 1/1
+GET /api/devices → 10.0.0.30:5555 device screen_on=False locked=True
+settings: stay_on_while_plugged_in=0, accelerometer_rotation=1, user_rotation=0（与基线一致）
+msedge 进程 9 → 0（桌面端 msedgewebview2 保留）
+Farm 948 + farm 6692 继续运行，127.0.0.1:1989 LISTENING；桌面 Farm.exe 44,775,936 bytes / 2026/12/15 0:02:58
+GET /api/version/health → v2026.12.4；GET /api/desktop/health → {"status":"ready"}
+
+15. 观察项
+----------
+- 秒表计时期间（持续动画）observe / act 统一自动化返回
+  {"code":"observe_failed","message":"fetch ui xml: uiautomator dump: context deadline exceeded"}
+  act 侧表现为 automation_cancelled: "context deadline exceeded"（连 keyevent back 也会失败）。
+  停表（暂停+重置）后 3 秒内恢复 200，不判为接口故障。
+- act 指令行里写 `adb shell dumpsys power | grep …` 会被当成 dumpsys 参数（Bad window command），
+  且 dumpsys power 全文上千行 wake-lock 历史会淹没结果；熄屏判断改用 /api/devices 的 screen_on / screen_locked。
+- 虚机时钟在本轮中途由 ~22:2x 跳到 00:2x，desktop.log 前后时间戳错位约 2 小时，取样时以 Get-Date 校准。
+- 首次 WebRTC offer 30 s 超时（ICE 候选收集超时），同参数重试 0.7 s 成功；属可重试的瞬态。
