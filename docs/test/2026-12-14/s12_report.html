@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm S12 测试报告 · 2026-12-14</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#596579;--blue:#155eef;--line:#dbe2ec;--pass:#087443;--fail:#b42318;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:36px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 18px #14213d0a}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}.muted{color:var(--muted)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:var(--pass);font-weight:700;margin-right:6px}
+.badge.bad{background:#fdecea;color:var(--fail)}
+.badge.warn{background:#fff4e0;color:#a26000}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:12px}.metric strong{display:block;font-size:18px}.metric small{color:var(--muted)}
+ul{padding-left:22px;margin:0}li{margin:7px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:9px 12px;color:var(--muted);font-size:13px}
+a{color:var(--blue)}code{background:#eef2f7;border-radius:5px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef2f7;vertical-align:top}th{width:150px;color:var(--muted);font-weight:500}
+.pass{color:var(--pass);font-weight:600}.fail{color:var(--fail);font-weight:600}
+</style>
+</head>
+<body><main>
+<section class="card">
+  <h1>Farm S12 测试报告</h1>
+  <p class="muted">2026-12-14 · main <code>b28ef16</code> · VERSION <code>v2026.12.9</code> · 目标机 S12（MacBookPro11,3 · macOS 11.7.6 <code>20G1231</code> · x86_64 · Intel i7-4850HQ · 16 GB）· 开发机 headless Chrome 158 + CDP 经 <code>22989</code> 隧道渲染 · 设备 Redmi（Android 12 / MIUI，全程在线）</p>
+  <p><span class="badge bad">正式包 v2026.12.4 仍崩溃（#4 第 16 次）</span><span class="badge">当日 main 构建替换后全量回归通过</span><span class="badge warn">本轮无运行时改动</span><span class="badge">WebRTC 出画本轮首次验证通过</span></p>
+  <div class="grid">
+    <div class="metric"><small>测试包</small><strong>v2026.12.4</strong><small>摘要 = Release digest <code>a9803d3b…28dc3d4</code>（两侧一致）</small></div>
+    <div class="metric"><small>正式包启动</small><strong class="fail">dyld 拒绝启动</strong><small><code>minos 12.0</code>，缺 <code>_SecTrustCopyCertificateChain</code>，CLI rc=134</small></div>
+    <div class="metric"><small>当日构建</small><strong class="pass">minos 11.0</strong><small>校验脚本 PASS，第 1 次轮询起服务常驻，10 次无波动</small></div>
+    <div class="metric"><small>接口矩阵</small><strong>11/11 · 200</strong><small>鉴权、依赖、设备、ADB 开关、自动化全通过</small></div>
+    <div class="metric"><small>WS 投屏</small><strong>448×1024 h264</strong><small>帧差 <code>0.9584</code>（桌面）/ <code>0.3871</code>（手机）</small></div>
+    <div class="metric"><small>WebRTC</small><strong>11 → 66 帧</strong><small>25 s 内解码增长，媒体端口落在 <code>50000-50099</code>，<code>发送=115 丢弃=0</code></small></div>
+    <div class="metric"><small>界面回归</small><strong>桌面 8 + 手机 8</strong><small>无横向溢出；小窗比例 <code>0.4375</code>，小窗帧差 <code>0.9862</code></small></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>结果</h2>
+  <table>
+    <tr><th>通过</th><td>Release 包下载与两侧摘要核验、固定挂载点安装与卸载、当日 <code>main</code> 构建（<code>minos 11.0</code>，校验 PASS）替换与启动、令牌鉴权边界（<code>/api/desktop/health</code> 无令牌 401 / 带令牌 200；<code>/api/devices</code> 等免令牌 200）、11 条路由矩阵、依赖清单、设备遥测、<code>/api/adb/lan</code> 往返与字段校验、自动化 <code>act</code>/<code>observe</code>/任务列表、WebRTC offer/answer 出画与媒体端口、桌面端 8 页与手机端 8 页视觉回归、WS 投屏出画与帧流动、首页小窗打开与三档视口面积自适应、小窗帧流动。</td></tr>
+    <tr><th>未通过</th><td>正式包 <code>v2026.12.4</code> 在 macOS 11.7.6 上替换安装后启动即被 dyld 终止：<code>farm</code> 崩溃报告为 <code>DYLD, [0x4] Symbol missing</code>（缺 <code>_SecTrustCopyCertificateChain</code>，<code>built for Mac OS X 12.0</code>），CLI 复现 <code>rc=134</code>；<code>farm-gui</code> 随 sidecar 失败 SIGABRT（panic 落在 <code>did_finish_launching</code>）。即 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 第 16 次复现。</td></tr>
+    <tr><th>变更范围</th><td>12-13 10:09（<code>b28ef16</code>）→ 12-14 10:00 期间 <code>main</code> 没有业务提交（仅 t3 checkpoint 引用），<strong>非 docs 路径改动数为 0</strong>；<code>releases/latest</code> 仍为 <code>v2026.12.4</code>。因此本轮按同包回归 + 补齐上轮未覆盖项（WebRTC）执行。</td></tr>
+    <tr><th>观察项</th><td>① S12 出网异常（<code>baidu.com</code>、<code>api.github.com</code> 均 http=000，网关可 ping 通），<code>/api/version/check</code> 报 <code>no such host</code>，属环境项；② 设备休眠时自动化 <code>act</code> 仍返回「已完成」但画面不变，小窗帧差约 0，唤醒后重测 0.9862；③ 原生窗口被 UURemote 与系统弹窗遮挡且远端 <code>screencapture</code> 有陈旧帧；④ <code>/files</code> 无设备文件上下文，渲染空态与骨架行；⑤ 残留 21989 隧道指向 Windows 测试链，本轮改用 22989。</td></tr>
+    <tr><th>工作区隔离</th><td>前台工作区有 2 个与本轮无关的在研改动（<code>desktop/src/links.rs</code>、<code>frontend/src/components/player/FloatingPlayer.vue</code>）。本轮未 <code>stash</code>、未修改，构建改在 <code>git worktree add --detach /tmp/farm-clean-main b28ef16</code> 的干净副本上完成，避免把在研代码打进当日包。</td></tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>关键证据</h2>
+  <h3>阶段一：正式包（不通过）</h3>
+  <ul>
+    <li>下载：<code>farm-v2026.12.4-macos-amd64-gui.dmg</code> 22,707,648 字节，开发机与 S12 侧 <code>shasum -a 256</code> 均为 <code>a9803d3b…28dc3d4</code>，与 Release digest 一致。</li>
+    <li>包内：bundle <code>2026.12.4</code>、<code>LSMinimumSystemVersion=10.13</code>、<code>farm</code> <code>minos 12.0</code>、<code>SecTrustCopyCertificateChain</code> 引用 1 处；<code>macos-min-system.mjs</code> 断言 <code>minos=12.0 高于声明的 11.0</code>。</li>
+    <li>启动：<code>open -a</code> rc=0，6 次 2 秒轮询仅 <code>farm-gui</code>(47926) 闪现，1989 未监听、无 <code>desktop-endpoint.json</code>；崩溃报告 <code>farm_2026-12-14-100224</code> / <code>farm-gui_2026-12-14-100224</code>。</li>
+  </ul>
+  <h3>阶段二：当日构建（通过）</h3>
+  <ul>
+    <li><code>vue-tsc -b</code> + <code>vite build</code> 594 ms；<code>GOOS=darwin GOARCH=amd64 node scripts/go-build.mjs -o farm-amd64 .</code> 输出 <code>minOS 11.0（声明 11.0）</code>，40,540,864 字节，sha256 <code>b41a4ab0…</code>（与 12-13 同源构建逐字节一致）；<code>macos-min-system.mjs farm-amd64</code> → PASS。</li>
+    <li>替换后 <code>farm</code> <code>minos 11.0</code>、<code>codesign</code> rc=0；<code>farm-gui</code>(48094) + <code>farm</code>(48097) 常驻，1989 LISTEN，<code>/api/desktop/health</code> 200 <code>{"status":"ready"}</code>，10 次轮询无波动，<code>desktop.log</code> 2026-12-14 全天 <code>ERROR</code> 0 行。</li>
+  </ul>
+  <h3>阶段三：接口与自动化</h3>
+  <ul>
+    <li>路由矩阵 11/11 200（SPA 各 1760B、OpenAPI 351,454B、fram.skill 16,129B）；<code>/api/version/check</code> 因测试机出网失败返回错误字段，<code>current_version=v2026.12.9</code> 正确。</li>
+    <li>自动化：<code>act?title=…&amp;serial=…</code> 纯文本 <code>adb shell input keyevent KEYCODE_WAKEUP</code>、<code>wm dismiss-keyguard</code>、<code>adb shell input swipe</code>、<code>keyevent KEYCODE_HOME</code> 均完成；<code>observe</code> 唤醒后 200（<code>1080×2400 · com.miui.home</code>）；任务列表收尾 26 条（含本轮 12 条）。</li>
+    <li>WebRTC：<code>offer</code> 返回 <code>h264 448×1024</code>，<code>answer</code> 200 后 <code>connected</code>；<code>getStats</code> 采样 <code>framesDecoded 11→22→55→66</code>、<code>bytesReceived 192,770→811,681</code>；会话存活期 <code>lsof -nP -iUDP -a -p 48097</code> 命中 <code>50000-50099</code>（<code>10.0.0.12:50003</code> 等 6 条）；<code>DELETE /api/webrtc/session</code> 后服务端记录 <code>发送=115 丢弃=0</code>、<code>[rtc] 会话已关闭 … dropped=0</code>。</li>
+  </ul>
+  <h3>阶段四：界面、投屏与小窗</h3>
+  <ul>
+    <li>投屏：服务端 <code>[ws] server 就绪 … codec=h264 448x1024</code>；桌面 canvas 339×775（0.4374）帧差 <code>0.9584</code>，手机 297×679（0.4374）帧差 <code>0.3871</code>。</li>
+    <li>小窗：首页按 serial 定位卡片矩形（268×478）点击打开；1440×900 → 350×800（0.4375）、800×500 → 201×459（0.4379）、390×844 → 349×798（0.4373）；唤醒后小窗内切应用抽屉帧差 <code>0.9862</code>。</li>
+    <li>界面：桌面 8 页 <code>scrollWidth === innerWidth === 1440</code>、侧栏 236px 可见；手机 390×844（@2x）8 页均出现底部「手机端主导航」（设备/任务/AI/API/设置，390×57）、侧栏隐藏、<code>scrollWidth === innerWidth === 390</code>。</li>
+  </ul>
+  <h3>证据截图</h3>
+  <div class="gallery">
+    <figure class="shot"><a href="s12_01-official-crash.png"><img src="s12_01-official-crash.png" alt="正式包崩溃"></a><figcaption>01 正式包崩溃报告：farm-gui panic 于 did_finish_launching（Version 2026.12.4）</figcaption></figure>
+    <figure class="shot"><a href="s12_02-ui-home.png"><img src="s12_02-ui-home.png" alt="设备列表"></a><figcaption>02 桌面端设备列表（1440×900，卡片显示 alias 与遥测）</figcaption></figure>
+    <figure class="shot"><a href="s12_08-ui-tasks.png"><img src="s12_08-ui-tasks.png" alt="任务记录"></a><figcaption>08 任务记录（含本轮自动化任务）</figcaption></figure>
+    <figure class="shot"><a href="s12_09-ui-api.png"><img src="s12_09-ui-api.png" alt="API"></a><figcaption>09 API 页（服务地址显示隧道端口 22989）</figcaption></figure>
+    <figure class="shot"><a href="s12_13-ui-settings.png"><img src="s12_13-ui-settings.png" alt="设置"></a><figcaption>13 通用设置</figcaption></figure>
+    <figure class="shot"><a href="s12_14-ui-deps.png"><img src="s12_14-ui-deps.png" alt="依赖"></a><figcaption>14 依赖设置（ADB / Python / scrcpy-server 均已安装）</figcaption></figure>
+    <figure class="shot"><a href="m_02-ui-home.png"><img src="m_02-ui-home.png" alt="手机端首页"></a><figcaption>手机端首页 390×844（底部「手机端主导航」，无横向溢出）</figcaption></figure>
+    <figure class="shot"><a href="m_08-ui-tasks.png"><img src="m_08-ui-tasks.png" alt="手机端任务"></a><figcaption>手机端任务记录</figcaption></figure>
+    <figure class="shot"><a href="s12_19-ui-player-a.png"><img src="s12_19-ui-player-a.png" alt="桌面投屏"></a><figcaption>19 桌面端投屏页：339×775 实时镜像</figcaption></figure>
+    <figure class="shot"><a href="s12_19-ui-player-b.png"><img src="s12_19-ui-player-b.png" alt="桌面投屏帧 B"></a><figcaption>19b 3 s 后帧 B（设备切到应用抽屉，帧差 0.9584）</figcaption></figure>
+    <figure class="shot"><a href="s12_18-m-player-b.png"><img src="s12_18-m-player-b.png" alt="手机端投屏"></a><figcaption>18 手机端投屏页 297×679（设备当前应用实时画面）</figcaption></figure>
+    <figure class="shot"><a href="s12_20-ui-float.png"><img src="s12_20-ui-float.png" alt="首页小窗"></a><figcaption>20 首页小窗：350×800 实时镜像（比例 0.4375）</figcaption></figure>
+    <figure class="shot"><a href="s12_21-float-800x500.png"><img src="s12_21-float-800x500.png" alt="小窗 800x500"></a><figcaption>21 小窗 800×500 视口：201×459（比例 0.4379）</figcaption></figure>
+    <figure class="shot"><a href="s12_23-float-frames-b.png"><img src="s12_23-float-frames-b.png" alt="小窗帧流动"></a><figcaption>23b 小窗帧流动帧 B（唤醒后切应用抽屉，帧差 0.9862）</figcaption></figure>
+    <figure class="shot"><a href="s12_26-webrtc.png"><img src="s12_26-webrtc.png" alt="WebRTC"></a><figcaption>26 WebRTC 会话页面（framesDecoded 11→66，媒体端口 50000-50099）</figcaption></figure>
+    <figure class="shot"><a href="s12_25-native-app.png"><img src="s12_25-native-app.png" alt="原生窗口"></a><figcaption>25 原生 App 窗口（存在性证据；被 UURemote/系统弹窗遮挡且有陈旧帧）</figcaption></figure>
+  </div>
+</section>
+
+<section class="card">
+  <h2>未覆盖与建议</h2>
+  <ul>
+    <li>未覆盖：设备旋转后的横屏小窗（Redmi 侧 <code>settings put system user_rotation</code> / <code>cmd window user-rotation lock</code> 无效，已知限制）、应用内更新执行（依赖出网）、macOS 10.13–10.15、Windows/Linux 侧本轮。</li>
+    <li>根因未变：Go 1.25 起 darwin <code>minos</code> 固定 12.0 且 <code>crypto/x509</code> 引用 macOS 12 专属 <code>SecTrustCopyCertificateChain</code>；<code>v2026.12.4</code> 包内 <code>farm</code> 仍是旧构建。<code>docs/versions/v2026.12.5-fix/tasks.md</code> 的「正式 DMG 发布后在 S12 复测替换安装」仍无法勾选。</li>
+    <li>建议把 <code>scripts/verification/macos-min-system.mjs</code> 纳入 DMG 发布门禁（本轮对正式包 <code>farm</code> 直接断言失败，可提前拦住同类问题）。</li>
+    <li>S12 出网 DNS 需人工排查，否则「检查更新」类用例在 S12 上无法验证。</li>
+    <li>已在 <a href="https://github.com/liuzhuogood/Farm/issues/4">#4</a> 追加当日复测说明（第 16 次），不新建 issue。</li>
+  </ul>
+  <p class="muted">步骤与日志：<a href="s12_steps.md">s12_steps.md</a> · <a href="s12-logs.txt">s12-logs.txt</a></p>
+</section>
+</main></body></html>

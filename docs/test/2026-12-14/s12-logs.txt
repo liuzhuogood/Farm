@@ -1,0 +1,412 @@
+==================== 01-env ====================
+=== 环境 2026-12-14 10:01:42 CST ===
+dev: macOS 26.7.1 arm64
+repo: b28ef16 v2026.12.9
+-- S12 --
+ProductName:	macOS
+ProductVersion:	11.7.6
+BuildVersion:	20G1231
+x86_64
+Intel(R) Core(TM) i7-4850HQ CPU @ 2.30GHz
+17179869184
+2026年12月14日 星期一 10时01分43秒 CST
+/dev/disk1s5s1  113Gi   19Gi   26Gi    43%  553797 1180977963    0%   /
+
+==================== 03-scp-verify ====================
+-rw-r--r--  1 liuzhuo  wheel  22707648 12 14 10:01 farm-v2026.12.4-macos-amd64-gui.dmg
+a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4  farm-v2026.12.4-macos-amd64-gui.dmg
+
+==================== 04-mount ====================
++ hdiutil detach /tmp/s12-1214/mnt
++ hdiutil attach -nobrowse -readonly -mountpoint /tmp/s12-1214/mnt /tmp/s12-1214/farm-v2026.12.4-macos-amd64-gui.dmg
+正在检查“Protective Master Boot Record (MBR : 0)”的校验和…
+Protective Master Boot Record (MBR :：已验证CRC32 $275CA650
+正在检查“GPT Header (Primary GPT Header : 1)”的校验和…
+ GPT Header (Primary GPT Header : 1)：已验证CRC32 $A654454C
+正在检查“GPT Partition Data (Primary GPT Table : 2)”的校验和…
+GPT Partition Data (Primary GPT Tabl：已验证CRC32 $148A77C5
+正在检查“ (Apple_Free : 3)”的校验和…
+                    (Apple_Free : 3)：已验证CRC32 $00000000
+正在检查“disk image (Apple_HFS : 4)”的校验和…
+          disk image (Apple_HFS : 4)：已验证CRC32 $A426E01E
+正在检查“ (Apple_Free : 5)”的校验和…
+                    (Apple_Free : 5)：已验证CRC32 $00000000
+正在检查“GPT Partition Data (Backup GPT Table : 6)”的校验和…
+GPT Partition Data (Backup GPT Table：已验证CRC32 $148A77C5
+正在检查“GPT Header (Backup GPT Header : 7)”的校验和…
+  GPT Header (Backup GPT Header : 7)：已验证CRC32 $01BE898E
+已验证CRC32 $BB8B38AD
+/dev/disk2          	GUID_partition_scheme          	
+/dev/disk2s1        	Apple_HFS                      	/private/tmp/s12-1214/mnt
+rc=0
++ echo rc=0
++ ls -la /tmp/s12-1214/mnt
+total 2448
+drwxr-xr-x@ 6 liuzhuo  staff      272 12  5 00:03 .
+drwxr-xr-x  5 liuzhuo  wheel      160 12 14 10:01 ..
+-rw-r--r--@ 1 liuzhuo  staff  1244590 12  5 00:03 .VolumeIcon.icns
+lrwxr-xr-x  1 liuzhuo  staff       13 12  5 00:03 Applications -> /Applications
+drwxr-xr-x  3 liuzhuo  staff      102 12  5 00:03 Farm.app
+-rw-r--r--  1 liuzhuo  staff     1131 12  5 00:03 解决打开报错指引.txt
+
+==================== 05-pkg-inspect ====================
+--- bundle version ---
+2026.12.4
+Unknown format specifier: raw
+plutil: [command_option] [other_options] file...
+The file '-' means stdin
+Command options are (-lint is the default):
+ -help                         show this message and exit
+ -lint                         check the property list files for syntax errors
+ -convert fmt                  rewrite property list files in format
+                               fmt is one of: xml1 binary1 json swift objc
+                               note: objc can additionally create a header by adding -header
+ -insert keypath -type value   insert a value into the property list before writing it out
+                               keypath is a key-value coding key path, with one extension:
+                               a numerical path component applied to an array will act on the object at that index in the array
+                               or insert it into the array if the numerical path component is the last one in the key path
+                               type is one of: bool, integer, float, date, string, data, xml, json
+                               -bool: YES if passed "YES" or "true", otherwise NO
+                               -integer: any valid 64 bit integer
+                               -float: any valid 64 bit float
+                               -string: UTF8 encoded string
+                               -date: a date in XML property list format, not supported if outputting JSON
+                               -data: a base-64 encoded string
+                               -xml: an XML property list, useful for inserting compound values
+                               -json: a JSON fragment, useful for inserting compound values
+                               value YES, NO, a number, a date, or a base-64 encoded blob of data
+ -replace keypath -type value  same as -insert, but it will overwrite an existing value
+ -remove keypath               removes the value at 'keypath' from the property list before writing it out
+ -extract keypath fmt          outputs the value at 'keypath' in the property list as a new plist of type 'fmt'
+                               fmt is one of: xml1 binary1 json
+ -p                            print property list in a human-readable fashion
+                               (not for machine parsing! this 'format' is not stable)
+There are some additional optional arguments that apply to the -convert, -insert, -remove, -replace, and -extract verbs:
+ -s                            be silent on success
+ -o path                       specify alternate file path name for result;
+                               the -o option is used with -convert, and is only
+                               useful with one file argument (last file overwrites);
+                               the path '-' means stdout
+ -e extension                  specify alternate extension for converted files
+ -r                            if writing JSON, output in human-readable form
+ --                            specifies that all further arguments are file names
+/tmp/s12-1214/mnt/Farm.app/Contents/Info.plist: <unknown error>
+--- files ---
+total 92000
+-rwxr-xr-x  1 liuzhuo  staff  28749488 12  5 00:03 farm
+-rwxr-xr-x  1 liuzhuo  staff  18353744 12  5 00:03 farm-gui
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /tmp/s12-1214/mnt/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /tmp/s12-1214/mnt/Farm.app/Contents/MacOS/farm-gui
+--- LC_BUILD_VERSION minos (farm) ---
+      cmd LC_BUILD_VERSION
+  cmdsize 24
+ platform 1
+    minos 12.0
+      sdk 12.0
+--- macOS 12 symbols ---
+1
+--- codesign ---
+Executable=/private/tmp/s12-1214/mnt/Farm.app/Contents/MacOS/farm-gui
+Identifier=com.farm.desktop
+Format=app bundle with Mach-O thin (x86_64)
+CodeDirectory v=20500 size=142353 flags=0x10002(adhoc,runtime) hashes=4442+3 location=embedded
+Signature=adhoc
+Info.plist entries=15
+
+==================== 05b-state ====================
+10.13
+--- installed before ---
+2026.12.4
+a6ce00306d393c46a4ce788b354adb045b360774f47d8e3d07c82bed5cc7d7ef  /Applications/Farm.app/Contents/MacOS/farm
+53679 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen
+farm    53679 liuzhuo    9u  IPv4 0x29200bb6954a3b93      0t0  TCP 127.0.0.1:1989 (LISTEN)
+
+==================== 06-install ====================
+       0
+rm rc=0
+cp rc=0
+xattr rc=0
+c542f515a7e50df192acfbe5ff960cd575bfca3356cf0cbf03f75e763596d70c  /Applications/Farm.app/Contents/MacOS/farm
+d70383a276f825797c226b433c3a697df9e02b66a2fcbe99b13fb7e78bfd0317  /Applications/Farm.app/Contents/MacOS/farm-gui
+    minos 12.0
+"disk2" ejected.
+detach rc=0
+
+==================== 07-launch ====================
+1
+open rc=0
+poll 1: pids=[47926 ] listen=[] health=000
+poll 2: pids=[] listen=[] health=000
+poll 3: pids=[] listen=[] health=000
+poll 4: pids=[] listen=[] health=000
+poll 5: pids=[] listen=[] health=000
+poll 6: pids=[] listen=[] health=000
+ls: /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-endpoint.json: No such file or directory
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm-gui_2026-12-14-100224_1234deMacBook-Pro.crash
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm_2026-12-14-100224_1234deMacBook-Pro.crash
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm_2026-12-13-100140_1234deMacBook-Pro.crash
+/Users/liuzhuo/Library/Logs/DiagnosticReports/farm-gui_2026-12-13-100129_1234deMacBook-Pro.crash
+
+==================== 08-crash ====================
+=== farm crash 10:02 ===
+Process:               farm [47940]
+Path:                  /Applications/Farm.app/Contents/MacOS/farm
+Version:               ???
+Code Type:             X86-64 (Native)
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+Exception Note:        EXC_CORPSE_NOTIFY
+Termination Reason:    DYLD, [0x4] Symbol missing
+  Symbol not found: _SecTrustCopyCertificateChain
+  Symbol not found: _SecTrustCopyCertificateChain
+=== farm-gui crash ===
+Process:               farm-gui [47926]
+Version:               2026.12.4 (2026.12.4)
+Exception Type:        EXC_CRASH (SIGABRT)
+Exception Codes:       0x0000000000000000, 0x0000000000000000
+Exception Note:        EXC_CORPSE_NOTIFY
+=== CLI ===
+dyld: Symbol not found: _SecTrustCopyCertificateChain
+  Referenced from: /Applications/Farm.app/Contents/MacOS/farm (which was built for Mac OS X 12.0)
+  Expected in: /System/Library/Frameworks/Security.framework/Versions/A/Security
+ in /Applications/Farm.app/Contents/MacOS/farm
+rc=0
+cli rc=134
+bash: line 1: 48033 Abort trap: 6           /Applications/Farm.app/Contents/MacOS/farm --no-gui --help > /dev/null 2>&1
+sudo-nopass=yes
+shot rc=0
+-rw-r--r--@ 1 liuzhuo  wheel  769747 12 14 10:02 /tmp/s12-1214/out/crash-dialog.png
+
+==================== 09-dismiss ====================
+/usr/local/bin/cliclick
+click rc=0
+0
+
+==================== 10-build-frontend ====================
+✓ built in 594ms
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+==================== 11-build-go ====================
+b41a4ab0db892e9c1bbf4db16ed1c0bd75c3efb3730eb6f47a79aa457e1ede3f  /tmp/s12-1214/farm-amd64
+farm-amd64 minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+node:internal/modules/esm/module_job:702
+    return this.module.evaluateSync();
+                       ^
+
+AssertionError [ERR_ASSERTION]: ./farm-official-2026.12.4 minos=12.0 高于声明的 11.0
+    at verifyBinary (file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:37:3)
+    at Array.map (<anonymous>)
+    at file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:69:57
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+
+==================== 12-deploy ====================
+b41a4ab0db892e9c1bbf4db16ed1c0bd75c3efb3730eb6f47a79aa457e1ede3f  farm-amd64
+backup rc=0
+replace rc=0
+/Applications/Farm.app: replacing existing signature
+codesign rc=0
+a6ce00306d393c46a4ce788b354adb045b360774f47d8e3d07c82bed5cc7d7ef  /Applications/Farm.app/Contents/MacOS/farm
+    minos 11.0
+open rc=0
+poll 1: pids=[48094 48097 ] listen=48097 health=401
+poll 2: pids=[48094 48097 ] listen=48097 health=401
+poll 3: pids=[48094 48097 ] listen=48097 health=401
+poll 4: pids=[48094 48097 ] listen=48097 health=401
+poll 5: pids=[48094 48097 ] listen=48097 health=401
+poll 6: pids=[48094 48097 ] listen=48097 health=401
+poll 7: pids=[48094 48097 ] listen=48097 health=401
+poll 8: pids=[48094 48097 ] listen=48097 health=401
+poll 9: pids=[48094 48097 ] listen=48097 health=401
+poll 10: pids=[48094 48097 ] listen=48097 health=401
+-rw-r--r--  1 liuzhuo  staff   68 12 14 10:04 /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-endpoint.json
+-rw-------  1 liuzhuo  staff  118 12 14 10:04 /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-48094.json
+
+==================== 13-api-routes ====================
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 48097
+}
+port=1989 token_len=64
+/ -> 200 1760B
+/tasks -> 200 1760B
+/api -> 200 1760B
+/ai-integration -> 200 1760B
+/files -> 200 1760B
+/dashboard -> 200 1760B
+/settings/general -> 200 1760B
+/api/openapi.json -> 200 351454B
+/fram.skill -> 200 16129B
+/api/version/health -> 200 25B
+/api/version/status -> 200 101B
+--- health with token ---
+{"status":"ready"}
+
+--- health without token ---
+401
+--- version status ---
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+
+--- version check ---
+{"current_version":"v2026.12.9","error":"github api request failed: Get \"https://api.github.com/repos/liuzhuogood/Farm/releases/latest\": dial tcp: lookup api.github.com: no such host"}
+
+
+==================== 14-api-core ====================
+=== network (S12) ===
+gw ping ok
+baidu=000
+githubapi=000
+=== dependencies ===
+{"tools": [{"id": "adb", "name": "ADB", "purpose": "设备连接与控制", "installed": true, "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "version": "Android Debug Bridge version 1.0.41", "error": "", "download_url": "https://developer.android.com/tools/releases/platform-tools"}, {"id": "python", "name": "Python", "purpose": "自动化脚本", "installed": true, "path": "/usr/local/bin/python3", "version": "Python 3.15.2", "error": "", "download_url": "https://www.python.org/downloads/"}, {"id": "scrcpy-server", "name": "scrcpy-server", "purpose": "设备投屏", "installed": true, "path": "内置", "version": "与 App 配套", "error": "", "download_url": ""}], "paths": {"adb": "", "python": ""}, "configurable": true, "managed": [{"id": "adb", "name": "ADB", "selection": {"source": "builtin", "path": ""}, "installed": true, "residual": false, "version": "36.0.2", "builtin_path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "supported": true, "effective": {"id": "adb", "name": "adb", "purpose": "", "installed": true, "path": "/Users/liuzhuo/Library/Application Support/com.farm.desktop/dependencies/adb/adb", "version": "Android Debug Bri
+
+=== devices ===
+list 1
+[{"serial": "10.0.0.30:5555", "state": "device", "source": "manual", "alias": "Redmi-S12验证", "identifier": "Redmi-S12验证", "product": "atom", "model": "M2004J7AC", "device": "atom", "transport_id": "9", "auto_reconnect": true, "brand": "Redmi", "manufacturer": "Xiaomi", "android_release": "12", "sdk_version": 31, "cpu_abi": "arm64-v8a", "build_display_id": "SP1A.210812.016", "battery_level": 100, "battery_temp": 10.4, "battery_charging": true, "cpu_temp": 21.439, "cpu_temp_supported": true, "foreground_pkg": "com.miui.home", "foreground_app_name": "系统桌面", "foreground_app_icon": "launcher", "screen_on": false, "screen_locked": true, "telemetry_updated_at": 1797213879195, "identity": "hw:9lmn897livkzprnf", "identity_source": "ro.serialno", "active_kind": "wifi", "connections": [{"kind": "wifi", "serial": "10.0.0.30:5555", "address": "10.0.0.30:5555", "state": "device", "online": true, "acti
+
+=== adb lan ===
+{"enabled":false,"port":5555}
+
+{"enabled":true,"port":5555}
+
+{"enabled":false,"port":5555}
+
+enabled 必须为布尔值
+
+
+==================== 15-automation ====================
+[200] S12 唤醒设备 -> 任务 "S12 唤醒设备"
+任务 ID task_817a9be90544664b55a0b5c6
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 adb：已完成（1/1）
+结果
+[200] S12 解除锁屏 -> 任务 "S12 解除锁屏"
+任务 ID task_e49e5d3c27c3e99412afdd5a
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 adb：已完成（1/1）
+结果
+[200] S12 回到桌面 -> 任务 "S12 回到桌面"
+任务 ID task_6eb9cc90e635ddb0802aa171
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+第 1 行 keyevent：已完成（1/1）
+=== observe ===
+observe http=200
+screen 1080x2400 · app: Home (com.miui.home) · portrait · keyboard hidden · focus [57]
+[1] item "workspace" @540,1143 scrollable
+[2] button "上午10点05分 12月14日 周一上午 点击获取�
+=== tasks count ===
+count= 16
+error= 
+=== power ===
+  mWakefulness=Awake
+
+==================== 18-native-log ====================
+shot rc=0
+-rw-r--r--@ 1 liuzhuo  wheel  892955 12 14 10:10 /tmp/s12-1214/out/native-app.png
+--- log size ---
+-rw-r--r--  1 liuzhuo  staff  8995009 12 14 10:09 /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop.log
+--- ERROR lines today ---
+2
+2026/12/12 16:59:57 [scrcpy:10.0.0.30:5555] [server] ERROR: Exception on thread Thread[audio-in,5,main]
+2026/12/12 16:59:57 [scrcpy:10.0.0.30:5555] [server] ERROR: Capture/encoding error: java.lang.IllegalStateException: null
+--- key lines ---
+2026/12/14 10:08:54 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/14 10:09:01 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 10:09:05 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 10:09:05 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/14 10:09:08 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 10:09:13 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 10:09:13 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/14 10:09:39 [ws] 会话结束 serial=10.0.0.30:5555
+2026/12/14 10:09:43 [ws] 客户端连接 serial=10.0.0.30:5555
+2026/12/14 10:09:43 [ws] server 就绪 serial=10.0.0.30:5555 codec=h264 448x1024
+2026/12/14 10:09:46 [ws] control reader ended serial=10.0.0.30:5555: read tcp 127.0.0.1:1989->127.0.0.1:58044: use of closed network connection
+2026/12/14 10:09:46 [ws] 会话结束 serial=10.0.0.30:5555
+0
+2026/12/14 10:04:01 [webrtc] WebRTC 视频通道已启用（H.264 直通，ICE-Lite，无 STUN/TURN，媒体 UDP 50000-50099）
+2026/12/14 10:11:46 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797214305851569000 state=connected
+2026/12/14 10:11:52 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/14 10:11:56 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/14 10:12:04 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/14 10:12:08 [rtc] 已请求关键帧（RESET_VIDEO） serial=10.0.0.30:5555
+2026/12/14 10:12:14 [webrtc] 连接状态 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797214305851569000 state=closed
+2026/12/14 10:12:14 [rtc] 会话已关闭 serial=10.0.0.30:5555 dropped=0
+2026/12/14 10:12:14 [webrtc] 桥接结束 serial=10.0.0.30:5555 id=10.0.0.30:5555-1797214305851569000 发送=115 丢弃=0
+
+==================== 19-final-state ====================
+任务 "S12 测试收尾回桌面"
+任务 ID task_c6d18688c28506630a5c258b
+设备 "10.0.0.30:5555"
+状态 已完成
+完成 1/1
+--- tasks ---
+count= 26
+--- device ---
+10.0.0.30:5555 device False True 100
+--- app procs ---
+48094 /Applications/Farm.app/Contents/MacOS/farm-gui
+48097 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-48094.json
+farm    48097 liuzhuo    9u  IPv4 0x29200bb684b952ab      0t0  TCP 127.0.0.1:1989 (LISTEN)
+--- log today errors ---
+0
+  mWakefulness=Asleep
+
+==================== 代码与发布包 ====================
+HEAD=b28ef1650f32dfe4a87c82349e9eed7ecc6fe996 branch=main VERSION=v2026.12.9
+origin=b28ef1650f32dfe4a87c82349e9eed7ecc6fe996
+v2026.12.4 2026-12-04T16:05:01Z
+asset: farm-v2026.12.4-macos-amd64-gui.dmg digest sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+worktree 构建源: /tmp/farm-clean-main (detached b28ef16)，前端 node_modules 软链复用，未触碰前台在研改动
+
+==================== 前端页面断言（桌面 1440x900 / 手机 390x844@2） ====================
+desktop /                          title=Farm - 设备列表      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n添加设备\n01\nRedm'
+desktop /tasks                     title=Farm - 任务记录      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n任务记录\n\n所有设备的自'
+desktop /api                       title=Farm - API       vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\nAPI\n\nFarm 对外'
+desktop /ai-integration            title=Farm - AI 集成     vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\nAI 集成\n\n把 Far'
+desktop /files                     title=Farm - 文件管理      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n文件管理\n容量信息不可用'
+desktop /dashboard                 title=Farm - 大屏监控      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n设置\n大屏监控\n1 台设备监控'
+desktop /settings/general          title=Farm - 通用设置      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n\n设置\n\n通用设置\n服务\n依赖'
+desktop /settings/dependencies     title=Farm - 依赖设置      vw=1440 sw=1440 bottomNav=False body='Farm\n设备列表\n任务记录\nAI 集成\nAPI\n\n设置\n\n通用设置\n服务\n依赖'
+mobile  /                          title=Farm - 设备列表      vw=390 sw=390 bottomNav=False body='添加设备\n01\nRedmi-S12验证\n11°C\nCPU\n26°\n100%\n已锁'
+mobile  /tasks                     title=Farm - 任务记录      vw=390 sw=390 bottomNav=False body='任务记录\n\n所有设备的自动化任务与 MCP 历史记录。\n\n刷新\n全部\n进行中\n已'
+mobile  /api                       title=Farm - API       vw=390 sw=390 bottomNav=False body='API\n\nFarm 对外提供的自动化接口与完整接口规范。\n\n服务地址\nhttp:'
+mobile  /ai-integration            title=Farm - AI 集成     vw=390 sw=390 bottomNav=False body='AI 集成\n\n把 Farm 的设备能力接入常用 AI 助手，按指引安装技能与 M'
+mobile  /files                     title=Farm - 文件管理      vw=390 sw=390 bottomNav=False body='文件管理\n上传\n新建文件夹\n全部\n名称\n名称升序\n设备\n任务\nAI\nAPI\n设置'
+mobile  /dashboard                 title=Farm - 大屏监控      vw=390 sw=390 bottomNav=False body='大屏监控\n1 台设备监控中\n设备显隐\n10.0.0.30:5555\n设备\n任务\n'
+mobile  /settings/general          title=Farm - 通用设置      vw=390 sw=390 bottomNav=False body='通用\n服务\n依赖\n反馈\n关于\n通用设置\n\n外观、更新、空闲熄屏与投屏默认参数。\n'
+mobile  /settings/dependencies     title=Farm - 依赖设置      vw=390 sw=390 bottomNav=False body='通用\n服务\n依赖\n反馈\n关于\n依赖\n\n内置依赖与 OCR、模板匹配服务。修改后自'
+
+==================== 投屏/小窗断言 ====================
+cat: 17-player-float.json: No such file or directory
+
+==================== 小窗帧复核（唤醒后重测） ====================
+float frames diff=262300/265980=0.9862（s12_23-float-frames-a/b.png，设备唤醒并滑到应用抽屉）
+
+==================== WebRTC 出画与媒体端口 ====================
+framesDecoded 11->22->55->66，bytesReceived 192770->811681，448x1024 h264
+media UDP: 10.0.0.12:50003 / [fe80:4::…]:50061 / 50077 / 50027 / 50083 / 50044（均在 50000-50099）
