@@ -1,0 +1,577 @@
+== 2026-12-15 09:02 环境
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G309
+arm64
+Apple M4
+HEAD: 74ac52d main
+origin/main: 74ac52d
+ M desktop/src/links.rs
+ M frontend/src/components/player/FloatingPlayer.vue
+?? docs/test/2026-12-14/macmini_01-ui-home.png
+?? docs/test/2026-12-14/macmini_08-ui-tasks.png
+?? docs/test/2026-12-14/macmini_09-ui-api.png
+?? docs/test/2026-12-14/macmini_10-ui-ai.png
+?? docs/test/2026-12-14/macmini_11-ui-files.png
+?? docs/test/2026-12-14/macmini_12-ui-dashboard.png
+?? docs/test/2026-12-14/macmini_13-ui-settings-general.png
+?? docs/test/2026-12-14/macmini_14-ui-deps.png
+?? docs/test/2026-12-14/macmini_15-ui-about.png
+?? docs/test/2026-12-14/windows11_01-ui-home.png
+?? docs/test/2026-12-14/windows11_02-lanadb-before.png
+?? docs/test/2026-12-14/windows11_03-lanadb-on.png
+?? docs/test/2026-12-14/windows11_04-lanadb-off.png
+?? docs/test/2026-12-14/windows11_05-player-ws.png
+?? docs/test/2026-12-14/windows11_06-player-tap.png
+?? docs/test/2026-12-14/windows11_07-player-webrtc.png
+?? docs/test/2026-12-14/windows11_08-ui-tasks.png
+?? docs/test/2026-12-14/windows11_09-ui-api.png
+?? docs/test/2026-12-14/windows11_10-ui-ai.png
+?? docs/test/2026-12-14/windows11_11-ui-dependencies.png
+?? docs/test/2026-12-14/windows11_12-ui-about.png
+?? docs/test/2026-12-14/windows11_13-player-ws-after-adb-restart.png
+?? docs/test/2026-12-14/windows11_14-ui-float-window.png
+?? docs/test/2026-12-14/windows11_15-ui-tasks-done.png
+VERSION: v2026.12.9
+
+== 2026-12-15 09:02 自 12-14 09:00 起提交
+74ac52d 12-15 00:34 test(windows11): v2026.12.4 同包复测通过，投屏/WebRTC/自动化无回退
+b9e546a 12-14 10:17 test(s12): v2026.12.4 第16次复现#4，当日构建回归通过并补 WebRTC 出画验证
+
+== 2026-12-15 09:02 Releases latest
+tag v2026.12.4 published 2026-12-04T16:05:01Z
+farm-v2026.12.4-macos-arm64-gui.dmg 21159007 sha256:cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d
+
+== 2026-12-15 09:03 下载与校验
+size 21159007
+cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d  farm-arm64.dmg
+DIGEST_MATCH
+/dev/disk5          	GUID_partition_scheme          	
+/dev/disk5s1        	Apple_HFS                      	/private/tmp/mm-1215/mnt
+mount_rc=0
+/tmp/mm-1215/mnt/Farm.app
+2026.12.4
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /tmp/mm-1215/mnt/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /tmp/mm-1215/mnt/Farm.app/Contents/MacOS/farm-gui
+
+== 2026-12-15 09:03 替换安装
+残留进程: 0
+copied
+2026.12.4
+a1817bd7eab40339d0ecbdd319b0f7f43b028aa9f6dd973ed910ff4f66f56242  /Applications/Farm.app/Contents/MacOS/farm
+07a93d9d5e5e1840b2af5c5d51b6b2725fc75ac79a686aaf527faa13ad539e91  /Applications/Farm.app/Contents/MacOS/farm-gui
+codesign rc=0
+detach rc=0
+
+== 2026-12-15 09:03 启动
+ready after 4s
+ready file: /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-49656.json
+{"url":"http://127.0.0.1:1989","token":"<redacted>","pid":49683}
+49656 /Applications/Farm.app/Contents/MacOS/farm-gui
+49683 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-49656.json
+farm    49683 liuzhuo   13u  IPv4 0xeead2e8a92295e17      0t0  TCP 127.0.0.1:1989 (LISTEN)
+{
+  "url": "http://127.0.0.1:1989",
+  "port": 1989,
+  "pid": 49683
+}
+
+== 2026-12-15 09:03 版本 / 鉴权 / 路由
+--- GET /api/version/health
+{"version":"v2026.12.4"}
+ [HTTP 200]
+--- GET /api/version/status
+{"state":"idle","percent":0,"downloaded":0,"total":0,"speed":"","updated_at":"0001-01-01T00:00:00Z"}
+ [HTTP 200]
+--- GET /api/version/check
+{'runtime_mode': 'desktop', 'update_method': 'app', 'current_version': 'v2026.12.4', 'latest_version': 'v2026.12.4', 'has_update': False, 'channel': 'stable', 'can_upgrade': False}
+--- /api/desktop/health 无令牌
+unauthorized
+ [HTTP 401]
+--- /api/desktop/health 带令牌
+{"status":"ready"}
+ [HTTP 200]
+--- /api/desktop/config 带令牌
+{"port":1989,"effective":1989,"env_port":0,"is_overridden":false}
+ [HTTP 200]
+--- /api/desktop/config 无令牌
+unauthorized
+ [HTTP 401]
+--- 免令牌路由
+/api/devices                 HTTP 200 [{"serial":"10.0.0.30:5555","state":"offline","source":"manual","identifier":"10.0.0.30:5555","product":"atom","model":"M2004J7AC","device":"atom","transport_id":"29","auto_reconnect":true,"cpu_temp_s
+/api/adb/lan                 HTTP 200 {"enabled":false,"port":5555}
+
+/api/automation/devices      HTTP 200 设备 "google" · serial "emulator-5554" · 在线
+
+/api/dependencies            HTTP 200 {"tools":[{"id":"adb","name":"ADB","purpose":"设备连接与控制","installed":true,"path":"/Users/liuzhuo/Library/Android/sdk/platform-tools/adb","version":"Android Debug Bridge version 1.0.41","er
+--- 路由矩阵
+/                            HTTP 200
+/tasks                       HTTP 200
+/api                         HTTP 200
+/ai-integration              HTTP 200
+/api/openapi.json            HTTP 200
+/api-docs.html               HTTP 200
+/fram.skill                  HTTP 200
+/api/automation/devices      HTTP 200
+/api/dependencies            HTTP 200
+/api/webrtc/poc              HTTP 404
+/ | title: Farm - 设备列表 | expect: 设备列表 OK | scroll 1440/1440 | 1849 ms
+/tasks | title: Farm - 任务记录 | expect: 任务记录 OK | scroll 1440/1440 | 1723 ms
+/api | title: Farm - API | expect: API OK | scroll 1440/1440 | 1675 ms
+/ai-integration | title: Farm - AI 集成 | expect: AI 集成 OK | scroll 1440/1440 | 1685 ms
+/settings/general | title: Farm - 通用设置 | expect: 通用设置 OK | scroll 1440/1440 | 1674 ms
+/settings/dependencies | title: Farm - 依赖设置 | expect: 依赖设置 OK | scroll 1440/1440 | 1670 ms
+/settings/about | title: Farm - 关于 | expect: 关于 OK | scroll 1440/1440 | 1671 ms
+/files | title: Farm - 文件管理 | expect: 文件管理 OK | scroll 1440/1440 | 1701 ms
+/dashboard | title: Farm - 大屏监控 | expect: 大屏监控 OK | scroll 1440/1440 | 1707 ms
+switch: {"found":true,"role":"switch","state":"unchecked","tag":"BUTTON","x":1221,"y":553.9921875,"w":32,"h":18.390625}
+api before: {"enabled":false,"port":5555}
+
+click1: {"data_state":"checked","api":"{\"enabled\":true,\"port\":5555}\n"}
+click2: {"data_state":"unchecked","api":"{\"enabled\":false,\"port\":5555}\n"}
+--- 非法入参
+{}                           HTTP 400 
+"true"                       HTTP 400 
+{"enabled":true,"extra":1}   HTTP 400 
+[true]                       HTTP 400 
+--- 持久化
+{"enabled":true,"port":5555}
+ [HTTP 200]
+DB lan_adb = ('{"enabled":true}',)
+{"enabled":false,"port":5555}
+ [HTTP 200]
+DB lan_adb = ('{"enabled":false}',)
+
+== 2026-12-15 09:05 Redmi 重连
+nc 10.0.0.30:5555 可连通；adb connect 报 No route to host；adb kill-server && adb start-server 后 connect 成功
+List of devices attached
+10.0.0.30:5555         device product:atom model:M2004J7AC device:atom transport_id:2
+emulator-5554          device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a transport_id:1
+
+card { x: 260, y: 61, w: 270, h: 508 }
+{
+ "url": "http://127.0.0.1:1989/",
+ "canvases": [
+  {
+   "w": 360,
+   "h": 803,
+   "x": 540,
+   "y": 60,
+   "pw": 976,
+   "ph": 2176
+  },
+  {
+   "w": 360,
+   "h": 803,
+   "x": 540,
+   "y": 60,
+   "pw": 300,
+   "ph": 150
+  },
+  {
+   "w": 360,
+   "h": 803,
+   "x": 540,
+   "y": 60,
+   "pw": 300,
+   "ph": 150
+  },
+  {
+   "w": 360,
+   "h": 803,
+   "x": 540,
+   "y": 60,
+   "pw": 976,
+   "ph": 2176
+  }
+ ],
+ "dialogs": [
+  {
+   "cls": "aurora-desktop-transparent pointer-events-none fixed inset-0 z-0 overflow-hidden bg-slate-100/90 dark:bg-[#060810]",
+   "text": "",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900
+  },
+  {
+   "cls": "fixed flex flex-col bg-black shadow-2xl overflow-hidden ring-1 ring-border/50 transition-shadow select-none",
+   "text": "",
+   "x": 540,
+   "y": 60,
+   "w": 360,
+   "h": 803
+  },
+  {
+   "cls": "fixed bottom-0 left-0 right-0 pointer-events-none z-50 flex flex-col items-center justify-end pb-5 px-4",
+   "text": "操作 视图 设备",
+   "x": 0,
+   "y": 834,
+   "w": 1440,
+   "h": 66
+  }
+ ]
+}
+
+== 2026-12-15 09:06 WS 投屏与出帧
+canvas rect stable: {"x":540.203125,"y":40.5,"w":192,"h":428,"pw":976,"ph":2176}
+saved frames {"x":540.203125,"y":40.5,"width":192,"height":428,"scale":1}
+card {"x":538,"y":61,"w":270,"h":508}
+canvas rect stable: {"x":540,"y":60,"w":360,"h":801,"pw":920,"ph":2048}
+帧差: {'size': (360, 801), 'changed': 3807, 'total': 288360, 'bbox': (25, 72, 319, 773)}
+canvas {"x":540,"y":60,"w":360,"h":801,"pw":920,"ph":2048}
+click page 575.7 827.6
+shot saved
+offer: {"id":"emulator-5554-1797296950949302000","status":200,"codec":"h264","w":920,"h":2048}
+farm pid: 49683
+<anonymous_script>:1
+[object Object]
+ ^
+
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at file:///private/tmp/mm-1215/webrtc.mjs:60:19
+
+Node.js v26.14.0
+cleanup DELETE -> 204
+offer: {"id":"emulator-5554-1797296970836568000","status":200,"codec":"h264","w":920,"h":2048}
+farm pid: 49683
+t=5.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=10.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=15.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=20.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=25.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=30.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":795,"bytesSent":4955}}
+t=35.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=40.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=45.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=50.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=55.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=60.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=65.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=70.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+t=75.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":0,"w":0,"h":0,"paused":false,"currentTime":0},"inbound":null,"pair":{"state":"succeeded","bytesReceived":0,"bytesSent":0}}
+final: null
+udp sockets: 27 in 50000-50099: 0 others: [
+  'UDP', 'UDP',
+  'UDP', 'UDP',
+  'UDP', 'UDP',
+  'UDP', 'UDP'
+]
+rtc id: emulator-5554-1797296970836568000 ice: connected
+DELETE session -> 204
+node:internal/errors:999
+  const err = new Error(message);
+              ^
+
+Error: Command failed: lsof -nP -iUDP -a -p 49683
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:999:11)
+    at execSync (node:child_process:1071:15)
+    at file:///private/tmp/mm-1215/webrtc.mjs:90:18 {
+  status: 1,
+  signal: null,
+  output: [ null, Buffer(0) [Uint8Array] [], Buffer(0) [Uint8Array] [] ],
+  pid: 51171,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(0) [Uint8Array] []
+}
+
+Node.js v26.14.0
+offer: {"id":"emulator-5554-1797297092544880000","status":200,"codec":"h264","w":920,"h":2048}
+farm pid: 49683
+t=5.0s {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":4,"w":920,"h":2048,"paused":false,"currentTime":3.662734},"inbound":{"framesDecoded":103,"bytesReceived":465949,"codec":"CIT01_102_level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"},"pair":{"state":"succeeded","bytesReceived":794,"bytesSent":4953},"codec":"video/H264"}
+final: {"ice":"connected","answerStatus":200,"answerBody":"{\"ok\":true}\n","video":{"readyState":4,"w":920,"h":2048,"paused":false,"currentTime":7.691662},"inbound":{"framesDecoded":227,"bytesReceived":947775,"codec":"CIT01_102_level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"},"pair":{"state":"succeeded","bytesReceived":794,"bytesSent":4953},"codec":"video/H264"}
+udp sockets: 0 in 50000-50099: 0 others: []
+rtc id: emulator-5554-1797297092544880000 ice: connected
+DELETE session -> 204
+UDP sockets after delete: 0
+会话存活期 UDP socket: 27 落在 50000-50099: 23 段外: ['*:5353', '*:5353', '*:58763', '*:62006']
+
+== 2026-12-15 09:12 自动化 observe/act
+--- observe
+HTTP 200
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+screen 1080x2400 · app: Deskclock (com.google.android.deskclock) · portrait · keyboard hidden · focus none
+[1] text "Alarms" @153,201
+[2] button "More options" @1017,201
+[3] button "Alarm Monday to Friday 8:30 AM Alarm is currently disabled." @540,490
+[4] text "Mon-Fri" @180,402
+[5] button "8:30 AM" @244,563
+[6] switch "8:30 AM alarm" @916,564
+[7] button "Alarm Sunday, Saturday 9:00 AM Alarm is currently disabled." @540,903
+[8] text "Sun Sat" @175,815
+[9] button "9:00 AM" @251,976
+[10] switch "9:00 AM alarm" @916,977
+[11] button "Add alarm" @933,2022
+[12] text "Alarms" @107,2300 selected
+[13] button "World Clock" @324,2253
+[14] text "World Clock" @323,2300
+[15] button "Timers" @540,2253
+[16] text "Timers" @539,2300
+[17] button "Stopwatch" @756,2253
+[18] text "Stopwatch" @756,2300
+[19] button "Bedtime" @972,2253
+[20] text "Bedtime" @971,2300--- act check Mon-Fri
+任务 "Macmini回归：校验闹钟"
+任务 ID task_52454e7292c08e5401cb684f
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 check：命中（1/1）
+目标 "Mon-Fri"
+匹配来源 tree:uiautomator
+
+[HTTP 200]
+--- act tap @916,564
+任务 "Macmini回归：开启闹钟"
+任务 ID task_2aabe5171d9c70ac39d043d6
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 tap：已完成（1/1）
+
+[HTTP 200]
+desc: 8:30 AM alarm | node: ?
+desc: 9:00 AM alarm | node: ?
+desc: Add alarm | node: ?
+checked="true" count: 1
+--- act tap 恢复
+任务 "Macmini回归：关闭闹钟恢复"
+任务 ID task_12d4dbae4ed80f92ba764c7a
+设备 "emulator-5554"
+状态 已完成
+完成 1/1
+第 1 行 tap：已完成（1/1）
+
+[HTTP 200]
+checked="true" count: 0
+--- 自动化负例
+未知 serial: HTTP 404 任务 "负例"
+设备 "nope-0000"
+状态 失败
+完成 0/1
+错误 device_unavailable: "serial \"nope-0000\" is unknown or offline; read /api/automation/devices"
+
+缺 title:   HTTP 400 设备 "emulator-5554"
+状态 失败
+完成 0/0
+错误 missing_title: "title query parameter is required"
+
+keyevent 224: HTTP 400 任务 "负例"
+设备 "emulator-5554"
+状态 失败
+完成 0/1
+失败行 1
+错误 invalid_params: "invalid keyevent name \"224\""
+
+--- 任务收口接口
+空 body finish:
+{"task":{"id":"task_d25b0ebc4f3555349d673cbd","serial":"emulator-5554","title":"Macmini回归：任务收口","source":"automation","state":"running","summary":"","started_at":"2026-12-15T01:13:21.330258Z","updated_at":"2026-12-15T01:13:21.330258Z","active":false,"steps":[],"artifacts":[],"directory":"tasks/task_d25b0ebc4f3555349d673cbd"}}
+
+201
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'id'
+task id=
+空 body finish: HTTP 301 
+正例 finish:  [HTTP 301]
+GET 复核: Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 340, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 1 column 5 (char 4)
+task id=task_d25b0ebc4f3555349d673cbd
+空 body finish: HTTP 400 {"code":"invalid_request","error":"EOF","message":"EOF"}
+
+正例 finish: {"task":{"id":"task_d25b0ebc4f3555349d673cbd","serial":"emulator-5554","title":"Macmini回归：任务收口","source":"automation","state":"done","summary":"Macmini 回归：任务创建与收口通过","started_at":"2026-12-15T01:13:21.330258Z","updated_at":"2026-12-15T01:13:27.592474Z","ended_at":"2026-12-15T01:13:27.592474Z","active":false,"steps":[],"artifacts":[],"directory":"tasks/task_d25b0ebc4f3555349d673cbd"}}
+ [HTTP 200]
+GET 复核: state= done summary= Macmini 回归：任务创建与收口通过
+
+== 2026-12-15 09:13 ADB 重启
+POST /api/adb/restart -> {"ok":true}
+ [HTTP 200] 0.600765s
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 1: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 2: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 3: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 4: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 5: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 6: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 7: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 8: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 9: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 10: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 11: 
+  File "<string>", line 3
+    d=json.load(sys.stdin); print(" ".join(f"{x[\"serial\"]}={x[\"state\"]}" for x in d))
+                                                                             ^
+SyntaxError: f-string expression part cannot include a backslash
+poll 12: 
+List of devices attached
+10.0.0.30:5555         device product:atom model:M2004J7AC device:atom transport_id:2
+emulator-5554          device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a transport_id:1
+
+（首次轮询脚本语法报错，重跑取干净结果）
+--- 重新 POST /api/adb/restart
+{"ok":true}
+ [HTTP 200] 0.575388s
+poll 1: 10.0.0.30:5555=device emulator-5554=device
+poll 2: 10.0.0.30:5555=device emulator-5554=device
+poll 3: 10.0.0.30:5555=device emulator-5554=device
+poll 4: 10.0.0.30:5555=device emulator-5554=device
+poll 5: 10.0.0.30:5555=device emulator-5554=device
+poll 6: 10.0.0.30:5555=device emulator-5554=device
+poll 7: 10.0.0.30:5555=device emulator-5554=device
+poll 8: 10.0.0.30:5555=device emulator-5554=device
+poll 9: 10.0.0.30:5555=device emulator-5554=device
+poll 10: 10.0.0.30:5555=device emulator-5554=device
+poll 11: 10.0.0.30:5555=device emulator-5554=device
+poll 12: 10.0.0.30:5555=device emulator-5554=device
+List of devices attached
+10.0.0.30:5555         device product:atom model:M2004J7AC device:atom transport_id:2
+emulator-5554          device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a transport_id:1
+
+canvas rect stable: {"x":540,"y":60,"w":360,"h":801,"pw":920,"ph":2048}
+ADB重启后 WS 帧差: {'size': (360, 801), 'changed': 2862, 'total': 288360, 'bbox': (29, 25, 318, 770)}
+1655 0 Farm | Farm | 1280 x 820
+1117 0 T3 Code (Beta) | Farm / ✨ 待确认主题 | 1100 x 780
+redmi card {"x":260,"y":61,"w":270,"h":508}
+canvas stable: {"x":545,"y":60,"w":350,"h":780,"pw":976,"ph":2176}
+native window size: (1280, 820)
+redmi mirror: (350, 780) 非黑占比=95.8%
+
+== 2026-12-15 09:17 构建与最低系统校验
+--- node --test scripts/go-macos11.test.mjs
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.656208
+--- 正式包二进制校验
+node:internal/modules/esm/module_job:702
+    return this.module.evaluateSync();
+                       ^
+
+AssertionError [ERR_ASSERTION]: /Applications/Farm.app/Contents/MacOS/farm minos=12.0 高于声明的 11.0
+    at verifyBinary (file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:37:3)
+    at Array.map (<anonymous>)
+    at file:///Users/liuzhuo/code/Farm/scripts/verification/macos-min-system.mjs:69:57
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.14.0
+farm rc=1
+farm-gui minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+farm-gui rc=0
+--- plist LSMinimumSystemVersion
+10.13
+
+--- 当前 main 构建
+[构建] macOS 11 兼容标准库补丁: /Users/liuzhuo/code/Farm/.cache/go-macos11/go1.26.2/overlay.json
+[构建] ../../../../tmp/mm-1215/farm-main minOS 11.0（声明 11.0）
+farm-main minos=11.0
+PASS: 产物最低系统不高于 macOS 11.0，且未引用 macOS 12 专属符号
+main rc=0
+
+== 2026-12-15 09:18 收尾
+pointer_location: 0
+accelerometer_rotation: 1
+user_rotation: 0
+lan_adb: {"enabled":false,"port":5555}
+当前页面: [('Alarms', '[63,159][244,244]'), ('Alarms', '[49,2280][165,2320]'), ('Stopwatch', '[667,2280][845,2320]')]
+49656 /Applications/Farm.app/Contents/MacOS/farm-gui
+49683 /Applications/Farm.app/Contents/MacOS/farm --no-gui --listen 127.0.0.1:1989 --data-dir /Users/liuzhuo/Library/Application Support/com.farm.desktop --desktop-ready /Users/liuzhuo/Library/Application Support/com.farm.desktop/desktop-ready-49656.json
+desktop-endpoint: {   "url": "http://127.0.0.1:1989",   "port": 1989,   "pid": 49683 }
+
+== 2026-12-15 09:19 汇总
+- 工作区状态：main 74ac52d（= origin/main，git pull 无新提交）；VERSION v2026.12.9；本地在研改动 desktop/src/links.rs、frontend/src/components/player/FloatingPlayer.vue 保持未提交；12-14 遗留未跟踪测试文件未纳入本轮提交。
+- 自 12-14 起提交：b9e546a（s12 测试文档）、74ac52d（windows11 测试文档），无运行时改动；Releases latest 仍为 v2026.12.4。
+- 包：farm-v2026.12.4-macos-arm64-gui.dmg 21,159,007 字节，SHA-256 cb7780fa26323aa2fc5f77bdf635e4f6a03065578e87fb08116aee356aad2e6d = Release digest；挂载 /tmp/mm-1215/mnt；Bundle 2026.12.4；farm/farm-gui 摘要与 DMG 一致；codesign --verify --deep --strict rc=0；detach rc=0。
+- 安装后启动：pid 49656 (farm-gui) / 49683 (farm)，1989 LISTEN，desktop-ready-49656.json + desktop-endpoint.json 生成（4 s）。
+- 版本/鉴权/路由：/api/version/health v2026.12.4；status idle；check current=latest=v2026.12.4 has_update=false；desktop/health、desktop/config 无令牌 401 / 带令牌 200；免令牌 /api/devices、/api/adb/lan、/api/automation/devices、/api/dependencies 均 200；路由矩阵 10 条与上轮一致（/api/webrtc/poc 404）。
+- 视觉回归 9 页 1440×900：/、/tasks、/api、/ai-integration、/settings/general、/settings/dependencies、/settings/about、/files、/dashboard 全部标题/正文命中，scrollWidth === innerWidth === 1440。
+- 局域网 ADB：#lan-adb role=switch 真实 CDP 点击 unchecked→checked→unchecked，API 同步 false→true→false；4 例非法入参（{}、"true"、{"enabled":true,"extra":1}、[true]）均 400「enabled 必须为布尔值」；PUT true/false 后 DB system_configs.lan_adb 分别为 {"enabled":true} / {"enabled":false}。
+- 设备：启动后 Redmi 10.0.0.30:5555 显示 offline；nc 5555 可连但 adb connect 报 No route to host，按避坑指南 adb kill-server && adb start-server 后 connect 成功；后续测试与两次 ADB 重启期间两台设备均 device。
+- WS 投屏：按 serial 定位 emulator-5554 卡片点击打开浮窗；canvas 像素 920×2048 / CSS 360×801；设备秒表运行 00:49→00:52，3 s 两帧（CSS 区域 360×801）差 changed=3807/288360；封面对应截图 macmini_05/06。
+- 镜像点击：canvas 归一化点 (107,2300) → 页面 (575.7,827.6)，点击后设备从 Stopwatch 切到 Alarms 列表（Mon-Fri 8:30 / Sun Sat 9:00，pointer_location 已开启但 Android 14 只显示 P:0/1 工具栏，未显示 X/Y 读数，以页面切换取证；已还原 pointer_location=0）。
+- WebRTC：第一次设备在静态闹钟页，offer 200 h264 920×2048、answer 200、ice connected，但 76 s 内服务端一直「等待首个关键帧」发送=0 丢弃=225，观看端无 inbound-rtp；设备切回 Stopwatch 动画后重新 offer（id emulator-5554-1797297092544880000）：5 s framesDecoded=103 / 465,949 B、final framesDecoded=227 / 947,775 B、codec video/H264、video readyState=4 920×2048，日志 09:11:33 开始推流。会话存活期 lsof 27 个 UDP socket，23 个落在 50000-50099（段外 5353×2、58763、62006）；DELETE /api/webrtc/session 204 后 UDP socket 归 0。
+- 自动化：observe 200（1080×2400、Deskclock Alarms、20 个元素，纯文本格式）；check Mon-Fri 命中 1/1；tap @916,564 后 uiautomator checked="true" 计数 1，恢复 tap 后计数 0；未知 serial 404 device_unavailable、缺 title 400 missing_title、keyevent 224 400 invalid_params；任务创建 201 → finish 空 body 400 EOF → 正例 finish 200 state=done summary 写入，GET 复核一致。
+- ADB 重启：POST /api/adb/restart 200（0.58 s），12 次 ×5 s 轮询两台设备全程 device；重启后重开浮窗、Stopwatch 计时 06:19→06:22，3 s 帧差 changed=2862/288360（截图 macmini_15）。
+- 原生窗口：窗口 id 1655（Farm，1280×820），screencapture -x -o -l 截图正常（macmini_16）。
+- Redmi 镜像：点击 Redmi 卡片浮窗 canvas 976×2176 / CSS 350×780，非黑占比 95.8%，画面为 MIUI 桌面并带系统「USB 用于」弹窗（macmini_17）；设备屏幕锁定/未做点击下传。
+- 构建与最低系统：node --test scripts/go-macos11.test.mjs 6 pass / 0 fail；正式包 farm minos=12.0 断言失败（已知 #4，第 17 次复现）、farm-gui minos=11.0 PASS；包内 LSMinimumSystemVersion=10.13；当前 main 构建 /tmp/mm-1215/farm-main minos=11.0 PASS。
+- 收尾：Stopwatch 停止并回到 Alarms；pointer_location=0、accelerometer_rotation=1、user_rotation=0、lan_adb=false；v2026.12.4 继续运行（pid 49656/49683）。
+- 截图：macmini_01-ui-home / 02-lanadb-before / 03-lanadb-on / 04-lanadb-off / 05-ui-float-open / 06-ui-float-ws-diff / 07-ui-tasks / 08-ui-api / 09-ui-ai / 10-ui-settings-general / 11-ui-settings-dependencies / 12-ui-settings-about / 13-webrtc-video / 14-ui-float-tap-alarms / 15-ws-after-adb-restart / 16-native-app / 17-redmi-mirror / 18-ui-files / 19-ui-dashboard（19 张）。
