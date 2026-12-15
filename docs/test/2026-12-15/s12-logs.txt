@@ -1,0 +1,30 @@
+=== S12 workflow attempt: 2026-12-15 ===
+Branch: main
+Pull: git pull --ff-only -> Already up to date.
+VERSION: v2026.12.9
+Latest formal release: v2026.12.4 (published 2026-12-04T16:05:01Z)
+Intel DMG: farm-v2026.12.4-macos-amd64-gui.dmg
+Release digest: sha256:a9803d3b1eec58083eee5ed43b1f7d5e2fb60c1846c12d81df929e6d428dc3d4
+
+Changes since 2026-12-14:
+- 8d29aad test(macmini): v2026.12.4 同包回归通过，WS/WebRTC/自动化无回退并补 2 条避坑
+- 74ac52d test(windows11): v2026.12.4 同包复测通过，投屏/WebRTC/自动化无回退
+- b9e546a test(s12): v2026.12.4 第16次复现#4，当日构建回归通过并补 WebRTC 出画验证
+No new business-code commit after the S12 test record.
+
+S12 connection attempts:
+- ssh -o ConnectTimeout=8 liuzhuo@10.0.0.12 'date; sw_vers; uname -m; ...'
+  Result: Connection timed out during banner exchange; connection to port 22 timed out.
+- nc -vz -w 4 10.0.0.12 22
+  Result: one probe succeeded, but SSH banner exchange still timed out.
+- Repeated SSH attempts with ConnectTimeout=15 and BatchMode=yes
+  Result: repeated banner timeouts / operation timed out.
+- Sent Wake-on-LAN magic packets to the known S12 MAC on broadcast and direct destinations; retried ping and SSH.
+  Result: occasional ping reply, no stable SSH session; later TCP 22 probe timed out.
+
+No S12 login, file transfer, installation, application execution, or screenshots were possible. No Farm behavior was observed to fail; no issue filed.
+
+Workspace protection:
+- Existing modified files desktop/src/links.rs and frontend/src/components/player/FloatingPlayer.vue were left untouched.
+- Existing untracked files under docs/test/2026-12-14 were left untouched.
+- Only the three S12 workflow records for 2026-12-15 are part of this attempt.
